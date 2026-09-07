@@ -1,0 +1,49 @@
+% In this file you should put all LaTeX macros and settings to be used both by
+% the pdf version and the web version.
+% This should be most of your macros.
+
+% The theorem-like environments defined below are those that appear by default
+% in the dependency graph. See the README of leanblueprint if you need help to
+% customize this. 
+% The configuration below use the theorem counter for all those environments
+% (this is what the [theorem] arguments mean) and never resets it.
+% If you want for instance to number them within chapters then you can add
+% [chapter] at the end of the next line.
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+% Appendix facts of rawlings_quah_mueller_2026a are stated as items of a
+% list in the paper; they get their own environment so that the dependency
+% graph shows them.
+\newtheorem{fact}[theorem]{Fact}
+
+% Notation of rawlings_quah_mueller_2026a (mpcsymbols.sty), for the
+% statements generated from `@[blueprint]` attributes on the 2026a heads.
+\newcommand{\norm}[1]{\left| #1 \right|}
+\newcommand{\abs}[1]{\left| #1 \right|}
+\newcommand{\tends}{\rightarrow}
+\newcommand{\eqbyd}{\mathrel{:=}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\bbI}{\mathbb{I}}
+\newcommand{\bbP}{\mathbb{P}}
+\newcommand{\bbR}{\mathbb{R}}
+\newcommand{\mc}[1]{\mathcal{#1}}
+\newcommand{\xhat}{\hat{x}}
+\newcommand{\what}{\hat{w}}
+\newcommand{\vhat}{\hat{v}}
+\newcommand{\ehat}{\hat{e}}
+\newcommand{\ox}{\overline{x}}
+\newcommand{\olambda}{\overline{\lambda}}
+\newcommand{\ulambda}{\underline{\lambda}}
+\newcommand{\tSigma}{\widetilde{\Sigma}}
+\newcommand{\whatseq}{\widehat{\boldsymbol{w}}}
+\newcommand{\omegaseq}{\boldsymbol{\omega}}
+\newcommand{\tx}{\tilde{x}}
+\newcommand{\tw}{\tilde{w}}
+\newcommand{\ty}{\tilde{y}}
+\newcommand{\io}{\mathrm{io}}
+\newcommand{\diag}{\operatorname{diag}}
