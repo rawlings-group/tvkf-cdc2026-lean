@@ -4,12 +4,7 @@ Lean 4 formalization of the results of
 
 > James B. Rawlings, Titus Quah, and Matthias A. Müller, *On asymptotic stability of the time-varying Kalman filter for unstabilizable linear systems: an optimization perspective*, submitted to the 2026 IEEE Conference on Decision and Control.
 
-Every theorem-level claim of the paper has a Lean theorem whose statement
-carries the paper's hypotheses and no others, proved by the paper's own
-argument, and checked by Lean's kernel. This repository is a generated
-snapshot of the private development repository, containing only the Lean
-that those theorems need and its documentation. The paper is cited, not
-reproduced.
+For every theorem-level claim in the paper, there is a corresponding theorem in Lean. The Lean statement matches the hypotheses used in the paper, and the proof follows the same argument. Lean then checks the completed proof with its kernel.
 
 ## What is proved
 
@@ -44,15 +39,9 @@ uncontrollable subspace only at the origin) hold.
 
 ## Assumed
 
-**The Jordan normal form.** Mathlib has no Jordan normal form. The statement
-(a Jordan-chain basis of ℂⁿ for an endomorphism, with blocks, sizes and
-eigenvalues) is declared as the named axiom
-`LinearSystems.JordanNormalForm.jordan_normal_form_axiom` in `TVKF/LinearSystems/JordanNormalForm.lean`;
-the paper invokes it inside the proof of `eq:gramian`. Every result resting on
-it — `eq:gramian`, and the main theorem through the necessity of C2 — admits
-exactly this axiom and Lean's three primitives.
-`Check.lean` prints the axioms of the two root theorems; the expected output is
-`[propext, Classical.choice, Quot.sound, LinearSystems.JordanNormalForm.jordan_normal_form_axiom]` for each.
+**The Jordan normal form.** Mathlib does not currently provide a Jordan normal form, so we take this result as an axiom. The axiom gives a Jordan-chain basis of ℂⁿ for an endomorphism, together with its block structure, block sizes, and eigenvalues. It is declared as `LinearSystems.JordanNormalForm.jordan_normal_form_axiom` in `TVKF/LinearSystems/JordanNormalForm.lean`. The paper uses this axiom in the proof of `eq:gramian`. Consequently, `eq:gramian` and the main theorem, through the necessity proof for C2, depend on this axiom in addition to Lean's three primitive axioms.
+
+`Check.lean` prints the axioms used by the two root theorems. For each, the expected output is `[propext, Classical.choice, Quot.sound, LinearSystems.JordanNormalForm.jordan_normal_form_axiom]`.
 
 ## Where the Lean differs from the paper
 
@@ -79,6 +68,7 @@ For local builds:
 * **Blueprint:** the lightweight, paper-facing view. It shows the paper's results and their dependency graph, and is the one most users will want to build first.
 * **doc-gen4:** the full Lean API documentation. It is much slower to build because it documents the repository's entire import closure.
 * The blueprint works on its own, but its **Lean** links will only work locally after the doc-gen4 pages have also been built and served.
+
 ### Building the blueprint locally
 
 Install the Python dependencies once:

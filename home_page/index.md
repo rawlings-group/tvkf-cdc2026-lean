@@ -14,5 +14,3 @@ Lean 4 formalization of the results of
 * [Source](https://github.com/rawlings-group/tvkf-cdc2026-lean)
 
 One assumption: the Jordan normal form, declared as the Lean axiom `LinearSystems.JordanNormalForm.jordan_normal_form_axiom`; every result resting on it says so.
-
-Generated from the development repository at commit `b40b476`.
