@@ -34,18 +34,22 @@ uncontrollable subspace only at the origin) hold.
 | `eq:iioss-bounds` | fact: Quadratic IOSS-Lyapunov function from detectability | `LinearSystems.exists_ioss_lyapunov_euclid` |
 | `eq:polysample` | fact: Polynomial sampling lower bound | `LinearSystems.sum_sq_norm_eval_ge_lagrange` |
 | `eq:gramian` | fact: Gramian growth for spectrum outside the open unit disk | `LinearSystems.gramian_growth_jordan_norm₂` |
-| `jordan-normal-form` | fact: Jordan normal form (invoked by the proof of eq:gramian; ASSUMED) | `LinearSystems.JordanNormalForm.jordan_normal_form` (assumed) |
+| `jordan-normal-form` | fact: Jordan normal form (invoked by the proof of eq:gramian) | `LinearSystems.JordanNormalForm.jordan_normal_form` |
 
 
-## Assumed
+## Axioms
 
-**The Jordan normal form.** Mathlib does not currently provide a Jordan normal form, so we take this result as an axiom. The axiom gives a Jordan-chain basis of ℂⁿ for an endomorphism, together with its block structure, block sizes, and eigenvalues. It is declared as `LinearSystems.JordanNormalForm.jordan_normal_form_axiom` in `TVKF/LinearSystems/JordanNormalForm.lean`. The paper uses this axiom in the proof of `eq:gramian`. Consequently, `eq:gramian` and the main theorem, through the necessity proof for C2, depend on this axiom in addition to Lean's three primitive axioms.
+`Check.lean` prints the axioms used by the two root theorems. For each, the expected output is `[propext, Classical.choice, Quot.sound]`: Lean's three primitive axioms and nothing else.
 
-`Check.lean` prints the axioms used by the two root theorems. For each, the expected output is `[propext, Classical.choice, Quot.sound, LinearSystems.JordanNormalForm.jordan_normal_form_axiom]`.
+**The Jordan normal form.** Mathlib does not currently provide a Jordan normal form. The paper uses it in the proof of `eq:gramian`; the formalization states it as the Lean language evaluation suite's accepted statement (a Jordan-chain basis of ℂⁿ for an endomorphism, with block sizes and eigenvalues) and proves it from the [Linear Algebra Done Right formalization](https://github.com/rkirov/linear-algebra-done-right-lean) (Axler, Theorem 8.46), which `lakefile.toml` pins as a git dependency. The statement and the bridge proof are in `TVKF/LinearSystems/JordanNormalForm.lean`.
+
+## Palomar
+
+`Challenge.lean` states the main result over Mathlib alone — the system, the filter, C1, C2 and asymptotic stability, then `prop_tvkf` and `prop_tvkf_kl` with `sorry` — and `Solution.lean` proves both from the library. `comparator.json` selects the two theorems and permits only Lean's three primitive axioms; `formalization.yaml` is the registry metadata. To check locally, with [comparator](https://github.com/leanprover/comparator), `lean4export` (built at this Lean version) and `landrun` available, `lake env comparator comparator.json` must print `Your solution is okay!`.
 
 ## Where the Lean differs from the paper
 
-The formalization follows the paper's arguments closely, but the two presentations are not literally identical. Some differences are only choices of coordinates or representation. In a few places, the paper cites a result from the literature while the Lean development proves the needed result directly. Finally, the paper uses the Jordan normal form as a standard background result; because Mathlib does not currently provide the version we need, the formalization records it explicitly as an axiom.
+The formalization follows the paper's arguments closely, but the two presentations are not literally identical. Some differences are only choices of coordinates or representation. In a few places, the paper cites a result from the literature while the Lean development proves the needed result directly. Finally, the paper uses the Jordan normal form as a standard background result; because Mathlib does not currently provide it, the formalization proves it from a pinned external formalization (see above).
 
 ## Build
 
@@ -56,6 +60,8 @@ lake exe cache get               # Mathlib's prebuilt artifacts
 lake build                       # the 32 modules; minutes
 lake env lean Check.lean         # prints the axioms of the two root theorems
 ```
+
+`lake build` also compiles the pinned Linear Algebra Done Right dependency from source (it has no prebuilt cache); this adds a few minutes the first time.
 
 ## Documentation
 

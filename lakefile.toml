@@ -1,7 +1,7 @@
 name = "TVKF"
 version = "0.1.0"
 keywords = ["math"]
-defaultTargets = ["TVKF"]
+defaultTargets = ["TVKF", "Challenge", "Solution"]
 
 [leanOptions]
 pp.unicode.fun = true # pretty-prints `fun a ↦ b`
@@ -13,6 +13,11 @@ maxSynthPendingDepth = 3
 name = "LeanArchitect"
 git = "https://github.com/hanwenzhu/LeanArchitect.git"
 rev = "f1c14e1c14290117ffcb017cf2d089a6a5e1523a"
+
+[[require]]
+name = "linear-algebra-done-right-lean"
+git = "https://github.com/rkirov/linear-algebra-done-right-lean.git"
+rev = "5ccc40f00754902ddfd86bcaa26861467a2a6a0e"
 
 [[require]]
 name = "mathlib"
@@ -30,3 +35,15 @@ git = "https://github.com/leanprover/doc-gen4"
 rev = "main"
 [[lean_lib]]
 name = "TVKF"
+
+[[lean_lib]]
+name = "ChallengeDeps"
+roots = ["ChallengeDeps"]
+
+[[lean_lib]]
+name = "Challenge"
+roots = ["Challenge"]
+
+[[lean_lib]]
+name = "Solution"
+roots = ["Solution"]

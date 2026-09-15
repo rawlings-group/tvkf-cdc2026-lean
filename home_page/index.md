@@ -13,4 +13,4 @@ Lean 4 formalization of the results of
 * [Documentation of the Lean declarations]({{ site.url }}/docs/)
 * [Source](https://github.com/rawlings-group/tvkf-cdc2026-lean)
 
-One assumption: the Jordan normal form, declared as the Lean axiom `LinearSystems.JordanNormalForm.jordan_normal_form_axiom`; every result resting on it says so.
+No assumptions: every result admits only Lean's three primitive axioms. The Jordan normal form, which Mathlib lacks, is proved from the Linear Algebra Done Right formalization, a pinned dependency.

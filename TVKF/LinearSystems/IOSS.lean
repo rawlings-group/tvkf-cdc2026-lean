@@ -1,5 +1,6 @@
 import TVKF.LinearSystems.StagedFacts
 import TVKF.LinearSystems.QuadForm
+import TVKF.LinearSystems.EuclidNorm
 import Architect
 
 /-!
@@ -29,38 +30,21 @@ open scoped Matrix.Norms.Operator
 variable {ι κ σ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ]
   [Fintype σ]
 
-/-- Crude Cauchy–Schwarz for the dot product in sup norms. -/
-lemma abs_dotProduct_le (x y : ι → ℝ) :
-    |x ⬝ᵥ y| ≤ (Fintype.card ι : ℝ) * ‖x‖ * ‖y‖ := by
-  calc |x ⬝ᵥ y| ≤ ∑ i, |x i * y i| := Finset.abs_sum_le_sum_abs _ _
-    _ ≤ ∑ _i : ι, ‖x‖ * ‖y‖ := by
-        refine Finset.sum_le_sum fun i _ => ?_
-        rw [abs_mul]
-        have h1 : |x i| ≤ ‖x‖ := by
-          rw [← Real.norm_eq_abs]
-          exact norm_le_pi_norm x i
-        have h2 : |y i| ≤ ‖y‖ := by
-          rw [← Real.norm_eq_abs]
-          exact norm_le_pi_norm y i
-        exact mul_le_mul h1 h2 (abs_nonneg _) (norm_nonneg _)
-    _ = (Fintype.card ι : ℝ) * ‖x‖ * ‖y‖ := by
-        rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_assoc]
-
 section LyapunovSum
 
 variable {F : Matrix ι ι ℝ}
 
 /-- Summability of the Lyapunov series for a Schur matrix. -/
-lemma summable_lyapTerm (hF : IsSchurStable F) :
+private lemma summable_lyapTerm (hF : IsSchurStable F) :
     Summable (fun k : ℕ => (F ^ k)ᵀ * F ^ k) := by
   obtain ⟨c, ρ, hc, hρ0, hρ1, hpow⟩ := hF.exists_pow_norm_le
   obtain ⟨c', ρ', hc', hρ0', hρ1', hpow'⟩ :=
     hF.transpose.exists_pow_norm_le
   refine Summable.of_norm_bounded
     (g := fun k => (c' * c) * (ρ' * ρ) ^ k) ?_ ?_
-  · have h1 : (0:ℝ) ≤ ρ' * ρ := by positivity
-    have h2 : ρ' * ρ < 1 := by nlinarith
-    exact (summable_geometric_of_lt_one h1 h2).mul_left _
+  · have hρ_nonneg : (0:ℝ) ≤ ρ' * ρ := by positivity
+    have hρ_lt_one : ρ' * ρ < 1 := by nlinarith
+    exact (summable_geometric_of_lt_one hρ_nonneg hρ_lt_one).mul_left _
   · intro k
     calc ‖(F ^ k)ᵀ * F ^ k‖ ≤ ‖(F ^ k)ᵀ‖ * ‖F ^ k‖ :=
           Matrix.linfty_opNorm_mul _ _
@@ -73,22 +57,23 @@ lemma summable_lyapTerm (hF : IsSchurStable F) :
           ring
 
 /-- The Lyapunov sum `P = ∑ₖ (Fᵏ)'(Fᵏ)`. -/
-noncomputable def lyapSum (F : Matrix ι ι ℝ) : Matrix ι ι ℝ :=
+private noncomputable def lyapSum (F : Matrix ι ι ℝ) : Matrix ι ι ℝ :=
   ∑' k : ℕ, (F ^ k)ᵀ * F ^ k
 
+omit [DecidableEq ι] in
 /-- The action of a matrix `tsum` is the `tsum` of actions. -/
 private lemma tsum_mulVec {f : ℕ → Matrix ι ι ℝ} (hf : Summable f)
     (x : ι → ℝ) : (∑' k, f k) *ᵥ x = ∑' k, f k *ᵥ x := by
   have hL : IsLinearMap ℝ (fun M : Matrix ι ι ℝ => M *ᵥ x) :=
     ⟨fun M N => Matrix.add_mulVec M N x,
       fun c M => Matrix.smul_mulVec c M x⟩
-  have h1 := (LinearMap.toContinuousLinearMap (hL.mk' _)).map_tsum hf
+  have htsum_linear := (LinearMap.toContinuousLinearMap (hL.mk' _)).map_tsum hf
   simp only [LinearMap.coe_toContinuousLinearMap',
-    IsLinearMap.mk'_apply] at h1
-  exact h1
+    IsLinearMap.mk'_apply] at htsum_linear
+  exact htsum_linear
 
 /-- The quadratic form of the Lyapunov sum is the orbit energy. -/
-lemma quadForm_lyapSum (hF : IsSchurStable F) (x : ι → ℝ) :
+private lemma quadForm_lyapSum (hF : IsSchurStable F) (x : ι → ℝ) :
     quadForm (lyapSum F) x = ∑' k, (F ^ k *ᵥ x) ⬝ᵥ (F ^ k *ᵥ x) := by
   unfold lyapSum quadForm
   rw [tsum_mulVec (summable_lyapTerm hF) x]
@@ -96,83 +81,84 @@ lemma quadForm_lyapSum (hF : IsSchurStable F) (x : ι → ℝ) :
     have hL : IsLinearMap ℝ (fun M : Matrix ι ι ℝ => M *ᵥ x) :=
       ⟨fun M N => Matrix.add_mulVec M N x,
         fun c M => Matrix.smul_mulVec c M x⟩
-    have h2 := (LinearMap.toContinuousLinearMap
+    have hsum_mulvec := (LinearMap.toContinuousLinearMap
       (hL.mk' _)).summable (summable_lyapTerm hF)
     simp only [LinearMap.coe_toContinuousLinearMap',
-      IsLinearMap.mk'_apply] at h2
-    exact h2
+      IsLinearMap.mk'_apply] at hsum_mulvec
+    exact hsum_mulvec
   have hL2 : IsLinearMap ℝ (fun v : ι → ℝ => x ⬝ᵥ v) :=
     ⟨fun a b => dotProduct_add x a b, fun c v => by
       rw [dotProduct_smul, smul_eq_mul]⟩
-  have h3 := (LinearMap.toContinuousLinearMap (hL2.mk' _)).map_tsum hsum
+  have hdot_tsum := (LinearMap.toContinuousLinearMap (hL2.mk' _)).map_tsum hsum
   simp only [LinearMap.coe_toContinuousLinearMap',
-    IsLinearMap.mk'_apply] at h3
-  rw [h3]
+    IsLinearMap.mk'_apply] at hdot_tsum
+  rw [hdot_tsum]
   refine tsum_congr fun k => ?_
   rw [← Matrix.mulVec_mulVec, dotProduct_mulVec_eq,
     Matrix.transpose_transpose]
 
 /-- Summability of the orbit energies. -/
-lemma summable_orbit (hF : IsSchurStable F) (x : ι → ℝ) :
+private lemma summable_orbit (hF : IsSchurStable F) (x : ι → ℝ) :
     Summable (fun k => (F ^ k *ᵥ x) ⬝ᵥ (F ^ k *ᵥ x)) := by
   obtain ⟨c, ρ, hc, hρ0, hρ1, hpow⟩ := hF.exists_pow_norm_le
   refine Summable.of_norm_bounded
     (g := fun k => (Fintype.card ι : ℝ) * (c * ‖x‖) ^ 2 * (ρ ^ 2) ^ k)
     ?_ ?_
-  · have h1 : (0:ℝ) ≤ ρ ^ 2 := by positivity
-    have h2 : ρ ^ 2 < 1 := by nlinarith
-    exact (summable_geometric_of_lt_one h1 h2).mul_left _
+  · have hρ_nonneg : (0:ℝ) ≤ ρ ^ 2 := by positivity
+    have hρ_lt_one : ρ ^ 2 < 1 := by nlinarith
+    exact (summable_geometric_of_lt_one hρ_nonneg hρ_lt_one).mul_left _
   · intro k
-    have h3 : ‖F ^ k *ᵥ x‖ ≤ c * ρ ^ k * ‖x‖ := by
+    have hnorm_pow : ‖F ^ k *ᵥ x‖ ≤ c * ρ ^ k * ‖x‖ := by
       refine (Matrix.linfty_opNorm_mulVec _ _).trans ?_
       exact mul_le_mul_of_nonneg_right (hpow k) (norm_nonneg _)
-    have h4 := abs_dotProduct_le (F ^ k *ᵥ x) (F ^ k *ᵥ x)
-    have h5 : (0:ℝ) ≤ ‖F ^ k *ᵥ x‖ := norm_nonneg _
-    have h6 : (0:ℝ) ≤ c * ρ ^ k * ‖x‖ := by positivity
+    have hself_dot := abs_dotProduct_le (F ^ k *ᵥ x) (F ^ k *ᵥ x)
+    have hnorm_nonneg : (0:ℝ) ≤ ‖F ^ k *ᵥ x‖ := norm_nonneg _
+    have hbound_nonneg : (0:ℝ) ≤ c * ρ ^ k * ‖x‖ := by positivity
     rw [Real.norm_eq_abs]
     calc |(F ^ k *ᵥ x) ⬝ᵥ (F ^ k *ᵥ x)|
-        ≤ (Fintype.card ι : ℝ) * ‖F ^ k *ᵥ x‖ * ‖F ^ k *ᵥ x‖ := h4
+        ≤ (Fintype.card ι : ℝ) * ‖F ^ k *ᵥ x‖ * ‖F ^ k *ᵥ x‖ := hself_dot
       _ ≤ (Fintype.card ι : ℝ) * (c * ρ ^ k * ‖x‖)
           * (c * ρ ^ k * ‖x‖) := by
           have hcard : (0:ℝ) ≤ (Fintype.card ι : ℝ) := Nat.cast_nonneg _
-          nlinarith [mul_le_mul h3 h3 h5 h6]
+          nlinarith [mul_le_mul hnorm_pow hnorm_pow hnorm_nonneg hbound_nonneg]
       _ = (Fintype.card ι : ℝ) * (c * ‖x‖) ^ 2 * (ρ ^ 2) ^ k := by
           ring
 
 /-- The Lyapunov identity `V(Fx) = V(x) − x⬝x`. -/
-lemma quadForm_lyapSum_shift (hF : IsSchurStable F) (x : ι → ℝ) :
+private lemma quadForm_lyapSum_shift (hF : IsSchurStable F) (x : ι → ℝ) :
     quadForm (lyapSum F) (F *ᵥ x)
       = quadForm (lyapSum F) x - x ⬝ᵥ x := by
   rw [quadForm_lyapSum hF, quadForm_lyapSum hF]
-  have h1 : (fun k => (F ^ k *ᵥ (F *ᵥ x)) ⬝ᵥ (F ^ k *ᵥ (F *ᵥ x)))
+  have hshift_eq : (fun k => (F ^ k *ᵥ (F *ᵥ x)) ⬝ᵥ (F ^ k *ᵥ (F *ᵥ x)))
       = fun k => (F ^ (k + 1) *ᵥ x) ⬝ᵥ (F ^ (k + 1) *ᵥ x) := by
     funext k
     rw [Matrix.mulVec_mulVec, ← pow_succ]
-  rw [h1]
-  have h2 := (summable_orbit hF x).tsum_eq_zero_add
-  have h3 : (F ^ 0 *ᵥ x) ⬝ᵥ (F ^ 0 *ᵥ x) = x ⬝ᵥ x := by
+  rw [hshift_eq]
+  have hzero_add := (summable_orbit hF x).tsum_eq_zero_add
+  have hzero_term : (F ^ 0 *ᵥ x) ⬝ᵥ (F ^ 0 *ᵥ x) = x ⬝ᵥ x := by
     rw [pow_zero, Matrix.one_mulVec]
-  rw [h3] at h2
+  rw [hzero_term] at hzero_add
   linarith
 
 /-- The Lyapunov sum is symmetric. -/
-lemma lyapSum_isHermitian (hF : IsSchurStable F) :
+private lemma lyapSum_isHermitian (hF : IsSchurStable F) :
     (lyapSum F).IsHermitian := by
   rw [Matrix.IsHermitian, conjTranspose_eq_transpose_of_trivial]
   unfold lyapSum
   have hL : IsLinearMap ℝ (fun M : Matrix ι ι ℝ => Mᵀ) :=
     ⟨fun M N => Matrix.transpose_add M N, fun c M => rfl⟩
-  have h2 := (LinearMap.toContinuousLinearMap
+  have htsum_transp := (LinearMap.toContinuousLinearMap
     (hL.mk' _)).map_tsum (summable_lyapTerm hF)
   simp only [LinearMap.coe_toContinuousLinearMap',
-    IsLinearMap.mk'_apply] at h2
-  rw [h2]
+    IsLinearMap.mk'_apply] at htsum_transp
+  rw [htsum_transp]
   refine tsum_congr fun k => ?_
   rw [Matrix.transpose_mul, Matrix.transpose_transpose]
 
 end LyapunovSum
 
-set_option maxHeartbeats 1000000 in
+set_option maxHeartbeats 1000000 in -- the Lyapunov-series bound elaborates slowly
+omit [DecidableEq ι] in
 /-- **The quadratic IOSS-Lyapunov function** (`eq:iioss-bounds` and
 `eq:iioss-dec`): detectability yields `P ≻ 0` whose quadratic form
 dissipates along `x⁺ = Ax + Gw` up to input and output energies. -/
@@ -192,11 +178,7 @@ theorem exists_ioss_lyapunov (A : Matrix ι ι ℝ) (C : Matrix κ ι ℝ)
   have hherm := lyapSum_isHermitian hL
   -- coarse data
   obtain ⟨cq, hcq, hbq⟩ := exists_quadForm_le P
-  set n₀ : ℝ := (Fintype.card ι : ℝ) with hn₀
-  have hcard : (0:ℝ) < n₀ ∨ n₀ = 0 := by
-    rcases Nat.eq_zero_or_pos (Fintype.card ι) with h | h
-    · right; rw [hn₀]; exact_mod_cast h
-    · left; rw [hn₀]; exact_mod_cast h
+  set n₀ : ℝ := (Fintype.card ι : ℝ)
   -- trivial index type: everything degenerates
   rcases isEmpty_or_nonempty ι with hemp | hne
   · refine ⟨1, 1, 1, 1, 1, 1, Matrix.PosDef.one, one_pos, one_pos,
@@ -211,43 +193,43 @@ theorem exists_ioss_lyapunov (A : Matrix ι ι ℝ) (C : Matrix κ ι ℝ)
       rw [hAx, hx0]
       simp [quadForm]
   -- the real case
+  haveI := hne
   have hn₀pos : (0:ℝ) < n₀ := by
-    rw [hn₀]
-    exact_mod_cast Fintype.card_pos
+    show (0:ℝ) < (Fintype.card ι : ℝ)
+    exact_mod_cast (Fintype.card_pos : 0 < Fintype.card ι)
   -- lower bound: the k = 0 term
   have hlow : ∀ x : ι → ℝ, ‖x‖ ^ 2 ≤ quadForm P x := by
     intro x
     rw [hPdef, quadForm_lyapSum hL]
-    have h1 : x ⬝ᵥ x ≤ ∑' k, (F ^ k *ᵥ x) ⬝ᵥ (F ^ k *ᵥ x) := by
-      have h2 := (summable_orbit hL x).tsum_eq_zero_add
-      have h3 : (F ^ 0 *ᵥ x) ⬝ᵥ (F ^ 0 *ᵥ x) = x ⬝ᵥ x := by
+    -- the k=0 term of the orbit energy is x⬝x
+    have hdot_le_tsum : x ⬝ᵥ x ≤ ∑' k, (F ^ k *ᵥ x) ⬝ᵥ (F ^ k *ᵥ x) := by
+      have hzero_add := (summable_orbit hL x).tsum_eq_zero_add
+      have hzero_term : (F ^ 0 *ᵥ x) ⬝ᵥ (F ^ 0 *ᵥ x) = x ⬝ᵥ x := by
         rw [pow_zero, Matrix.one_mulVec]
-      rw [h3] at h2
-      have h4 : (0:ℝ) ≤ ∑' k, (F ^ (k + 1) *ᵥ x) ⬝ᵥ (F ^ (k + 1) *ᵥ x) := by
+      rw [hzero_term] at hzero_add
+      have htail_nonneg : (0:ℝ) ≤ ∑' k, (F ^ (k + 1) *ᵥ x) ⬝ᵥ (F ^ (k + 1) *ᵥ x) := by
         refine tsum_nonneg fun k => ?_
         have := sq_norm_le_dotProduct (F ^ (k + 1) *ᵥ x)
         nlinarith [sq_nonneg ‖F ^ (k + 1) *ᵥ x‖]
       linarith
-    have h5 := sq_norm_le_dotProduct x
+    have hsq_norm := sq_norm_le_dotProduct x
     linarith
+  -- positive-definiteness from the lower bound
   have hPD : P.PosDef := by
     refine Matrix.PosDef.of_dotProduct_mulVec_pos hherm ?_
     intro x hx
     rw [star_trivial]
-    have h1 := hlow x
-    have h2 : (0:ℝ) < ‖x‖ ^ 2 := by
+    have hlow_x := hlow x
+    have hnorm_pos : (0:ℝ) < ‖x‖ ^ 2 := by
       have := norm_pos_iff.mpr hx
       positivity
-    show 0 < x ⬝ᵥ (P *ᵥ x)
-    unfold quadForm at h1
+    change 0 < x ⬝ᵥ (P *ᵥ x)
+    unfold quadForm at hlow_x
     linarith
   -- dissipation constants
   set cP : ℝ := ‖P‖ with hcP
   set cF : ℝ := ‖F‖ with hcF
   set K : ℝ := n₀ * cP * cF with hK
-  have hK0 : 0 ≤ K := by
-    rw [hK]
-    positivity
   refine ⟨P, 1, cq, 1 / 2,
     2 * (2 * K ^ 2 + cq) * (‖G‖ + 1) ^ 2 + 1,
     2 * (2 * K ^ 2 + cq) * (‖L‖ + 1) ^ 2 + 1,
@@ -267,30 +249,30 @@ theorem exists_ioss_lyapunov (A : Matrix ι ι ℝ) (C : Matrix κ ι ℝ)
   rw [← hPdef] at hshift
   -- the shifted term drops by the full dot square
   have hdrop : quadForm P (F *ᵥ x) ≤ quadForm P x - ‖x‖ ^ 2 := by
-    have h1 := sq_norm_le_dotProduct x
+    have hsq_norm := sq_norm_le_dotProduct x
     linarith
   -- cross-term bound and Young's inequality
   have hcross : |(F *ᵥ x) ⬝ᵥ (P *ᵥ s)| ≤ K * ‖x‖ * ‖s‖ := by
     calc |(F *ᵥ x) ⬝ᵥ (P *ᵥ s)|
         ≤ n₀ * ‖F *ᵥ x‖ * ‖P *ᵥ s‖ := abs_dotProduct_le _ _
       _ ≤ n₀ * (cF * ‖x‖) * (cP * ‖s‖) := by
-          have h2 := Matrix.linfty_opNorm_mulVec F x
-          have h3 := Matrix.linfty_opNorm_mulVec P s
-          rw [← hcF] at h2
-          rw [← hcP] at h3
-          have h4 : (0:ℝ) ≤ ‖F *ᵥ x‖ := norm_nonneg _
-          have h5 : (0:ℝ) ≤ n₀ := hn₀pos.le
-          have h6 : (0:ℝ) ≤ cF * ‖x‖ := by
+          have hFx_le := Matrix.linfty_opNorm_mulVec F x
+          have hPs_le := Matrix.linfty_opNorm_mulVec P s
+          rw [← hcF] at hFx_le
+          rw [← hcP] at hPs_le
+          have hFx_nonneg : (0:ℝ) ≤ ‖F *ᵥ x‖ := norm_nonneg _
+          have hn₀_nonneg : (0:ℝ) ≤ n₀ := hn₀pos.le
+          have hcFx_nonneg : (0:ℝ) ≤ cF * ‖x‖ := by
             rw [hcF]
             positivity
           nlinarith [norm_nonneg (P *ᵥ s), norm_nonneg s,
-            mul_le_mul h2 h3 (norm_nonneg _) h6]
+            mul_le_mul hFx_le hPs_le (norm_nonneg _) hcFx_nonneg]
       _ = K * ‖x‖ * ‖s‖ := by
           rw [hK]
           ring
   have hyoung : 2 * ((F *ᵥ x) ⬝ᵥ (P *ᵥ s))
       ≤ (1 / 2) * ‖x‖ ^ 2 + 2 * K ^ 2 * ‖s‖ ^ 2 := by
-    have h1 : (F *ᵥ x) ⬝ᵥ (P *ᵥ s) ≤ K * ‖x‖ * ‖s‖ :=
+    have hcross_upper : (F *ᵥ x) ⬝ᵥ (P *ᵥ s) ≤ K * ‖x‖ * ‖s‖ :=
       le_trans (le_abs_self _) hcross
     nlinarith [sq_nonneg (‖x‖ - 2 * K * ‖s‖), norm_nonneg x,
       norm_nonneg s]
@@ -298,15 +280,15 @@ theorem exists_ioss_lyapunov (A : Matrix ι ι ℝ) (C : Matrix κ ι ℝ)
   -- the driving term
   have hsbound : ‖s‖ ^ 2 ≤ 2 * (‖L‖ + 1) ^ 2 * ‖C *ᵥ x‖ ^ 2
       + 2 * (‖G‖ + 1) ^ 2 * ‖w‖ ^ 2 := by
-    have h1 : ‖s‖ ≤ ‖L‖ * ‖C *ᵥ x‖ + ‖G‖ * ‖w‖ := by
+    have hs_le : ‖s‖ ≤ ‖L‖ * ‖C *ᵥ x‖ + ‖G‖ * ‖w‖ := by
       rw [hs]
       refine (norm_add_le _ _).trans ?_
-      have h2 := Matrix.linfty_opNorm_mulVec L (C *ᵥ x)
-      have h3 := Matrix.linfty_opNorm_mulVec G w
+      have hLCx := Matrix.linfty_opNorm_mulVec L (C *ᵥ x)
+      have hGw := Matrix.linfty_opNorm_mulVec G w
       linarith
-    have h4 : (0:ℝ) ≤ ‖s‖ := norm_nonneg _
-    have h5 : (0:ℝ) ≤ ‖L‖ * ‖C *ᵥ x‖ + ‖G‖ * ‖w‖ := by positivity
-    nlinarith [sq_nonneg (‖L‖ * ‖C *ᵥ x‖ - ‖G‖ * ‖w‖),
+    have hs_nonneg : (0:ℝ) ≤ ‖s‖ := norm_nonneg _
+    have hsum_nonneg : (0:ℝ) ≤ ‖L‖ * ‖C *ᵥ x‖ + ‖G‖ * ‖w‖ := by positivity
+    nlinarith [sq_nonneg (‖L‖ * ‖C *ᵥ x‖ - ‖G‖ * ‖w‖), hs_le,
       norm_nonneg (C *ᵥ x), norm_nonneg w, norm_nonneg L, norm_nonneg G,
       sq_nonneg ‖C *ᵥ x‖, sq_nonneg ‖w‖,
       mul_nonneg (norm_nonneg L) (norm_nonneg (C *ᵥ x)),
@@ -329,8 +311,9 @@ theorem exists_ioss_lyapunov (A : Matrix ι ι ℝ) (C : Matrix κ ι ℝ)
         + (2 * (2 * K ^ 2 + cq) * (‖L‖ + 1) ^ 2 + 1) * ‖C *ᵥ x‖ ^ 2 := by
         nlinarith [sq_nonneg ‖w‖, sq_nonneg ‖C *ᵥ x‖]
 
-/-! ### The summed dissipation, Euclidean form (the paper's norms; S3.5) -/
+/-! ### The summed dissipation, Euclidean form (the paper's norms) -/
 
+omit [DecidableEq ι] in
 /-- `eq:iioss-dec` summed along a trajectory, Euclidean: the terminal
 energy against the initial energy and the input/output energies. -/
 theorem terminal_dot_bound_of_ioss {A : Matrix ι ι ℝ}
@@ -353,24 +336,25 @@ theorem terminal_dot_bound_of_ioss {A : Matrix ι ι ℝ}
     induction N with
     | zero => simp
     | succ N ih =>
-      have h1 := hdiss (x N) (w N)
-      rw [← hrec N] at h1
-      have h2 : -a₃ * (x N ⬝ᵥ x N) ≤ 0 := by
+      have hdiss_step := hdiss (x N) (w N)
+      rw [← hrec N] at hdiss_step
+      have ha3_drop : -a₃ * (x N ⬝ᵥ x N) ≤ 0 := by
         have := dot_self_nonneg (x N)
         nlinarith
       rw [Finset.sum_range_succ]
       linarith
-  have h3 := (hbounds (x T)).1
-  have h4 := (hbounds (x 0)).2
-  have h5 := htel T
-  have h6 : ∑ k ∈ Finset.range T,
+  have hlow_T := (hbounds (x T)).1
+  have hupper_0 := (hbounds (x 0)).2
+  have htel_T := htel T
+  have hsum_split : ∑ k ∈ Finset.range T,
       (c₁ * (w k ⬝ᵥ w k) + c₂ * ((C *ᵥ x k) ⬝ᵥ (C *ᵥ x k)))
       = c₁ * ∑ k ∈ Finset.range T, (w k ⬝ᵥ w k)
         + c₂ * ∑ k ∈ Finset.range T, ((C *ᵥ x k) ⬝ᵥ (C *ᵥ x k)) := by
     rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
-  rw [h6] at h5
+  rw [hsum_split] at htel_T
   linarith
 
+omit [DecidableEq ι] in
 /-- **`eq:iosssum`, Euclidean**: the cumulative state energy against the
 initial energy and the input/output energies. -/
 theorem sum_dot_bound_of_ioss {A : Matrix ι ι ℝ}
@@ -394,31 +378,32 @@ theorem sum_dot_bound_of_ioss {A : Matrix ι ι ℝ}
     induction N with
     | zero => simp
     | succ N ih =>
-      have h1 := hdiss (x N) (w N)
-      rw [← hrec N] at h1
+      have hdiss_step := hdiss (x N) (w N)
+      rw [← hrec N] at hdiss_step
       rw [Finset.sum_range_succ, Finset.sum_range_succ]
-      have h2 : a₃ * (∑ k ∈ Finset.range N, (x k ⬝ᵥ x k) + x N ⬝ᵥ x N)
+      have hmul_split : a₃ * (∑ k ∈ Finset.range N, (x k ⬝ᵥ x k) + x N ⬝ᵥ x N)
           = a₃ * ∑ k ∈ Finset.range N, (x k ⬝ᵥ x k) + a₃ * (x N ⬝ᵥ x N) := by
         ring
-      rw [h2]
+      rw [hmul_split]
       linarith
-  have h3 := htel T
-  have h4 := hV (x T)
-  have h5 : ∑ k ∈ Finset.range T,
+  have htel_T := htel T
+  have hV_nonneg := hV (x T)
+  have hsum_split : ∑ k ∈ Finset.range T,
       (c₁ * (w k ⬝ᵥ w k) + c₂ * ((C *ᵥ x k) ⬝ᵥ (C *ᵥ x k)))
       = c₁ * ∑ k ∈ Finset.range T, (w k ⬝ᵥ w k)
         + c₂ * ∑ k ∈ Finset.range T, ((C *ᵥ x k) ⬝ᵥ (C *ᵥ x k)) := by
     rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
-  rw [h5] at h3
+  rw [hsum_split] at htel_T
   linarith
 
-/-! ### `eq:iioss-bounds` / `eq:iioss-dec` in the paper's Euclidean form (G4)
+/-! ### `eq:iioss-bounds` / `eq:iioss-dec` in the paper's Euclidean form
 
 The paper's IOSS displays use Euclidean norms. Over `ℝ`,
 `‖x‖₂² = x ⬝ᵥ x`, so the statement below is the paper's, character for
 character; it follows from the sup-norm form by norm equivalence
 (`‖x‖∞² ≤ x ⬝ᵥ x ≤ |ι|·‖x‖∞²`). -/
 
+omit [DecidableEq ι] in
 /-- **The quadratic IOSS-Lyapunov function, Euclidean form** — the
 paper's `eq:iioss-bounds`/`eq:iioss-dec` literally, with
 `V_io(x̃) = ½x̃'Px̃` and `‖·‖₂² = ⬝ᵥ`: detectability yields `P ≻ 0` and
@@ -427,7 +412,11 @@ constants `a₁, a₂, a₃, c₁, c₂ > 0` with `a₁‖x‖² ≤ V_io(x) ≤
 @[blueprint "eq:iioss-bounds"
   (title := "Quadratic IOSS-Lyapunov function from detectability")
   (latexEnv := "fact")
-  (statement := /-- If $(A, C)$ is detectable, then for the system $\tx^+ = A\tx + G\tw$, $\ty = C\tx$ there exist $P > 0$ and $a_1, a_2, a_3, c_1, c_2 > 0$ such that $V_\io(\tx) = \tfrac12 \tx'P\tx$ satisfies $a_1\norm{\tx}^2 \leq V_\io(\tx) \leq a_2\norm{\tx}^2$ (eq:iioss-bounds) and $V_\io(\tx^+) - V_\io(\tx) \leq -a_3\norm{\tx}^2 + c_1\norm{\tw}^2 + c_2\norm{\ty}^2$ (eq:iioss-dec). -/)]
+  (statement := /-- If $(A, C)$ is detectable, then for the system $\tx^+ = A\tx + G\tw$, $\ty =
+    C\tx$ there exist $P > 0$ and $a_1, a_2, a_3, c_1, c_2 > 0$ such that $V_\io(\tx) = \tfrac12
+    \tx'P\tx$ satisfies $a_1\norm{\tx}^2 \leq V_\io(\tx) \leq a_2\norm{\tx}^2$ (eq:iioss-bounds) and
+    $V_\io(\tx^+) - V_\io(\tx) \leq -a_3\norm{\tx}^2 + c_1\norm{\tw}^2 + c_2\norm{\ty}^2$
+    (eq:iioss-dec). -/)]
 theorem exists_ioss_lyapunov_euclid (A : Matrix ι ι ℝ) (C : Matrix κ ι ℝ)
     (G : Matrix ι σ ℝ)
     (hdet : IsDetectable (complexify A) (complexify C)) :
@@ -444,9 +433,9 @@ theorem exists_ioss_lyapunov_euclid (A : Matrix ι ι ℝ) (C : Matrix κ ι ℝ
   have hN0 : 0 < N := by rw [hN]; positivity
   have hdot_le : ∀ x : ι → ℝ, x ⬝ᵥ x ≤ N * ‖x‖ ^ 2 := by
     intro x
-    have h1 := abs_dotProduct_le x x
-    have h2 : x ⬝ᵥ x ≤ |x ⬝ᵥ x| := le_abs_self _
-    have h3 : (Fintype.card ι : ℝ) * ‖x‖ * ‖x‖ ≤ N * ‖x‖ ^ 2 := by
+    have habs_dot := abs_dotProduct_le x x
+    have hle_abs : x ⬝ᵥ x ≤ |x ⬝ᵥ x| := le_abs_self _
+    have hcard_le : (Fintype.card ι : ℝ) * ‖x‖ * ‖x‖ ≤ N * ‖x‖ ^ 2 := by
       rw [hN]
       nlinarith [norm_nonneg x]
     linarith
@@ -460,21 +449,22 @@ theorem exists_ioss_lyapunov_euclid (A : Matrix ι ι ℝ) (C : Matrix κ ι ℝ
     by positivity, hc₁, hc₂, fun x => ⟨?_, ?_⟩, fun x w => ?_⟩
   · -- a₁‖x‖∞² ≤ V and x⬝x ≤ N‖x‖∞²  ⇒  (a₁/N)(x⬝x) ≤ V
     rw [h2P]
-    have h1 := (hb x).1
-    have h2 := hdot_le x
+    have hlow_x := (hb x).1
+    have hdot_x := hdot_le x
     rw [div_mul_eq_mul_div, div_le_iff₀ hN0]
     nlinarith [ha₁.le]
   · -- V ≤ a₂‖x‖∞² ≤ a₂ (x⬝x)
     rw [h2P]
-    have h1 := (hb x).2
-    have h2 := sq_norm_le_dotProduct x
+    have hupper_x := (hb x).2
+    have hsq_norm := sq_norm_le_dotProduct x
     nlinarith [ha₂.le]
-  · rw [h2P, h2P]
-    have h1 := hd x w
-    have h2 := hdot_le x
-    have h3 := sq_norm_le_dotProduct w
-    have h4 := sq_norm_le_dotProduct (C *ᵥ x)
-    have h5 : -a₃ * ‖x‖ ^ 2 ≤ -(a₃ / N) * (x ⬝ᵥ x) := by
+  · -- dissipation: rescale from sup-norm to Euclidean
+    rw [h2P, h2P]
+    have hdiss_sup := hd x w
+    have hdot_x := hdot_le x
+    have hsq_w := sq_norm_le_dotProduct w
+    have hsq_Cx := sq_norm_le_dotProduct (C *ᵥ x)
+    have ha3_rescale : -a₃ * ‖x‖ ^ 2 ≤ -(a₃ / N) * (x ⬝ᵥ x) := by
       rw [neg_mul, neg_mul, neg_le_neg_iff, div_mul_eq_mul_div,
         div_le_iff₀ hN0]
       nlinarith [ha₃.le]

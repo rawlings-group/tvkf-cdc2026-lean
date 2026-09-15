@@ -4,7 +4,7 @@ import TVKF.LinearSystems.Detectability
 import TVKF.LinearSystems.LQStability
 import Mathlib.Topology.Instances.Matrix
 /-!
-# Convergence of the Riccati value iteration (M2 layer)
+# Convergence of the Riccati value iteration
 
 The classical convergence theory behind `fact:lqr`, staged for
 discharge: the value iterates are Loewner-monotone; under a uniform
@@ -38,12 +38,13 @@ private lemma entry_eq_polarization {ι : Type*} [Fintype ι]
     M i j = (quadForm M (Pi.single i 1 + Pi.single j 1)
       - quadForm M (Pi.single i 1) - quadForm M (Pi.single j 1)) / 2 := by
   rw [quadForm_add]
-  have h1 : (Pi.single j 1 : ι → ℝ) ⬝ᵥ (M *ᵥ (Pi.single i 1 : ι → ℝ))
+  have hreverse_entry :
+      (Pi.single j 1 : ι → ℝ) ⬝ᵥ (M *ᵥ (Pi.single i 1 : ι → ℝ))
       = M i j := by
     rw [single_dot_mulVec]
     calc M j i = Mᵀ i j := rfl
     _ = M i j := by rw [hM]
-  rw [single_dot_mulVec, h1]
+  rw [single_dot_mulVec, hreverse_entry]
   ring
 
 /-- **Monotone bounded convergence of the value iterates**: a uniform
@@ -72,11 +73,11 @@ theorem exists_ric_limit_of_bounded {c : ℝ}
   set P : Matrix (Fin d) (Fin d) ℝ := Matrix.of fun i j =>
     ((⨆ T, quadForm (S.ric T) (Pi.single i 1 + Pi.single j 1))
       - (⨆ T, quadForm (S.ric T) (Pi.single i 1))
-      - (⨆ T, quadForm (S.ric T) (Pi.single j 1))) / 2 with hP
+      - (⨆ T, quadForm (S.ric T) (Pi.single j 1))) / 2
   have hrict : ∀ T, (S.ric T)ᵀ = S.ric T := fun T => by
     rw [← conjTranspose_eq_transpose_of_trivial]
     exact S.ric_isHermitian T
-  have hkey : ∀ i j, Tendsto (fun T => S.ric T i j) atTop
+  have hentry_tendsto : ∀ i j, Tendsto (fun T => S.ric T i j) atTop
       (nhds (P i j)) := by
     intro i j
     have hentry : ∀ T, S.ric T i j
@@ -87,7 +88,7 @@ theorem exists_ric_limit_of_bounded {c : ℝ}
     simp only [hentry]
     exact (((hqtend _).sub (hqtend _)).sub (hqtend _)).div_const 2
   have htend : Tendsto (fun T => S.ric T) atTop (nhds P) :=
-    tendsto_pi_nhds.mpr fun i => tendsto_pi_nhds.mpr fun j => hkey i j
+    tendsto_pi_nhds.mpr fun i => tendsto_pi_nhds.mpr fun j => hentry_tendsto i j
   -- the limit is positive semidefinite
   have hqf : ∀ x : Fin d → ℝ, Tendsto (fun T => quadForm (S.ric T) x)
       atTop (nhds (quadForm P x)) := by
@@ -111,40 +112,45 @@ theorem exists_ric_limit_of_bounded {c : ℝ}
               (Pi.single i 1 + Pi.single j 1))
             - (⨆ T, quadForm (S.ric T) (Pi.single i 1))
             - (⨆ T, quadForm (S.ric T) (Pi.single j 1))) / 2
-        have h1 : (Pi.single j 1 : Fin d → ℝ) + Pi.single i 1
+        have hsingle_add_comm : (Pi.single j 1 : Fin d → ℝ) + Pi.single i 1
             = Pi.single i 1 + Pi.single j 1 := add_comm _ _
-        rw [h1]
+        rw [hsingle_add_comm]
         ring
       rw [Matrix.IsHermitian, conjTranspose_eq_transpose_of_trivial]
       exact hPt
-    · have h1 := ge_of_tendsto (hqf x) (Filter.Eventually.of_forall
+    · have hlimit_nonneg := ge_of_tendsto (hqf x) (Filter.Eventually.of_forall
         fun T => (S.ric_posSemidef T).quadForm_nonneg x)
-      simpa [quadForm] using h1
+      simpa [quadForm] using hlimit_nonneg
   exact ⟨P, hPpsd, htend⟩
 
 /-! ### The limit is a fixed point (continuity of the Riccati step) -/
 
-/-- The Riccati step is continuous wherever the curvature is
-invertible — in particular at any PSD point. -/
-theorem continuousAt_step {P : Matrix (Fin d) (Fin d) ℝ}
-    (hP : P.PosSemidef) : ContinuousAt S.step P := by
+/-- Continuity of the curvature inverse `(S.gainΓ ·)⁻¹` at any PSD
+point: the curvature is positive definite there, hence invertible. -/
+private lemma continuousAt_gainΓ_inv {P : Matrix (Fin d) (Fin d) ℝ}
+    (hP : P.PosSemidef) :
+    ContinuousAt (fun Q : Matrix (Fin d) (Fin d) ℝ => (S.gainΓ Q)⁻¹) P := by
   have hdet : (S.gainΓ P).det ≠ 0 := (S.gainΓ_posDef hP).det_pos.ne'
   have hΓcont : Continuous fun Q : Matrix (Fin d) (Fin d) ℝ =>
       S.gainΓ Q := by
     unfold gainΓ
     exact continuous_const.add ((continuous_const.matrix_mul
       continuous_id).matrix_mul continuous_const)
-  have hinv : ContinuousAt
-      (fun Q : Matrix (Fin d) (Fin d) ℝ => (S.gainΓ Q)⁻¹) P := by
-    refine ContinuousAt.comp ?_ hΓcont.continuousAt
-    refine continuousAt_matrix_inv _ ?_
-    have h1 : (Ring.inverse : ℝ → ℝ) = Inv.inv := by
-      funext x
-      exact Ring.inverse_eq_inv x
-    rw [h1]
-    exact continuousAt_inv₀ hdet
+  refine ContinuousAt.comp ?_ hΓcont.continuousAt
+  refine continuousAt_matrix_inv _ ?_
+  have hinverse_eq : (Ring.inverse : ℝ → ℝ) = Inv.inv := by
+    funext x
+    exact Ring.inverse_eq_inv x
+  rw [hinverse_eq]
+  exact continuousAt_inv₀ hdet
+
+/-- The Riccati step is continuous wherever the curvature is
+invertible — in particular at any PSD point. -/
+private theorem continuousAt_step {P : Matrix (Fin d) (Fin d) ℝ}
+    (hP : P.PosSemidef) : ContinuousAt S.step P := by
+  have hinv := S.continuousAt_gainΓ_inv hP
   -- assemble `step` from continuous pieces and the inverse
-  have h2 : ContinuousAt (fun Q : Matrix (Fin d) (Fin d) ℝ =>
+  have hcorrection_continuous : ContinuousAt (fun Q : Matrix (Fin d) (Fin d) ℝ =>
       S.Aᵀ * Q * S.B * (S.gainΓ Q)⁻¹ * S.Bᵀ * Q * S.A) P := by
     have hL : Continuous fun Q : Matrix (Fin d) (Fin d) ℝ =>
         S.Aᵀ * Q * S.B :=
@@ -171,7 +177,7 @@ theorem continuousAt_step {P : Matrix (Fin d) (Fin d) ℝ}
         Matrix (Fin d) (Fin m') ℝ × Matrix (Fin m') (Fin d) ℝ =>
           p.1 * p.2 :=
       continuous_fst.matrix_mul continuous_snd
-    have h3 := hbil2.continuousAt.comp hpair2
+    have hproduct_continuous := hbil2.continuousAt.comp hpair2
     have heq : (fun Q : Matrix (Fin d) (Fin d) ℝ =>
         S.Aᵀ * Q * S.B * (S.gainΓ Q)⁻¹ * S.Bᵀ * Q * S.A)
         = fun Q =>
@@ -179,25 +185,25 @@ theorem continuousAt_step {P : Matrix (Fin d) (Fin d) ℝ}
       funext Q
       simp only [Matrix.mul_assoc]
     rw [heq]
-    exact h3
-  have h4 : ContinuousAt (fun Q : Matrix (Fin d) (Fin d) ℝ =>
+    exact hproduct_continuous
+  have hlinear_part_continuous : ContinuousAt (fun Q : Matrix (Fin d) (Fin d) ℝ =>
       S.Qs + S.Aᵀ * Q * S.A) P :=
     (continuous_const.add ((continuous_const.matrix_mul
       continuous_id).matrix_mul continuous_const)).continuousAt
-  exact h4.sub h2
+  exact hlinear_part_continuous.sub hcorrection_continuous
 
 /-- The limit of the value iterates is a Riccati fixed point. -/
 theorem step_fixed_of_tendsto {P : Matrix (Fin d) (Fin d) ℝ}
     (hP : P.PosSemidef)
     (htend : Tendsto (fun T => S.ric T) atTop (nhds P)) :
     S.step P = P := by
-  have h1 : Tendsto (fun T => S.step (S.ric T)) atTop
+  have hstep_tendsto : Tendsto (fun T => S.step (S.ric T)) atTop
       (nhds (S.step P)) := (S.continuousAt_step hP).tendsto.comp htend
-  have h2 : Tendsto (fun T => S.ric (T + 1)) atTop (nhds P) :=
+  have htail_tendsto : Tendsto (fun T => S.ric (T + 1)) atTop (nhds P) :=
     htend.comp (tendsto_add_atTop_nat 1)
-  have h3 : (fun T => S.step (S.ric T)) = fun T => S.ric (T + 1) := rfl
-  rw [h3] at h1
-  exact tendsto_nhds_unique h1 h2
+  have hstep_eq_tail : (fun T => S.step (S.ric T)) = fun T => S.ric (T + 1) := rfl
+  rw [hstep_eq_tail] at hstep_tendsto
+  exact tendsto_nhds_unique hstep_tendsto htail_tendsto
 
 /-- The gains converge along with the iterates. -/
 theorem gainK_tendsto_of_tendsto {P : Matrix (Fin d) (Fin d) ℝ}
@@ -205,21 +211,7 @@ theorem gainK_tendsto_of_tendsto {P : Matrix (Fin d) (Fin d) ℝ}
     (htend : Tendsto (fun T => S.ric T) atTop (nhds P)) :
     Tendsto (fun T => S.gainK (S.ric T)) atTop
       (nhds (S.gainK P)) := by
-  have hdet : (S.gainΓ P).det ≠ 0 := (S.gainΓ_posDef hP).det_pos.ne'
-  have hΓcont : Continuous fun Q : Matrix (Fin d) (Fin d) ℝ =>
-      S.gainΓ Q := by
-    unfold gainΓ
-    exact continuous_const.add ((continuous_const.matrix_mul
-      continuous_id).matrix_mul continuous_const)
-  have hinv : ContinuousAt
-      (fun Q : Matrix (Fin d) (Fin d) ℝ => (S.gainΓ Q)⁻¹) P := by
-    refine ContinuousAt.comp ?_ hΓcont.continuousAt
-    refine continuousAt_matrix_inv _ ?_
-    have h1 : (Ring.inverse : ℝ → ℝ) = Inv.inv := by
-      funext x
-      exact Ring.inverse_eq_inv x
-    rw [h1]
-    exact continuousAt_inv₀ hdet
+  have hinv := S.continuousAt_gainΓ_inv hP
   have hR : Continuous fun Q : Matrix (Fin d) (Fin d) ℝ =>
       S.Bᵀ * Q * S.A :=
     (continuous_const.matrix_mul continuous_id).matrix_mul
@@ -230,21 +222,21 @@ theorem gainK_tendsto_of_tendsto {P : Matrix (Fin d) (Fin d) ℝ}
       Matrix (Fin m') (Fin m') ℝ × Matrix (Fin m') (Fin d) ℝ =>
         p.1 * p.2 :=
     continuous_fst.matrix_mul continuous_snd
-  have h2 := (hbil.continuousAt.comp hpair).tendsto.comp htend
+  have hproduct_tendsto := (hbil.continuousAt.comp hpair).tendsto.comp htend
   have heq : (fun T => S.gainK (S.ric T))
       = fun T => (S.gainΓ (S.ric T))⁻¹ * (S.Bᵀ * S.ric T * S.A) := by
     funext T
     unfold gainK
     simp only [Matrix.mul_assoc]
-  have h3 : S.gainK P = (S.gainΓ P)⁻¹ * (S.Bᵀ * P * S.A) := by
+  have hlimit_gain : S.gainK P = (S.gainΓ P)⁻¹ * (S.Bᵀ * P * S.A) := by
     unfold gainK
     simp only [Matrix.mul_assoc]
-  rw [heq, h3]
-  exact h2
+  rw [heq, hlimit_gain]
+  exact hproduct_tendsto
 
 /-! ### The closed loop at a fixed point is Schur (detectability) -/
 
-private lemma re_star_dotProduct_complexify' {k : ℕ}
+private lemma re_star_dotProduct_complexify {k : ℕ}
     (M : Matrix (Fin k) (Fin k) ℝ) (x : Fin k → ℂ) :
     (star x ⬝ᵥ (complexify M *ᵥ x)).re
       = quadForm M (fun i => (x i).re) + quadForm M (fun i => (x i).im) := by
@@ -285,10 +277,10 @@ theorem acl_schur_of_fixed {P : Matrix (Fin d) (Fin d) ℝ}
   obtain ⟨v, hv⟩ := (Module.End.hasEigenvalue_iff_mem_spectrum.mpr
     hspec).exists_hasEigenvector
   have hAv : complexify (S.Acl P) *ᵥ v = μ • v := by
-    have := hv.apply_eq_smul
-    rwa [Matrix.toLin'_apply] at this
-  set vr : Fin d → ℝ := fun i => (v i).re with hvr
-  set vi : Fin d → ℝ := fun i => (v i).im with hvi
+    have heigenvector := hv.apply_eq_smul
+    rwa [Matrix.toLin'_apply] at heigenvector
+  set vr : Fin d → ℝ := fun i => (v i).re
+  set vi : Fin d → ℝ := fun i => (v i).im
   -- the Joseph identity evaluated on the eigenvector
   have hjoseph := S.step_eq_joseph hP
   rw [hfix] at hjoseph
@@ -314,27 +306,27 @@ theorem acl_schur_of_fixed {P : Matrix (Fin d) (Fin d) ℝ}
   -- `‖μ‖ ≥ 1` forces the quadratic decrement to vanish
   have hgrow : quadForm P (S.Acl P *ᵥ vr) + quadForm P (S.Acl P *ᵥ vi)
       = ‖μ‖ ^ 2 * (quadForm P vr + quadForm P vi) := by
-    have h1 : (star v ⬝ᵥ (complexify P *ᵥ v)).re
+    have hbase_energy : (star v ⬝ᵥ (complexify P *ᵥ v)).re
         = quadForm P vr + quadForm P vi :=
-      re_star_dotProduct_complexify' P v
-    have h2 : (star (μ • v) ⬝ᵥ (complexify P *ᵥ (μ • v))).re
+      re_star_dotProduct_complexify P v
+    have hscaled_energy : (star (μ • v) ⬝ᵥ (complexify P *ᵥ (μ • v))).re
         = quadForm P (fun i => ((μ • v : Fin d → ℂ) i).re)
           + quadForm P (fun i => ((μ • v : Fin d → ℂ) i).im) :=
-      re_star_dotProduct_complexify' P (μ • v)
-    have h3 : star (μ • v) ⬝ᵥ (complexify P *ᵥ (μ • v))
+      re_star_dotProduct_complexify P (μ • v)
+    have hscaling_identity : star (μ • v) ⬝ᵥ (complexify P *ᵥ (μ • v))
         = (star μ * μ) • (star v ⬝ᵥ (complexify P *ᵥ v)) := by
       rw [Matrix.mulVec_smul, star_smul, smul_dotProduct,
         dotProduct_smul, smul_smul]
-    have h4 : (star μ * μ : ℂ) = ((‖μ‖ ^ 2 : ℝ) : ℂ) := by
+    have hnorm_scalar : (star μ * μ : ℂ) = ((‖μ‖ ^ 2 : ℝ) : ℂ) := by
       rw [Complex.star_def, mul_comm, Complex.mul_conj,
         Complex.normSq_eq_norm_sq]
-    have h5 : (star (μ • v) ⬝ᵥ (complexify P *ᵥ (μ • v))).re
+    have hreal_scaling : (star (μ • v) ⬝ᵥ (complexify P *ᵥ (μ • v))).re
         = ‖μ‖ ^ 2 * (star v ⬝ᵥ (complexify P *ᵥ v)).re := by
-      rw [h3, h4]
+      rw [hscaling_identity, hnorm_scalar]
       exact Complex.re_ofReal_mul _ _
-    rw [h2, h1] at h5
+    rw [hscaled_energy, hbase_energy] at hreal_scaling
     rw [hre, him]
-    exact h5
+    exact hreal_scaling
   -- sum the Joseph identities on `vr` and `vi`
   have hqvr := hqf vr
   have hqvi := hqf vi
@@ -359,53 +351,53 @@ theorem acl_schur_of_fixed {P : Matrix (Fin d) (Fin d) ℝ}
   -- kernel extraction: the mode is invisible and uncontrolled
   have hQsvr : S.Qs *ᵥ vr = 0 :=
     S.hQs.mulVec_eq_zero_of_quadForm_eq_zero (by
-      have := S.hQs.quadForm_nonneg vr
-      have := S.hQs.quadForm_nonneg vi
+      have hvr_nonneg := S.hQs.quadForm_nonneg vr
+      have hvi_nonneg := S.hQs.quadForm_nonneg vi
       linarith [hzero.1])
   have hQsvi : S.Qs *ᵥ vi = 0 :=
     S.hQs.mulVec_eq_zero_of_quadForm_eq_zero (by
-      have := S.hQs.quadForm_nonneg vr
-      have := S.hQs.quadForm_nonneg vi
+      have hvr_nonneg := S.hQs.quadForm_nonneg vr
+      have hvi_nonneg := S.hQs.quadForm_nonneg vi
       linarith [hzero.1])
   have hKvr : S.gainK P *ᵥ vr = 0 := by
     by_contra hne
-    have h1 := S.hRu.quadForm_pos hne
-    have := S.hRu.posSemidef.quadForm_nonneg (S.gainK P *ᵥ vi)
+    have hvr_pos := S.hRu.quadForm_pos hne
+    have hvi_nonneg := S.hRu.posSemidef.quadForm_nonneg (S.gainK P *ᵥ vi)
     linarith [hzero.2]
   have hKvi : S.gainK P *ᵥ vi = 0 := by
     by_contra hne
-    have h1 := S.hRu.quadForm_pos hne
-    have := S.hRu.posSemidef.quadForm_nonneg (S.gainK P *ᵥ vr)
+    have hvi_pos := S.hRu.quadForm_pos hne
+    have hvr_nonneg := S.hRu.posSemidef.quadForm_nonneg (S.gainK P *ᵥ vr)
     linarith [hzero.2]
   -- assemble the complex kernel facts
   have hQsv : complexify S.Qs *ᵥ v = 0 := by
     funext i
     refine Complex.ext ?_ ?_
     · rw [complexify_mulVec_re]
-      have h1 : (fun j => (v j).re) = vr := rfl
-      rw [h1, hQsvr]
+      have hreal_part : (fun j => (v j).re) = vr := rfl
+      rw [hreal_part, hQsvr]
       rfl
     · rw [complexify_mulVec_im]
-      have h1 : (fun j => (v j).im) = vi := rfl
-      rw [h1, hQsvi]
+      have himag_part : (fun j => (v j).im) = vi := rfl
+      rw [himag_part, hQsvi]
       rfl
   have hKv : complexify (S.gainK P) *ᵥ v = 0 := by
     funext i
     refine Complex.ext ?_ ?_
     · rw [complexify_mulVec_re]
-      have h1 : (fun j => (v j).re) = vr := rfl
-      rw [h1, hKvr]
+      have hreal_part : (fun j => (v j).re) = vr := rfl
+      rw [hreal_part, hKvr]
       rfl
     · rw [complexify_mulVec_im]
-      have h1 : (fun j => (v j).im) = vi := rfl
-      rw [h1, hKvi]
+      have himag_part : (fun j => (v j).im) = vi := rfl
+      rw [himag_part, hKvi]
       rfl
   -- the mode is an eigenvector of the open loop
   have hAv' : complexify S.A *ᵥ v = μ • v := by
-    have h1 : S.A = S.Acl P + S.B * S.gainK P := by
+    have hopen_loop : S.A = S.Acl P + S.B * S.gainK P := by
       unfold Acl
       abel
-    rw [h1, complexify_add, Matrix.add_mulVec, hAv, complexify_mul,
+    rw [hopen_loop, complexify_add, Matrix.add_mulVec, hAv, complexify_mul,
       ← Matrix.mulVec_mulVec, hKv, Matrix.mulVec_zero, add_zero]
   exact hv.2 (hdet μ v hge hAv' hQsv)
 

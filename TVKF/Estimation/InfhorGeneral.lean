@@ -29,24 +29,11 @@ variable {n m p : ℕ} (S : GeneralSystem n m p)
 
 /-! ### Value monotonicity and convergence (`lem:unibounded`) -/
 
-/-- The value is nondecreasing in the horizon (no hypotheses). -/
-theorem value_mono (a : Fin n → ℝ) {T τ : ℕ} (h : T ≤ τ) :
-    S.value a T ≤ S.value a τ := by
-  calc S.value a T
-      ≤ S.gCost a (S.optInit a τ) (S.optNoise a τ) T :=
-        S.value_le_gCost (S.optInit_feasible a τ) _ T
-  _ ≤ S.gCost a (S.optInit a τ) (S.optNoise a τ) τ := by
-      unfold gCost
-      have := S.glq.cost_mono (S.optInit a τ)
-        (S.optNoise a τ) h
-      linarith
-  _ = S.value a τ := S.gCost_optNoise a τ
-
 /-- The limiting value `V∞⁰(a)` (finite under C2; junk otherwise). -/
 noncomputable def valueLim (a : Fin n → ℝ) : ℝ :=
   ⨆ T, S.value a T
 
-/-! ### The paper's candidate for `lem:unibounded` (steps (a)–(c), R5)
+/-! ### The paper's candidate for `lem:unibounded` (steps (a)–(c))
 
 `paper.tex:1006–1032`: partition the kernel basis `U₂` of `Σ₀`
 conformably with the staircase blocks, `U₂ = [U₁₂' U₂₂']'`; C2 makes
@@ -59,114 +46,93 @@ constraint `U₁₂'(χ₁(0) − x̄₁₀) = −U₂₂'(χ₂(0) − x̄₂�
 
 open SpectralPartition in
 /-- The kernel basis in staircase coordinates: `U₂ᵀ v = kerT (W v)`. -/
-noncomputable def kerT :
+private noncomputable def kerT :
     Matrix (KerIdx S.hSig0.1) (Fin S.rk1 ⊕ Fin S.rk2) ℝ :=
   (U₂ S.hSig0.1)ᵀ * S.stairWinv
 
 open SpectralPartition in
 /-- `U₁₂ᵀ`: the stabilizable-block columns of `kerT`. -/
-noncomputable def kerT₁ : Matrix (KerIdx S.hSig0.1) (Fin S.rk1) ℝ :=
+private noncomputable def kerT₁ : Matrix (KerIdx S.hSig0.1) (Fin S.rk1) ℝ :=
   S.kerT.submatrix id Sum.inl
 
 open SpectralPartition in
 /-- `U₂₂ᵀ`: the antistable-block columns of `kerT`. -/
-noncomputable def kerT₂ : Matrix (KerIdx S.hSig0.1) (Fin S.rk2) ℝ :=
+private noncomputable def kerT₂ : Matrix (KerIdx S.hSig0.1) (Fin S.rk2) ℝ :=
   S.kerT.submatrix id Sum.inr
-
-open SpectralPartition in
-lemma U₂t_mulVec_eq_kerT (v : Fin n → ℝ) :
-    (U₂ S.hSig0.1)ᵀ *ᵥ v = S.kerT *ᵥ (S.stairW *ᵥ v) := by
-  unfold kerT
-  rw [Matrix.mulVec_mulVec, Matrix.mul_assoc, S.stairWinv_mul_stairW,
-    Matrix.mul_one]
-
-open SpectralPartition in
-/-- The constraint in partitioned form: `U₂ᵀ = [U₁₂ᵀ U₂₂ᵀ]`. -/
-lemma kerT_mulVec_blocks (w : Fin S.rk1 ⊕ Fin S.rk2 → ℝ) :
-    S.kerT *ᵥ w = S.kerT₁ *ᵥ FIESystem.blk₁ w + S.kerT₂ *ᵥ FIESystem.blk₂ w := by
-  funext j
-  simp only [kerT₁, kerT₂, Matrix.mulVec, dotProduct, Fintype.sum_sum_type,
-    Matrix.submatrix_apply, id_eq, FIESystem.blk₁, FIESystem.blk₂,
-    Function.comp, Pi.add_apply]
 
 open SpectralPartition in
 /-- **Steps (a)–(b): under C2, `U₁₂` has independent columns**, i.e.
 `U₁₂ᵀ` is surjective — a vector `U₂w` with vanishing stabilizable block
 lies in `ker Σ₀ ∩ uuc`, hence is `0`, hence `w = 0`. -/
-theorem kerT₁_surjective (hC2 : S.C2) :
+private theorem kerT₁_surjective (hC2 : S.C2) :
     Function.Surjective S.kerT₁.mulVecLin := by
-  have hinj : Function.Injective (S.kerT₁ᵀ).mulVecLin := by
+  -- stage: `U₁₂ᵀ` injective on rows, i.e. `kerT₁ᵀ` has trivial kernel
+  have hkerT₁t_inj : Function.Injective (S.kerT₁ᵀ).mulVecLin := by
     rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
     intro w hw
     rw [Matrix.mulVecLin_apply] at hw
+    -- staircase image of `U₂ w`; the stabilizable block vanishes by `hw`
     set y : Fin S.rk1 ⊕ Fin S.rk2 → ℝ :=
-      S.stairWinvᵀ *ᵥ (U₂ S.hSig0.1 *ᵥ w) with hy
-    have hy1 : FIESystem.blk₁ y = 0 := by
+      S.stairWinvᵀ *ᵥ (U₂ S.hSig0.1 *ᵥ w) with hy_def
+    have hblk₁_zero : FIESystem.blk₁ y = 0 := by
       funext i
-      have h1 := congrFun hw i
+      have hrow_zero := congrFun hw i
       simp only [Matrix.mulVec, dotProduct, Matrix.transpose_apply, kerT₁,
         kerT, Matrix.submatrix_apply, id_eq, Matrix.mul_apply,
-        Pi.zero_apply] at h1
-      simp only [FIESystem.blk₁, Function.comp, hy, Matrix.mulVec,
+        Pi.zero_apply] at hrow_zero
+      simp only [FIESystem.blk₁, Function.comp, hy_def, Matrix.mulVec,
         dotProduct, Matrix.transpose_apply, Pi.zero_apply]
-      refine Eq.trans ?_ h1
+      refine Eq.trans ?_ hrow_zero
       simp only [Finset.mul_sum, Finset.sum_mul]
       rw [Finset.sum_comm]
       refine Finset.sum_congr rfl fun x _ => Finset.sum_congr rfl fun y _ => ?_
       ring
-    have hy2 : y = Sum.elim (0 : Fin S.rk1 → ℝ) (FIESystem.blk₂ y) := by
+    -- `y = (0, blk₂ y)`, so `U₂ w = stairWᵀ y` lies in the uuc subspace
+    have hy_split : y = Sum.elim (0 : Fin S.rk1 → ℝ) (FIESystem.blk₂ y) := by
       funext i
       cases i with
-      | inl i => exact congrFun hy1 i
+      | inl i => exact congrFun hblk₁_zero i
       | inr i => rfl
-    have hUw : S.stairWᵀ *ᵥ y = U₂ S.hSig0.1 *ᵥ w := by
-      rw [hy, Matrix.mulVec_mulVec, ← Matrix.transpose_mul,
+    have hstairW_y : S.stairWᵀ *ᵥ y = U₂ S.hSig0.1 *ᵥ w := by
+      rw [hy_def, Matrix.mulVec_mulVec, ← Matrix.transpose_mul,
         S.stairWinv_mul_stairW, Matrix.transpose_one, Matrix.one_mulVec]
-    have hmem : U₂ S.hSig0.1 *ᵥ w ∈ S.uucSub := by
-      rw [← hUw, hy2]
+    have hU₂w_uuc : U₂ S.hSig0.1 *ᵥ w ∈ S.uucSub := by
+      rw [← hstairW_y, hy_split]
       exact S.transposeW_elim_mem_uucSub _
-    have hker : S.Sig0 *ᵥ (U₂ S.hSig0.1 *ᵥ w) = 0 :=
+    -- stage: `U₂ w ∈ ker Σ₀ ∩ uuc`, so C2 forces `U₂ w = 0` and hence `w = 0`
+    have hU₂w_ker : S.Sig0 *ᵥ (U₂ S.hSig0.1 *ᵥ w) = 0 :=
       (mulVec_eq_zero_iff_exists_U₂ S.hSig0.1 _).mpr ⟨w, rfl⟩
-    have h0 := hC2 _ hker hmem
-    have hw' : w = (U₂ S.hSig0.1)ᵀ *ᵥ (U₂ S.hSig0.1 *ᵥ w) := by
+    have hU₂w_zero := hC2 _ hU₂w_ker hU₂w_uuc
+    have hw_from_U₂w : w = (U₂ S.hSig0.1)ᵀ *ᵥ (U₂ S.hSig0.1 *ᵥ w) := by
       rw [Matrix.mulVec_mulVec, U₂t_mul_U₂, Matrix.one_mulVec]
-    rw [hw', h0, Matrix.mulVec_zero]
-  have hrank : S.kerT₁ᵀ.rank = Fintype.card (KerIdx S.hSig0.1) := by
-    have h3 := LinearMap.finrank_range_of_inj hinj
-    rw [Matrix.rank]
-    rw [h3]
+    rw [hw_from_U₂w, hU₂w_zero, Matrix.mulVec_zero]
+  -- stage: rank saturation gives surjectivity of `kerT₁`
+  have hrank_transpose : S.kerT₁ᵀ.rank = Fintype.card (KerIdx S.hSig0.1) := by
+    rw [Matrix.rank, LinearMap.finrank_range_of_inj hkerT₁t_inj]
     simp
-  have hrank2 : S.kerT₁.rank = Fintype.card (KerIdx S.hSig0.1) := by
-    rw [← Matrix.rank_transpose]
-    exact hrank
-  have htop : LinearMap.range S.kerT₁.mulVecLin = ⊤ := by
+  have hrank_full : S.kerT₁.rank = Fintype.card (KerIdx S.hSig0.1) := by
+    rw [← Matrix.rank_transpose]; exact hrank_transpose
+  have hrange_top : LinearMap.range S.kerT₁.mulVecLin = ⊤ := by
     refine Submodule.eq_top_of_finrank_eq ?_
     rw [← Matrix.rank] at *
-    rw [hrank2]
+    rw [hrank_full]
     simp
-  exact LinearMap.range_eq_top.mp htop
+  exact LinearMap.range_eq_top.mp hrange_top
 
 open SpectralPartition in
 /-- The Moore–Penrose pseudoinverse `(U₁₂ᵀ)†`. -/
-noncomputable def kerT₁pinv : Matrix (Fin S.rk1) (KerIdx S.hSig0.1) ℝ :=
+private noncomputable def kerT₁pinv : Matrix (Fin S.rk1) (KerIdx S.hSig0.1) ℝ :=
   Classical.choose (exists_pinv S.kerT₁)
-
-lemma kerT₁pinv_isPinv : IsPinv S.kerT₁ S.kerT₁pinv :=
-  Classical.choose_spec (exists_pinv S.kerT₁)
-
-/-- `U₁₂ᵀ (U₁₂ᵀ)† = I` — the right-inverse identity full row rank gives. -/
-theorem kerT₁_mul_pinv (hC2 : S.C2) : S.kerT₁ * S.kerT₁pinv = 1 :=
-  S.kerT₁pinv_isPinv.mul_self_eq_one_of_surjective (S.kerT₁_surjective hC2)
 
 /-- **The paper's candidate (step (c))**, error coordinates, staircase
 blocks: `e₁(0) = a₁ + (U₁₂ᵀ)†U₂₂ᵀ a₂`, `e₂(0) = 0` — that is
 `χ₁(0) = x̄₁₀ − (U₁₂')†U₂₂'(x₂(0) − x̄₂₀)`, `χ₂(0) = x₂(0)`. -/
-noncomputable def paperCandidate (a : Fin n → ℝ) : Fin n → ℝ :=
+private noncomputable def paperCandidate (a : Fin n → ℝ) : Fin n → ℝ :=
   S.stairWinv *ᵥ Sum.elim
     (FIESystem.blk₁ (S.stairW *ᵥ a)
       + (S.kerT₁pinv * S.kerT₂) *ᵥ FIESystem.blk₂ (S.stairW *ᵥ a)) 0
 
-lemma stairW_paperCandidate (a : Fin n → ℝ) :
+private lemma stairW_paperCandidate (a : Fin n → ℝ) :
     S.stairW *ᵥ S.paperCandidate a = Sum.elim
       (FIESystem.blk₁ (S.stairW *ᵥ a)
         + (S.kerT₁pinv * S.kerT₂) *ᵥ FIESystem.blk₂ (S.stairW *ᵥ a)) 0 := by
@@ -176,7 +142,7 @@ lemma stairW_paperCandidate (a : Fin n → ℝ) :
 /-- The candidate's prior deviation in staircase blocks: the paper's
 `[(U₁₂')†U₂₂'(x₂(0) − x̄₂₀) ; x₂(0) − x̄₂₀]` (error coordinates flip the
 sign of the second block). -/
-lemma stairW_paperCandidate_sub (a : Fin n → ℝ) :
+private lemma stairW_paperCandidate_sub (a : Fin n → ℝ) :
     S.stairW *ᵥ (S.paperCandidate a - a) = Sum.elim
       ((S.kerT₁pinv * S.kerT₂) *ᵥ FIESystem.blk₂ (S.stairW *ᵥ a))
       (-(FIESystem.blk₂ (S.stairW *ᵥ a))) := by
@@ -195,99 +161,90 @@ lemma stairW_paperCandidate_sub (a : Fin n → ℝ) :
 open SpectralPartition in
 /-- The candidate satisfies the ℙ_T constraint — the displayed
 `U₁₂'(χ₁(0) − x̄₁₀) = −U₂₂'(χ₂(0) − x̄₂₀)`, closed by `U₁₂ᵀ(U₁₂ᵀ)† = I`. -/
-theorem paperCandidate_feasible (hC2 : S.C2) (a : Fin n → ℝ) :
+private theorem paperCandidate_feasible (hC2 : S.C2) (a : Fin n → ℝ) :
     S.Feasible a (S.paperCandidate a) := by
+  have kerT_mulVec_blocks : ∀ (w : Fin S.rk1 ⊕ Fin S.rk2 → ℝ),
+      S.kerT *ᵥ w = S.kerT₁ *ᵥ FIESystem.blk₁ w + S.kerT₂ *ᵥ FIESystem.blk₂ w := by
+    intro w
+    funext j
+    simp only [kerT₁, kerT₂, Matrix.mulVec, dotProduct, Fintype.sum_sum_type,
+      Matrix.submatrix_apply, id_eq, FIESystem.blk₁, FIESystem.blk₂,
+      Function.comp, Pi.add_apply]
+  have U₂t_mulVec_eq_kerT : ∀ (v : Fin n → ℝ),
+      (U₂ S.hSig0.1)ᵀ *ᵥ v = S.kerT *ᵥ (S.stairW *ᵥ v) := by
+    intro v
+    unfold kerT
+    rw [Matrix.mulVec_mulVec, Matrix.mul_assoc, S.stairWinv_mul_stairW,
+      Matrix.mul_one]
+  have kerT₁pinv_isPinv : IsPinv S.kerT₁ S.kerT₁pinv := by
+    exact Classical.choose_spec (exists_pinv S.kerT₁)
+  have kerT₁_mul_pinv : S.kerT₁ * S.kerT₁pinv = 1 :=
+    kerT₁pinv_isPinv.mul_self_eq_one_of_surjective (S.kerT₁_surjective hC2)
   rw [S.feasible_iff_range, mem_range_iff_U₂t_eq_zero S.hSig0,
     U₂t_mulVec_eq_kerT]
-  rw [S.stairW_paperCandidate_sub, S.kerT_mulVec_blocks, FIESystem.blk₁_sumElim, FIESystem.blk₂_sumElim,
+  rw [S.stairW_paperCandidate_sub, kerT_mulVec_blocks, FIESystem.blk₁_sumElim,
+    FIESystem.blk₂_sumElim,
     Matrix.mulVec_neg, Matrix.mulVec_mulVec, ← Matrix.mul_assoc,
-    S.kerT₁_mul_pinv hC2, Matrix.one_mul, add_neg_cancel]
+    kerT₁_mul_pinv, Matrix.one_mul, add_neg_cancel]
 
 /-- Step (d): the candidate error has zero antistable block, so it lies
 in the stabilizable subspace (`e₂(j) = 0` for all `j`). -/
-theorem paperCandidate_mem_stabilizableSub (a : Fin n → ℝ) :
+private theorem paperCandidate_mem_stabilizableSub (a : Fin n → ℝ) :
     S.paperCandidate a ∈ S.stabilizableSub := by
   rw [S.mem_stabilizableSub_iff_inr]
   intro i
   rw [S.stairW_paperCandidate]
   rfl
 
-/-- **The paper's `c_d` step**: the candidate's stabilizable block
-`e₁(0) = [I  (U₁₂')†U₂₂'](Wa)` is bounded by `‖[I  (U₁₂')†U₂₂']‖₂‖a‖₂`
-(Parseval: the orthonormal staircase `W` is a Euclidean isometry). -/
-theorem norm₂_blk₁_paperCandidate_le (a : Fin n → ℝ) :
-    norm₂ (FIESystem.blk₁ (S.stairW *ᵥ S.paperCandidate a))
-      ≤ opNorm₂ (Matrix.fromCols (1 : Matrix (Fin S.rk1) (Fin S.rk1) ℝ)
-          (S.kerT₁pinv * S.kerT₂)) * norm₂ a := by
-  rw [S.stairW_paperCandidate, FIESystem.blk₁_sumElim]
-  have h1 : FIESystem.blk₁ (S.stairW *ᵥ a)
-      + (S.kerT₁pinv * S.kerT₂) *ᵥ FIESystem.blk₂ (S.stairW *ᵥ a)
-      = Matrix.fromCols (1 : Matrix (Fin S.rk1) (Fin S.rk1) ℝ)
-          (S.kerT₁pinv * S.kerT₂) *ᵥ (S.stairW *ᵥ a) := by
-    conv_rhs => rw [← FIESystem.sumElim_blk (S.stairW *ᵥ a)]
-    rw [Matrix.fromCols_mulVec_sumElim, Matrix.one_mulVec]
-  rw [h1]
-  refine (norm₂_mulVec_le _ _).trans (le_of_eq ?_)
-  rw [norm₂_eq_of_dot_eq (S.stairW_mulVec_dot_self a)]
-
-/-- **R4 — the Σ₀ > 0 easy-case value bound** (the paper's three-line
-step, `paper.tex:337–338`): when the prior is positive definite every
-initial error is feasible, so the candidate `e₀ = 0`, `ω = 0` gives
-`V⁰_T ≤ ½‖a‖²_{Σ₀⁻¹} ≤ c_v‖a‖₂²` with the paper's `c_v = ½λ̄(Σ₀⁻¹)`,
-uniformly in `T` — no C2 needed. -/
-theorem value_le_of_posDef (hpd : S.Sig0.PosDef) (a : Fin n → ℝ) (T : ℕ) :
-    S.value a T ≤ ((1 / 2) * eigMax hpd.inv.1) * norm₂ a ^ 2 := by
-  have hfeas : S.Feasible a 0 := by
-    intro u hu
-    have hu0 : u = 0 := by
-      by_contra hne
-      exact absurd hu (by
-        have := hpd.re_dotProduct_pos hne
-        intro h; rw [h, dotProduct_zero] at this; exact lt_irrefl 0 this)
-    rw [hu0, zero_dotProduct]
-  have hcost0 : S.glq.cost 0 (fun _ => 0) T = 0 := by
-    unfold LQSystem.cost
-    refine Finset.sum_eq_zero fun k _ => ?_
-    rw [S.traj_eq_pow_of_zero_inputs 0 (fun _ => 0) (fun _ _ => rfl) k
-      (le_refl _), Matrix.mulVec_zero]
-    simp [quadForm]
-  have h1 := S.value_le_gCost hfeas (fun _ => 0) T
-  unfold gCost priorPen at h1
-  rw [hcost0, mul_zero, add_zero, zero_sub, quadForm_neg] at h1
-  have hpinv : symmPinv S.hSig0.1 = S.Sig0⁻¹ := symmPinv_eq_inv hpd
-  rw [hpinv] at h1
-  have h2 := quadForm_le_eigMax_dotProduct hpd.inv.1 a
-  rw [norm₂_sq]
-  linarith
-
 /-- The C2-only uniform value bound, general coordinates
 (`lem:unibounded`), by the paper's route on the paper's canonical form:
 the antistable coordinates are fully feasible under C2 (the `U₂/E₂`
 independence argument), the candidate kills them, and a stabilizing
 feedback on the paper's `(A₁, G₁, C₁)` bounds the remaining rollout
-(S3.3: read off the orthonormal staircase, no decoupling congruence).
+(read off the orthonormal staircase, no decoupling congruence).
 The bound is proved with the paper's constants exactly:
 `c_d = c_c‖[I  (U₁₂')†U₂₂']‖₂²`, `c_e = ‖[(U₁₂')†U₂₂' ; I]‖₂²/(2λ̲(Σ̃₀))`,
 `c_v = c_d + c_e`, exported as such with `c_v ≥ 0` — the paper's `c_v`
 can vanish (`Σ₀ = 0` and a zero-cost stabilizable block), and since the
-2026-09-04 edit the lemma states `c_v ≥ 0`. -/
+the lemma states `c_v ≥ 0`. -/
 @[blueprint "lem:unibounded"
   (title := "Uniformly bounded value function")
   (latexEnv := "lemma")
-  (statement := /-- Given C2 and nominal measurements, there exists $c_v \geq 0$ such that $V_T^0 \leq c_v \norm{x(0) - \ox_0}^2$ for all $x(0), \ox_0 \in \bbR^n$ and $T \geq 0$. -/)]
+  (statement := /-- Given C2 and nominal measurements, there exists $c_v \geq 0$ such that $V_T^0
+    \leq c_v \norm{x(0) - \ox_0}^2$ for all $x(0), \ox_0 \in \bbR^n$ and $T \geq 0$. -/)]
 theorem exists_value_bound_C2 (hC2 : S.C2) :
     ∃ c : ℝ, 0 ≤ c ∧ ∀ (a : Fin n → ℝ) (T : ℕ),
       S.value a T ≤ c * norm₂ a ^ 2 := by
+  have norm₂_blk₁_paperCandidate_le : ∀ (a : Fin n → ℝ),
+      norm₂ (FIESystem.blk₁ (S.stairW *ᵥ S.paperCandidate a))
+        ≤ opNorm₂ (Matrix.fromCols (1 : Matrix (Fin S.rk1) (Fin S.rk1) ℝ) (S.kerT₁pinv * S.kerT₂))
+          * norm₂ a := by
+    intro a
+    rw [S.stairW_paperCandidate, FIESystem.blk₁_sumElim]
+    -- read `blk₁(paperCandidate)` as the stacked matrix `[I  (U₁₂ᵀ)†U₂₂ᵀ]` acting on `Wa`
+    have hstackW_mulVec : FIESystem.blk₁ (S.stairW *ᵥ a)
+        + (S.kerT₁pinv * S.kerT₂) *ᵥ FIESystem.blk₂ (S.stairW *ᵥ a)
+        = Matrix.fromCols (1 : Matrix (Fin S.rk1) (Fin S.rk1) ℝ)
+            (S.kerT₁pinv * S.kerT₂) *ᵥ (S.stairW *ᵥ a) := by
+      conv_rhs => rw [← FIESystem.sumElim_blk (S.stairW *ᵥ a)]
+      rw [Matrix.fromCols_mulVec_sumElim, Matrix.one_mulVec]
+    rw [hstackW_mulVec]
+    refine (norm₂_mulVec_le _ _).trans (le_of_eq ?_)
+    rw [norm₂_eq_of_dot_eq (S.stairW_mulVec_dot_self a)]
+  have stairA₁_stabilizable :
+      IsStabilizable (complexify S.stairA.toBlocks₁₁) (complexify S.stairG₁) := by
+    exact S.stair_stabilizable
   classical
   -- **step (e), `eq:cc` on the paper's block system `(A₁, G₁, C₁)`**: the
   -- stabilizing feedback and its Lyapunov cost `½x₀'Sx₀ ≤ c_c|x₀|₂²`
   have hstab : IsStabilizable (complexify S.stairLQ.A) (complexify S.stairLQ.B) := by
     rw [stairLQ_A, stairLQ_B, complexify_neg]
-    exact S.stairA₁_stabilizable.neg
+    exact stairA₁_stabilizable.neg
   obtain ⟨Kt, _hKt, Sl, hSl, _hlyap, _huniq, hcc⟩ := S.stairLQ.eq_cc hstab
   -- the paper's `c_c = ½λ̄(S)`
-  set cc : ℝ := (1 / 2) * eigMax hSl.1 with hccdef
+  set cc : ℝ := (1 / 2) * eigMax hSl.1
   have hcc0 : 0 ≤ cc := mul_nonneg (by norm_num) (eigMax_nonneg' hSl)
+  -- cost ≤ Lyapunov energy ≤ eigenvalue bound (two halves of `eq_cc`)
   have hbcost : ∀ (y : Fin S.rk1 → ℝ) (T : ℕ),
       (1 / 2) * S.stairLQ.cost y
           (fun j => Kt *ᵥ ((S.stairLQ.A + S.stairLQ.B * Kt) ^ j *ᵥ y)) T
@@ -324,48 +281,50 @@ theorem exists_value_bound_C2 (hC2 : S.C2) :
       unfold priorPen
       have hrange : ∃ z, e₀ - a = S.Sig0 *ᵥ z :=
         (S.feasible_iff_range a e₀).mp hfeas
-      have h1 := SpectralPartition.quadForm_symmPinv_le_of_range S.hSig0 hrange
-      have h2 : (e₀ - a) ⬝ᵥ (e₀ - a) = (Me *ᵥ x₂) ⬝ᵥ (Me *ᵥ x₂) := by
+      have hquad_symmPinv := SpectralPartition.quadForm_symmPinv_le_of_range S.hSig0 hrange
+      -- deviation lies in the paper's stacked form `[(U₁₂ᵀ)†U₂₂ᵀ ; I] x₂`
+      have hdev_norm : (e₀ - a) ⬝ᵥ (e₀ - a) = (Me *ᵥ x₂) ⬝ᵥ (Me *ᵥ x₂) := by
         rw [← S.stairW_mulVec_dot_self (e₀ - a), he₀, S.stairW_paperCandidate_sub, hMe,
           Matrix.fromRows_mulVec, Matrix.one_mulVec]
         simp only [dotProduct, Fintype.sum_sum_type, Sum.elim_inl, Sum.elim_inr,
           Pi.neg_apply, neg_mul_neg]
         rfl
-      have h3 := dotProduct_mulVec_self_le Me x₂
+      have hopNorm_Me := dotProduct_mulVec_self_le Me x₂
       have hminv : 0 ≤ (SpectralPartition.minPosEig S.hSig0.1)⁻¹ := inv_nonneg.mpr hm
       calc (1 / 2) * quadForm (symmPinv S.hSig0.1) (e₀ - a)
           ≤ (1 / 2) * ((SpectralPartition.minPosEig S.hSig0.1)⁻¹
               * ((e₀ - a) ⬝ᵥ (e₀ - a))) :=
-            mul_le_mul_of_nonneg_left h1 (by norm_num)
+            mul_le_mul_of_nonneg_left hquad_symmPinv (by norm_num)
         _ = (1 / 2) * ((SpectralPartition.minPosEig S.hSig0.1)⁻¹
-              * ((Me *ᵥ x₂) ⬝ᵥ (Me *ᵥ x₂))) := by rw [h2]
+              * ((Me *ᵥ x₂) ⬝ᵥ (Me *ᵥ x₂))) := by rw [hdev_norm]
         _ ≤ (1 / 2) * ((SpectralPartition.minPosEig S.hSig0.1)⁻¹
               * (opNorm₂ Me ^ 2 * (x₂ ⬝ᵥ x₂))) :=
-            mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left h3 hminv) (by norm_num)
+            mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hopNorm_Me hminv) (by norm_num)
         _ = ce * (x₂ ⬝ᵥ x₂) := by
             rw [hce]
             ring
     -- **step (e), cost side**: the candidate's error stays in the stabilizable
     -- subspace, so its cost is the block LQ cost of the stabilizing rollout,
     -- bounded by `c_c|e₁(0)|₂² ≤ c_d|a|₂²`
-    set y : Fin S.rk1 → ℝ := FIESystem.blk₁ (S.stairW *ᵥ e₀) with hy
+    set y : Fin S.rk1 → ℝ := FIESystem.blk₁ (S.stairW *ᵥ e₀)
     set ω : ℕ → Fin m → ℝ := fun j =>
       Kt *ᵥ ((S.stairLQ.A + S.stairLQ.B * Kt) ^ j *ᵥ y) with hω
     have hcost : (1 / 2) * S.glq.cost e₀ ω T ≤ cd * (a ⬝ᵥ a) := by
       rw [S.cost_of_mem hmem ω T]
       refine (hbcost y T).trans ?_
-      have h1 : y ⬝ᵥ y ≤ opNorm₂ Md ^ 2 * (a ⬝ᵥ a) := by
-        have h2 := S.norm₂_blk₁_paperCandidate_le a
+      have hy_bound : y ⬝ᵥ y ≤ opNorm₂ Md ^ 2 * (a ⬝ᵥ a) := by
+        have hstack_bound := norm₂_blk₁_paperCandidate_le a
         rw [← norm₂_sq, ← norm₂_sq, ← mul_pow]
-        exact pow_le_pow_left₀ (norm₂_nonneg _) h2 2
+        exact pow_le_pow_left₀ (norm₂_nonneg _) hstack_bound 2
       calc cc * (y ⬝ᵥ y) ≤ cc * (opNorm₂ Md ^ 2 * (a ⬝ᵥ a)) :=
-            mul_le_mul_of_nonneg_left h1 hcc0
+            mul_le_mul_of_nonneg_left hy_bound hcc0
         _ = cd * (a ⬝ᵥ a) := by rw [hcd]; ring
     -- assemble through joint optimality
     have hval := S.value_le_gCost hfeas ω T
     unfold gCost at hval
     rw [norm₂_sq]
-    have hx₂' : ce * (x₂ ⬝ᵥ x₂) ≤ ce * (a ⬝ᵥ a) := mul_le_mul_of_nonneg_left hx₂le hce0
+    have hce_le : ce * (x₂ ⬝ᵥ x₂) ≤ ce * (a ⬝ᵥ a) :=
+      mul_le_mul_of_nonneg_left hx₂le hce0
     linarith
   exact ⟨cd + ce, add_nonneg hcd0 hce0, hcv⟩
 
@@ -373,15 +332,28 @@ theorem exists_value_bound_C2 (hC2 : S.C2) :
 @[blueprint "lem:unibounded:conv"
   (title := "Convergence of the value function")
   (latexEnv := "lemma")
-  (statement := /-- Given C2, the sequence $(V_T^0)_{T \geq 0}$ converges and $V_\infty^0$ exists. -/)]
+  (statement := /-- Given C2, the sequence $(V_T^0)_{T \geq 0}$ converges and $V_\infty^0$
+    exists. -/)]
 theorem tendsto_value (hC2 : S.C2) (a : Fin n → ℝ) :
     Tendsto (fun T => S.value a T) atTop (nhds (S.valueLim a)) := by
+  have value_mono : ∀ (a : Fin n → ℝ) {T τ : ℕ} (h : T ≤ τ), S.value a T ≤ S.value a τ := by
+    intro a T τ h
+    calc S.value a T
+        ≤ S.gCost a (S.optInit a τ) (S.optNoise a τ) T :=
+          S.value_le_gCost (S.optInit_feasible a τ) _ T
+    _ ≤ S.gCost a (S.optInit a τ) (S.optNoise a τ) τ := by
+        unfold gCost
+        have := S.glq.cost_mono (S.optInit a τ)
+          (S.optNoise a τ) h
+        linarith
+    _ = S.value a τ := S.gCost_optNoise a τ
   obtain ⟨c, hc, hb⟩ := S.exists_value_bound_C2 hC2
-  refine tendsto_atTop_ciSup (fun T τ h => S.value_mono a h)
+  refine tendsto_atTop_ciSup (fun T τ h => value_mono a h)
     ⟨c * norm₂ a ^ 2, ?_⟩
   rintro x ⟨T, rfl⟩
   exact hb a T
 
+/-- Each finite-horizon value is bounded by the limiting value under C2. -/
 theorem value_le_valueLim (hC2 : S.C2) (a : Fin n → ℝ) (T : ℕ) :
     S.value a T ≤ S.valueLim a := by
   obtain ⟨c, hc, hb⟩ := S.exists_value_bound_C2 hC2
@@ -396,7 +368,9 @@ statement. -/
 @[blueprint "lem:exist"
   (title := /-- Existence of the solution to $\bbP_T$ -/)
   (latexEnv := "lemma")
-  (statement := /-- The optimal value $V_T^0$ of $\bbP_T$ (\cref{def:PT:value}) exists for all $A, G, C$ and $Q > 0$, $R > 0$, $\Sigma_0 \geq 0$: it is attained, and is the least cost over feasible decisions (\cref{def:PT:feasible}). -/)]
+  (statement := /-- The optimal value $V_T^0$ of $\bbP_T$ (\cref{def:PT:value}) exists for all $A,
+    G, C$ and $Q > 0$, $R > 0$, $\Sigma_0 \geq 0$: it is attained, and is the least cost over
+    feasible decisions (\cref{def:PT:feasible}). -/)]
 theorem value_isLeast (a : Fin n → ℝ) (T : ℕ) :
     IsLeast {c : ℝ | ∃ e₀ ω, S.Feasible a e₀ ∧ c = S.gCost a e₀ ω T}
       (S.value a T) := by
@@ -412,32 +386,45 @@ theorem value_isLeast (a : Fin n → ℝ) (T : ℕ) :
 at the stacked quadratic `V_T(z) = ½z'H_Tz + d_T'z + f_T` gives
 `V_T(z) − V_T⁰ = ½‖z − ẑ_T‖²_{H_T}`, and `½‖δz‖²_{H_T}` expanded along the two
 contributions to `H_T` is `‖δα₁‖²_{Σ̃₀⁻¹} + Σ(‖δω‖²_{Q⁻¹} + ‖δν‖²_{R⁻¹})` —
-the zero-prior cost of the deviation pair (B11, sprint 3). -/
+the zero-prior cost of the deviation pair. -/
 theorem gCost_gap {a e₀ : Fin n → ℝ}
     (hfeas : S.Feasible a e₀) (ω : ℕ → Fin m → ℝ) (T : ℕ) :
     S.gCost a e₀ ω T
       = S.value a T
         + S.gCost 0 (e₀ - S.optInit a T)
             (fun j => ω j - S.optNoise a T j) T := by
+  have stackW_sub : ∀ (z z' : S.StackIdx T → ℝ) (k : ℕ),
+      S.stackW T (z - z') k = S.stackW T z k - S.stackW T z' k := by
+    intro z z' k
+    unfold stackW padCtrl
+    split_ifs
+    · rfl
+    · simp
+  have stackE_sub : ∀ (z z' : S.StackIdx T → ℝ),
+      S.stackE T (z - z') = S.stackE T z - S.stackE T z' := by
+    intro z z'
+    unfold stackE
+    rw [← Matrix.mulVec_sub]
+    rfl
   -- the pair as a stacked decision `z = (α₁, ω̄_T)`
   obtain ⟨z, hz, hzω⟩ := S.exists_stack_of_feasible T hfeas ω
-  have h1 : S.gCost a e₀ ω T = S.gCost a (a + S.stackE T z) (S.stackW T z) T := by
+  have hgCost_stack : S.gCost a e₀ ω T = S.gCost a (a + S.stackE T z) (S.stackW T z) T := by
     rw [hz]
     unfold gCost
     congr 2
     exact S.glq.cost_congr _ fun j hj => (hzω j hj).symm
   -- `eq:quadmin` at `H_T`, then read `ẑ_T` as the optimizer
-  rw [h1, S.stackCost_expand T a z, ← S.value_eq_stack_zhat]
+  rw [hgCost_stack, S.stackCost_expand T a z, ← S.value_eq_stack_zhat]
   congr 1
   unfold stackQ
   have he : S.stackE T (z - S.zhat T a) = e₀ - S.optInit a T := by
-    rw [S.stackE_sub, S.optInit_eq_zhat T a, hz]
+    rw [stackE_sub, S.optInit_eq_zhat T a, hz]
     abel
   rw [he]
   unfold gCost
   congr 2
   refine S.glq.cost_congr _ fun j hj => ?_
-  rw [S.stackW_sub, hzω j hj, S.optNoise_eq_zhat T a j hj]
+  rw [stackW_sub, hzω j hj, S.optNoise_eq_zhat T a j hj]
 
 /-- The gap dominates the Euclidean deviation energies — the paper's
 `c_z` step after `eq:gapopt` (the paper leaves `c_z` existential), with
@@ -445,7 +432,7 @@ the paper's ingredients exactly: `λ̄(Σ₀)` for the prior part
 (eq:rangebound), `1/λ̲(Q⁻¹)` and `1/λ̲(R⁻¹)` for the stage parts
 (eq:quadbound), and the factor `2` that undoes the `½` of `ℓ_x`, `ℓ`
 (the paper's `≤ 2ε`). -/
-theorem exists_gap_energy_bound :
+private theorem exists_gap_energy_bound :
     ∃ c : ℝ, 0 < c ∧ ∀ {d : Fin n → ℝ}, S.Feasible 0 d →
       ∀ (δ : ℕ → Fin m → ℝ) (T : ℕ),
       d ⬝ᵥ d + (∑ k ∈ Finset.range T, δ k ⬝ᵥ δ k)
@@ -453,85 +440,70 @@ theorem exists_gap_energy_bound :
             (S.C *ᵥ S.glq.traj d δ k) ⬝ᵥ (S.C *ᵥ S.glq.traj d δ k)
       ≤ c * S.gCost 0 d δ T := by
   -- **the paper's constants**: `λ̄(Σ₀)`, `λ̲(Q⁻¹)`, `λ̲(R⁻¹)`
-  set cr : ℝ := eigMax S.hSig0.1 with hcrdef
+  set cr : ℝ := eigMax S.hSig0.1
   have hcr : 0 ≤ cr := eigMax_nonneg' S.hSig0
   have hbr : ∀ z, (S.Sig0 *ᵥ z) ⬝ᵥ (S.Sig0 *ᵥ z) ≤ cr * quadForm S.Sig0 z :=
     fun z => dotProduct_mulVec_le_eigMax_mul_quadForm S.hSig0 z
-  set cq : ℝ := eigMinPos S.hQi with hcqdef
+  set cq : ℝ := eigMinPos S.hQi
   have hcq : 0 < cq := eigMinPos_pos S.hQi
   have hbq : ∀ w, cq * (w ⬝ᵥ w) ≤ quadForm S.Qi w :=
     fun w => eigMinPos_mul_dotProduct_le_quadForm S.hQi w
-  set cR : ℝ := eigMinPos S.hRi with hcRdef
+  set cR : ℝ := eigMinPos S.hRi
   have hcR : 0 < cR := eigMinPos_pos S.hRi
   have hbR : ∀ w, cR * (w ⬝ᵥ w) ≤ quadForm S.Ri w :=
     fun w => eigMinPos_mul_dotProduct_le_quadForm S.hRi w
   refine ⟨2 * (cr + cq⁻¹ + cR⁻¹), by positivity, fun {d} hd δ T => ?_⟩
   obtain ⟨z, hz⟩ := (S.feasible_iff_range 0 d).mp hd
   rw [sub_zero] at hz
-  -- the prior part
-  have h1 : d ⬝ᵥ d ≤ cr * (2 * S.priorPen 0 d) := by
-    have h2 : S.priorPen 0 d = (1 / 2) * quadForm S.Sig0 z := by
+  -- stage: prior part — `|d|²₂ ≤ λ̄(Σ₀)·2·ℓ_x(d)` via `eq:rangebound`
+  have hprior_energy : d ⬝ᵥ d ≤ cr * (2 * S.priorPen 0 d) := by
+    have hprior_eq : S.priorPen 0 d = (1 / 2) * quadForm S.Sig0 z := by
       unfold priorPen
       rw [sub_zero, hz, quadForm_symmPinv_image S.hSig0]
-    rw [h2, hz]
+    rw [hprior_eq, hz]
     linarith [hbr z]
-  -- the stage parts
-  have h3 : ∀ k, δ k ⬝ᵥ δ k ≤ cq⁻¹ * quadForm S.glq.Ru (δ k) := by
-    intro k
-    calc δ k ⬝ᵥ δ k = cq * (δ k ⬝ᵥ δ k) / cq := by
-          field_simp
-      _ ≤ quadForm S.Qi (δ k) / cq := by
-          have h5 := hbq (δ k)
-          gcongr
-      _ = cq⁻¹ * quadForm S.glq.Ru (δ k) := by
-          rw [div_eq_inv_mul]
-          rfl
-  have h6 : ∀ k, (S.C *ᵥ S.glq.traj d δ k) ⬝ᵥ (S.C *ᵥ S.glq.traj d δ k)
-      ≤ cR⁻¹ * quadForm S.glq.Qs (S.glq.traj d δ k) := by
-    intro k
-    rw [S.quadForm_glq_Qs]
-    have h7 := hbR (S.C *ᵥ S.glq.traj d δ k)
-    calc (S.C *ᵥ S.glq.traj d δ k) ⬝ᵥ (S.C *ᵥ S.glq.traj d δ k)
-        = cR * ((S.C *ᵥ S.glq.traj d δ k) ⬝ᵥ (S.C *ᵥ S.glq.traj d δ k)) / cR := by
-          field_simp
-      _ ≤ quadForm S.Ri (S.C *ᵥ S.glq.traj d δ k) / cR := by
-          gcongr
-      _ = cR⁻¹ * quadForm S.Ri (S.C *ᵥ S.glq.traj d δ k) := by
-          rw [div_eq_inv_mul]
-  -- assemble
-  have h8 : ∑ k ∈ Finset.range T, δ k ⬝ᵥ δ k
+  -- stage: input stage part — `|δk|²₂ ≤ (1/λ̲(Q⁻¹))·½‖δk‖²_{Q⁻¹}` (eq:quadbound)
+  have hinput_energy : ∀ k, δ k ⬝ᵥ δ k ≤ cq⁻¹ * quadForm S.glq.Ru (δ k) := fun k => by
+    rw [← div_eq_inv_mul, le_div_iff₀ hcq, mul_comm]
+    exact hbq (δ k)
+  -- stage: output stage part — `|Cx(k)|²₂ ≤ (1/λ̲(R⁻¹))·½‖Cx(k)‖²_{R⁻¹}` (eq:quadbound)
+  have houtput_energy : ∀ k, (S.C *ᵥ S.glq.traj d δ k) ⬝ᵥ (S.C *ᵥ S.glq.traj d δ k)
+      ≤ cR⁻¹ * quadForm S.glq.Qs (S.glq.traj d δ k) := fun k => by
+    rw [S.quadForm_glq_Qs, ← div_eq_inv_mul, le_div_iff₀ hcR, mul_comm]
+    exact hbR (S.C *ᵥ S.glq.traj d δ k)
+  -- stage: sum stages to bound the input and output energies by the LQ cost
+  have hsum_input : ∑ k ∈ Finset.range T, δ k ⬝ᵥ δ k
       ≤ cq⁻¹ * S.glq.cost d δ T := by
     unfold LQSystem.cost
     rw [Finset.mul_sum]
     refine Finset.sum_le_sum fun k _ => ?_
-    have h9 := h3 k
-    have h10 : (0:ℝ) ≤ quadForm S.glq.Qs (S.glq.traj d δ k) :=
+    have hQs_nn : (0:ℝ) ≤ quadForm S.glq.Qs (S.glq.traj d δ k) :=
       S.glq.hQs.quadForm_nonneg _
-    have h11 : (0:ℝ) ≤ cq⁻¹ := by positivity
-    nlinarith
-  have h12 : ∑ k ∈ Finset.range T,
+    have hcq_nn : (0:ℝ) ≤ cq⁻¹ := by positivity
+    nlinarith [hinput_energy k]
+  have hsum_output : ∑ k ∈ Finset.range T,
       (S.C *ᵥ S.glq.traj d δ k) ⬝ᵥ (S.C *ᵥ S.glq.traj d δ k)
       ≤ cR⁻¹ * S.glq.cost d δ T := by
     unfold LQSystem.cost
     rw [Finset.mul_sum]
     refine Finset.sum_le_sum fun k _ => ?_
-    have h9 := h6 k
-    have h10 : (0:ℝ) ≤ quadForm S.glq.Ru (δ k) :=
+    have hRu_nn : (0:ℝ) ≤ quadForm S.glq.Ru (δ k) :=
       S.glq.hRu.posSemidef.quadForm_nonneg _
-    have h11 : (0:ℝ) ≤ cR⁻¹ := by positivity
-    nlinarith
-  have hcost0 : (0:ℝ) ≤ S.glq.cost d δ T :=
+    have hcR_nn : (0:ℝ) ≤ cR⁻¹ := by positivity
+    nlinarith [houtput_energy k]
+  -- stage: assemble prior + input + output ≤ `2(λ̄(Σ₀) + 1/λ̲(Q⁻¹) + 1/λ̲(R⁻¹)) · gCost`
+  have hcost_nn : (0:ℝ) ≤ S.glq.cost d δ T :=
     Finset.sum_nonneg fun k _ => S.glq.stage_nonneg _ _
-  have hpen0 : (0:ℝ) ≤ S.priorPen 0 d := S.priorPen_nonneg _ _
+  have hpen_nn : (0:ℝ) ≤ S.priorPen 0 d := S.priorPen_nonneg _ _
   unfold gCost
-  have h13 : cr * (2 * S.priorPen 0 d)
+  have hprior_expand : cr * (2 * S.priorPen 0 d)
       ≤ 2 * (cr + cq⁻¹ + cR⁻¹) * S.priorPen 0 d := by
     have : (0:ℝ) ≤ cq⁻¹ + cR⁻¹ := by positivity
     nlinarith
-  have h14 : (cq⁻¹ + cR⁻¹) * S.glq.cost d δ T
+  have hcost_expand : (cq⁻¹ + cR⁻¹) * S.glq.cost d δ T
       ≤ (cr + cq⁻¹ + cR⁻¹) * S.glq.cost d δ T := by
     nlinarith
-  nlinarith [h1, h8, h12]
+  nlinarith [hprior_energy, hsum_input, hsum_output]
 
 /-! ### `it:zlim`: the optimizer limits, under C2 alone -/
 
@@ -543,12 +515,12 @@ noncomputable def optInitLim (a : Fin n → ℝ) : Fin n → ℝ :=
 noncomputable def optCtrlLim (a : Fin n → ℝ) (k : ℕ) : Fin m → ℝ :=
   limUnder atTop (fun T => S.optNoise a T k)
 
-private lemma continuous_mulVec {α β : Type*} [Fintype α] [Fintype β]
+private lemma continuous_mulVec {α β : Type*} [Fintype β]
     (M : Matrix α β ℝ) :
     Continuous (fun v : β → ℝ => M *ᵥ v) :=
   M.mulVecLin.continuous_of_finiteDimensional
 
-private lemma continuous_quadFormI {α : Type*} [Fintype α]
+private lemma continuous_quadForm {α : Type*} [Fintype α]
     (M : Matrix α α ℝ) : Continuous (fun v : α → ℝ => quadForm M v) := by
   unfold quadForm
   exact continuous_id.dotProduct ((continuous_mulVec M).comp continuous_id)
@@ -563,13 +535,14 @@ theorem truncation_gap (a : Fin n → ℝ) {T τ : ℕ} (h : T ≤ τ) :
       ≤ S.value a τ - S.value a T := by
   have hgap := S.gCost_gap (S.optInit_feasible a τ)
     (S.optNoise a τ) T
-  have h1 : S.gCost a (S.optInit a τ)
+  -- the τ-optimal pair at horizon `T` costs at most `V_τ` by cost monotonicity
+  have hcost_le_val : S.gCost a (S.optInit a τ)
       (S.optNoise a τ) T ≤ S.value a τ := by
     unfold gCost
-    have h2 := S.glq.cost_mono (S.optInit a τ)
+    have hcost_mono := S.glq.cost_mono (S.optInit a τ)
       (S.optNoise a τ) h
-    have h3 := S.gCost_optNoise a τ
-    unfold gCost at h3
+    have hgcost_at_τ := S.gCost_optNoise a τ
+    unfold gCost at hgcost_at_τ
     linarith
   linarith
 
@@ -579,74 +552,79 @@ corollary. -/
 theorem tendsto_optInit (hC2 : S.C2) (a : Fin n → ℝ) :
     Tendsto (fun T => S.optInit a T) atTop (nhds (S.optInitLim a)) := by
   obtain ⟨cE, hcE, hbE⟩ := S.exists_gap_energy_bound
+  -- stage: `(optInit a T)` is Cauchy through the value gap
   have hcauchy : CauchySeq (fun T => S.optInit a T) := by
     rw [Metric.cauchySeq_iff']
     intro ε hε
+    -- the gap-scaled value residual tends to zero
     have htend := S.tendsto_value hC2 a
-    have h1 : Tendsto (fun T => cE * (S.valueLim a - S.value a T))
+    have hgap_to_zero : Tendsto (fun T => cE * (S.valueLim a - S.value a T))
         atTop (nhds 0) := by
-      have h2 := (htend.const_sub (S.valueLim a)).const_mul cE
-      simpa using h2
-    obtain ⟨N, hN⟩ := (h1.eventually_lt_const
+      simpa using (htend.const_sub (S.valueLim a)).const_mul cE
+    obtain ⟨N, hN⟩ := (hgap_to_zero.eventually_lt_const
       (by positivity : (0:ℝ) < ε ^ 2)).exists
     refine ⟨N, fun τ hτ => ?_⟩
+    -- stage: bound `‖Δ optInit‖²` by the gap via `truncation_gap` and energy
     have hdfeas : S.Feasible 0 (S.optInit a τ - S.optInit a N) :=
       S.feasible_sub (S.optInit_feasible a τ) (S.optInit_feasible a N)
-    have h3 := hbE hdfeas
-      (fun j => S.optNoise a τ j
-        - S.optNoise a N j) N
-    have h4 := S.truncation_gap a hτ
-    have h5 := S.value_le_valueLim hC2 a τ
-    have h6 : ‖S.optInit a τ - S.optInit a N‖ ^ 2
+    have henergy := hbE hdfeas
+      (fun j => S.optNoise a τ j - S.optNoise a N j) N
+    have hgap := S.truncation_gap a hτ
+    have hval_ub := S.value_le_valueLim hC2 a τ
+    have hnorm_sq_bound : ‖S.optInit a τ - S.optInit a N‖ ^ 2
         ≤ cE * (S.valueLim a - S.value a N) := by
-      have h7 : (0:ℝ) ≤ ∑ k ∈ Finset.range N,
+      have hnoise_sum_nn : (0:ℝ) ≤ ∑ k ∈ Finset.range N,
           (S.optNoise a τ k - S.optNoise a N k)
             ⬝ᵥ (S.optNoise a τ k - S.optNoise a N k) :=
         Finset.sum_nonneg fun k _ => dot_self_nonneg _
-      have h8 : (0:ℝ) ≤ ∑ k ∈ Finset.range N,
+      have houtput_sum_nn : (0:ℝ) ≤ ∑ k ∈ Finset.range N,
           (S.C *ᵥ S.glq.traj (S.optInit a τ - S.optInit a N)
             (fun j => S.optNoise a τ j - S.optNoise a N j) k)
           ⬝ᵥ (S.C *ᵥ S.glq.traj (S.optInit a τ - S.optInit a N)
             (fun j => S.optNoise a τ j - S.optNoise a N j) k) :=
         Finset.sum_nonneg fun k _ => dot_self_nonneg _
-      have h9 := sq_norm_le_dotProduct (S.optInit a τ - S.optInit a N)
+      have hnorm_le_dot := sq_norm_le_dotProduct (S.optInit a τ - S.optInit a N)
       nlinarith
     rw [dist_eq_norm]
-    have h9 : ‖S.optInit a τ - S.optInit a N‖ ^ 2 < ε ^ 2 :=
-      lt_of_le_of_lt h6 hN
+    have hnorm_sq_lt : ‖S.optInit a τ - S.optInit a N‖ ^ 2 < ε ^ 2 :=
+      lt_of_le_of_lt hnorm_sq_bound hN
     nlinarith [norm_nonneg (S.optInit a τ - S.optInit a N), hε]
   exact hcauchy.tendsto_limUnder
 
 /-- **`it:zlim` (noise)**: the optimal noises converge stagewise, under
-C2 alone — direct proof. -/
+C2 alone — direct proof (same Cauchy-from-gap template as
+`tendsto_optInit`; the only difference is extracting the single stage
+`k < N` from the noise-energy sum instead of the initial-error dot
+product). -/
 theorem tendsto_optCtrl (hC2 : S.C2) (a : Fin n → ℝ) (k : ℕ) :
     Tendsto (fun T => S.optNoise a T k) atTop
       (nhds (S.optCtrlLim a k)) := by
   obtain ⟨cE, hcE, hbE⟩ := S.exists_gap_energy_bound
+  -- stage: `(optNoise a T k)` is Cauchy through the value gap
   have hcauchy : CauchySeq
       (fun T => S.optNoise a T k) := by
     rw [Metric.cauchySeq_iff']
     intro ε hε
     have htend := S.tendsto_value hC2 a
-    have h1 : Tendsto (fun T => cE * (S.valueLim a - S.value a T))
+    have hgap_to_zero : Tendsto (fun T => cE * (S.valueLim a - S.value a T))
         atTop (nhds 0) := by
-      have h2 := (htend.const_sub (S.valueLim a)).const_mul cE
-      simpa using h2
-    obtain ⟨N, hN, hNk⟩ := ((h1.eventually_lt_const
+      simpa using (htend.const_sub (S.valueLim a)).const_mul cE
+    obtain ⟨N, hN, hNk⟩ := ((hgap_to_zero.eventually_lt_const
       (by positivity : (0:ℝ) < ε ^ 2)).and
       (eventually_gt_atTop k)).exists
     refine ⟨N, fun τ hτ => ?_⟩
+    -- stage: bound `‖Δ noise k‖²` by the gap via `truncation_gap` and energy
     have hdfeas : S.Feasible 0 (S.optInit a τ - S.optInit a N) :=
       S.feasible_sub (S.optInit_feasible a τ) (S.optInit_feasible a N)
-    have h3 := hbE hdfeas
-      (fun j => S.optNoise a τ j
-        - S.optNoise a N j) N
-    have h4 := S.truncation_gap a hτ
-    have h5 := S.value_le_valueLim hC2 a τ
-    have h6 : ‖S.optNoise a τ k
+    have henergy := hbE hdfeas
+      (fun j => S.optNoise a τ j - S.optNoise a N j) N
+    have hgap := S.truncation_gap a hτ
+    have hval_ub := S.value_le_valueLim hC2 a τ
+    have hnorm_sq_bound : ‖S.optNoise a τ k
         - S.optNoise a N k‖ ^ 2
         ≤ cE * (S.valueLim a - S.value a N) := by
-      have hsingle : (S.optNoise a τ k - S.optNoise a N k)
+      -- single stage `k < N` dominated by the full sum of stage energies
+      have hsingle_le_sum : (S.optNoise a τ k - S.optNoise a N k)
             ⬝ᵥ (S.optNoise a τ k - S.optNoise a N k)
           ≤ ∑ j ∈ Finset.range N,
             (S.optNoise a τ j - S.optNoise a N j)
@@ -655,34 +633,23 @@ theorem tendsto_optCtrl (hC2 : S.C2) (a : Fin n → ℝ) (k : ℕ) :
             (S.optNoise a τ j - S.optNoise a N j)
               ⬝ᵥ (S.optNoise a τ j - S.optNoise a N j))
           (fun j _ => dot_self_nonneg _) (Finset.mem_range.mpr hNk)
-      have h8 : (0:ℝ) ≤ ∑ j ∈ Finset.range N,
+      have houtput_sum_nn : (0:ℝ) ≤ ∑ j ∈ Finset.range N,
           (S.C *ᵥ S.glq.traj (S.optInit a τ - S.optInit a N)
             (fun i => S.optNoise a τ i - S.optNoise a N i) j)
           ⬝ᵥ (S.C *ᵥ S.glq.traj (S.optInit a τ - S.optInit a N)
             (fun i => S.optNoise a τ i - S.optNoise a N i) j) :=
         Finset.sum_nonneg fun j _ => dot_self_nonneg _
-      have h9 : (0:ℝ) ≤ (S.optInit a τ - S.optInit a N) ⬝ᵥ (S.optInit a τ - S.optInit a N) :=
+      have hinit_dot_nn : (0:ℝ) ≤ (S.optInit a τ - S.optInit a N) ⬝ᵥ (S.optInit a τ - S.optInit a N) :=
         dot_self_nonneg _
-      have h10 := sq_norm_le_dotProduct (S.optNoise a τ k - S.optNoise a N k)
+      have hnorm_le_dot := sq_norm_le_dotProduct (S.optNoise a τ k - S.optNoise a N k)
       nlinarith
     rw [dist_eq_norm]
-    have h9 : ‖S.optNoise a τ k
+    have hnorm_sq_lt : ‖S.optNoise a τ k
         - S.optNoise a N k‖ ^ 2 < ε ^ 2 :=
-      lt_of_le_of_lt h6 hN
+      lt_of_le_of_lt hnorm_sq_bound hN
     nlinarith [norm_nonneg (S.optNoise a τ k
       - S.optNoise a N k), hε]
   exact hcauchy.tendsto_limUnder
-
-/-! ### `lem:exist`: joint uniqueness (hypothesis-free) -/
-
-/-- **`lem:exist`** (uniqueness half): a minimizing pair agrees with
-the canonical optimizer in both components. -/
-theorem optimal_pair_unique {a e₀ : Fin n → ℝ} {ω : ℕ → Fin m → ℝ}
-    {T : ℕ} (hfeas : S.Feasible a e₀)
-    (hmin : S.gCost a e₀ ω T = S.value a T) :
-    e₀ = S.optInit a T ∧
-      ∀ k < T, ω k = S.optNoise a T k :=
-  S.optimal_pair_unique' hfeas hmin
 
 /-! ### `eq:ellT`: the last optimal stage cost vanishes -/
 
@@ -701,45 +668,44 @@ lemma cost_eq_sum_gStage (e₀ : Fin n → ℝ) (ω : ℕ → Fin m → ℝ) (T 
   unfold LQSystem.cost gStage
   rw [Finset.mul_sum]
 
-/-- Dropping the final stage of the `(T+1)`-optimum is `T`-feasible:
-the value increments dominate the last stage cost
-`ℓ(ŵ(T|T+1), v̂(T|T+1))`. -/
-theorem lastStage_le_value_diff (a : Fin n → ℝ) (T : ℕ) :
-    S.gStage (S.optInit a (T + 1)) (S.optNoise a (T + 1)) T
-    ≤ S.value a (T + 1) - S.value a T := by
-  have h1 := S.value_le_gCost (S.optInit_feasible a (T + 1))
-    (S.optNoise a (T + 1)) T
-  have h2 := S.gCost_optNoise a (T + 1)
-  unfold gCost at h1 h2
-  have h3 : S.glq.cost (S.optInit a (T + 1))
-      (S.optNoise a (T + 1)) (T + 1)
-      = S.glq.cost (S.optInit a (T + 1))
-          (S.optNoise a (T + 1)) T
-        + (quadForm S.glq.Qs (S.glq.traj (S.optInit a (T + 1))
-            (S.optNoise a (T + 1)) T)
-          + quadForm S.glq.Ru
-            (S.optNoise a (T + 1) T)) := by
-    unfold LQSystem.cost
-    rw [Finset.sum_range_succ]
-  unfold gStage
-  linarith
-
 /-- **`eq:ellT`** under C2: the final optimal stage cost
 `ℓ(ŵ(T|T+1), v̂(T|T+1))` tends to zero. -/
 @[blueprint "eq:ellT"
   (title := "The last stage cost vanishes")
   (latexEnv := "lemma")
-  (statement := /-- Given C2, $\ell(\what(T \mid T+1), \vhat(T \mid T+1)) \tends 0$ as $T \tends \infty$. -/)]
+  (statement := /-- Given C2, $\ell(\what(T \mid T+1), \vhat(T \mid T+1)) \tends 0$ as $T \tends
+    \infty$. -/)]
 theorem tendsto_lastStage (hC2 : S.C2) (a : Fin n → ℝ) :
     Tendsto (fun T => S.gStage (S.optInit a (T + 1)) (S.optNoise a (T + 1)) T)
       atTop (nhds 0) := by
-  have h1 := S.tendsto_value hC2 a
-  have h2 : Tendsto (fun T => S.value a (T + 1) - S.value a T) atTop
+  -- stage: extract the last stage as `V_{T+1} - V_T`
+  have lastStage_le_value_diff : ∀ (T : ℕ),
+      S.gStage (S.optInit a (T + 1)) (S.optNoise a (T + 1)) T
+        ≤ S.value a (T + 1) - S.value a T := by
+    intro T
+    have hval_le_partial := S.value_le_gCost (S.optInit_feasible a (T + 1))
+      (S.optNoise a (T + 1)) T
+    have hopt_cost := S.gCost_optNoise a (T + 1)
+    unfold gCost at hval_le_partial hopt_cost
+    have hcost_succ : S.glq.cost (S.optInit a (T + 1))
+        (S.optNoise a (T + 1)) (T + 1)
+        = S.glq.cost (S.optInit a (T + 1))
+            (S.optNoise a (T + 1)) T
+          + (quadForm S.glq.Qs (S.glq.traj (S.optInit a (T + 1))
+              (S.optNoise a (T + 1)) T)
+            + quadForm S.glq.Ru
+              (S.optNoise a (T + 1) T)) := by
+      unfold LQSystem.cost
+      rw [Finset.sum_range_succ]
+    unfold gStage
+    linarith
+  -- stage: `V_{T+1} - V_T → 0` from `V_T → V_∞`
+  have htend := S.tendsto_value hC2 a
+  have hdiff_to_zero : Tendsto (fun T => S.value a (T + 1) - S.value a T) atTop
       (nhds 0) := by
-    have h3 := (h1.comp (tendsto_add_atTop_nat 1)).sub h1
-    simpa using h3
+    simpa using (htend.comp (tendsto_add_atTop_nat 1)).sub htend
   exact squeeze_zero (fun T => S.gStage_nonneg _ _ _)
-    (fun T => S.lastStage_le_value_diff a T) h2
+    (fun T => lastStage_le_value_diff T) hdiff_to_zero
 
 /-! ### `it:Vlim`: the infinite-horizon cost of the limit pair -/
 
@@ -768,18 +734,10 @@ theorem tendsto_gStage (hC2 : S.C2) (a : Fin n → ℝ) (k : ℕ) :
         (S.optNoise a T) k) atTop
       (nhds (S.gStage (S.optInitLim a) (S.optCtrlLim a) k)) := by
   unfold gStage
-  have hq : ∀ (M : Matrix (Fin n) (Fin n) ℝ),
-      Continuous (fun v : Fin n → ℝ => quadForm M v) := by
-    intro M
-    unfold quadForm
-    exact continuous_id.dotProduct (continuous_mulVec M)
-  have hqm : ∀ (M : Matrix (Fin m) (Fin m) ℝ),
-      Continuous (fun v : Fin m → ℝ => quadForm M v) := by
-    intro M
-    unfold quadForm
-    exact continuous_id.dotProduct (continuous_mulVec M)
-  exact ((((hq S.glq.Qs).tendsto _).comp (S.tendsto_traj hC2 a k)).add
-    (((hqm S.glq.Ru).tendsto _).comp (S.tendsto_optCtrl hC2 a k))).const_mul _
+  exact ((((continuous_quadForm S.glq.Qs).tendsto _).comp
+      (S.tendsto_traj hC2 a k)).add
+    (((continuous_quadForm S.glq.Ru).tendsto _).comp
+      (S.tendsto_optCtrl hC2 a k))).const_mul _
 
 /-- The prior penalty converges along the optimizer limits. -/
 theorem tendsto_priorPen (hC2 : S.C2) (a : Fin n → ℝ) :
@@ -788,9 +746,9 @@ theorem tendsto_priorPen (hC2 : S.C2) (a : Fin n → ℝ) :
   unfold priorPen quadForm
   have hcont : Continuous (fun v : Fin n → ℝ =>
       (v - a) ⬝ᵥ (symmPinv S.hSig0.1 *ᵥ (v - a))) := by
-    have h1 : Continuous (fun v : Fin n → ℝ => v - a) :=
+    have hsub : Continuous (fun v : Fin n → ℝ => v - a) :=
       continuous_id.sub continuous_const
-    exact (h1.dotProduct ((continuous_mulVec _).comp h1))
+    exact hsub.dotProduct ((continuous_mulVec _).comp hsub)
   exact ((hcont.tendsto _).comp (S.tendsto_optInit hC2 a)).const_mul _
 
 /-- Partial limit costs stay below the limiting value. -/
@@ -808,30 +766,23 @@ theorem partial_le_valueLim (hC2 : S.C2) (a : Fin n → ℝ) (N : ℕ) :
     exact tendsto_finset_sum _ fun k _ => S.tendsto_gStage hC2 a k
   refine le_of_tendsto hlim ?_
   filter_upwards [eventually_ge_atTop N] with T hT
-  have h1 : ∑ k ∈ Finset.range N, S.gStage (S.optInit a T)
+  -- truncating stages to `Finset.range N ⊆ Finset.range T` only drops nonneg terms
+  have hpartial_le_cost : ∑ k ∈ Finset.range N, S.gStage (S.optInit a T)
       (S.optNoise a T) k
       ≤ (1 / 2) * S.glq.cost (S.optInit a T) (S.optNoise a T) T := by
     rw [cost_eq_sum_gStage]
     refine Finset.sum_le_sum_of_subset_of_nonneg
       (Finset.range_subset_range.mpr hT) fun k _ _ => S.gStage_nonneg _ _ _
-  have h2 : S.priorPen a (S.optInit a T)
+  have hcost_eq_value : S.priorPen a (S.optInit a T)
       + (1 / 2) * S.glq.cost (S.optInit a T) (S.optNoise a T) T
       = S.value a T := S.gCost_optNoise a T
-  have h3 := S.value_le_valueLim hC2 a T
-  linarith
-
-/-- The limit stage costs are summable. -/
-theorem summable_gStage_lim (hC2 : S.C2) (a : Fin n → ℝ) :
-    Summable (fun k => S.gStage (S.optInitLim a) (S.optCtrlLim a) k) := by
-  refine summable_of_sum_range_le (fun k => S.gStage_nonneg _ _ _)
-    (c := S.valueLim a - S.priorPen a (S.optInitLim a)) fun N => ?_
-  have h1 := S.partial_le_valueLim hC2 a N
+  have hval_ub := S.value_le_valueLim hC2 a T
   linarith
 
 /-- The limit pair is feasible (closedness of the prior range). -/
 theorem optInitLim_feasible (hC2 : S.C2) (a : Fin n → ℝ) :
     S.Feasible a (S.optInitLim a) := by
-  -- **R22, the paper's constraint-limit argument**: the ℙ_T
+  -- **the paper's constraint-limit argument**: the ℙ_T
   -- constraint `u ⬝ᵥ (x̂(0|T) − x̄₀) = 0` holds for every `T` and
   -- passes to the limit, so it holds for `x̂(0|∞)`.
   intro u hu
@@ -839,43 +790,55 @@ theorem optInitLim_feasible (hC2 : S.C2) (a : Fin n → ℝ) :
     fun T => S.optInit_feasible a T u hu
   have hlim : Tendsto (fun T => u ⬝ᵥ (S.optInit a T - a)) atTop
       (nhds (u ⬝ᵥ (S.optInitLim a - a))) := by
-    have hc : Continuous (fun v : Fin n → ℝ => u ⬝ᵥ v) :=
+    have hcont : Continuous (fun v : Fin n → ℝ => u ⬝ᵥ v) :=
       continuous_const.dotProduct continuous_id
-    exact (hc.tendsto _).comp ((S.tendsto_optInit hC2 a).sub_const a)
-  have h0 : Tendsto (fun _ : ℕ => (0:ℝ)) atTop
+    exact (hcont.tendsto _).comp ((S.tendsto_optInit hC2 a).sub_const a)
+  -- the sequence is identically zero, so its limit is zero
+  have hzero_lim : Tendsto (fun _ : ℕ => (0:ℝ)) atTop
       (nhds (u ⬝ᵥ (S.optInitLim a - a))) := by
     simpa only [hconstr] using hlim
-  exact (tendsto_nhds_unique tendsto_const_nhds h0).symm
+  exact (tendsto_nhds_unique tendsto_const_nhds hzero_lim).symm
 
-/-- **`it:Vlim`**: the infinite-horizon cost of the limit pair equals
-the limiting value, under C2 alone. -/
+/-- The stage costs at the limit pair are summable, from the
+partial-sum bound `S.partial_le_valueLim`. -/
+private lemma summable_gStage_optLim (hC2 : S.C2) (a : Fin n → ℝ) :
+    Summable (fun k => S.gStage (S.optInitLim a) (S.optCtrlLim a) k) := by
+  refine summable_of_sum_range_le (fun k => S.gStage_nonneg _ _ _)
+    (c := S.valueLim a - S.priorPen a (S.optInitLim a)) fun N => ?_
+  have hpartial := S.partial_le_valueLim hC2 a N
+  linarith
+
+/-- At the limit pair, the infinite-horizon cost equals `V_∞^0` — the
+error-side version of the `it:Vlim` identity `prop_infhor_Vlim`
+translates through `chiInfCost_eq_gInfCost`. -/
 theorem gInfCost_optLim (hC2 : S.C2) (a : Fin n → ℝ) :
     S.gInfCost a (S.optInitLim a) (S.optCtrlLim a) = S.valueLim a := by
-  have hsummable := S.summable_gStage_lim hC2 a
+  have hsummable := S.summable_gStage_optLim hC2 a
   refine le_antisymm ?_ ?_
-  · -- `≤`: partial sums are dominated, then pass to the series
+  · -- `≤`: dominate every prefix, then pass to the series.
     unfold gInfCost
-    have h1 := Real.tsum_le_of_sum_range_le
+    have htsum_bound := Real.tsum_le_of_sum_range_le
       (f := fun k => S.gStage (S.optInitLim a) (S.optCtrlLim a) k)
       (c := S.valueLim a - S.priorPen a (S.optInitLim a))
       (fun k => S.gStage_nonneg _ _ _) (fun N => by
-        have h2 := S.partial_le_valueLim hC2 a N
+        have hpartial := S.partial_le_valueLim hC2 a N
         linarith)
     linarith
-  · -- `≥`: every prefix of the limit pair is feasible at every horizon
-    have hval : ∀ T, S.value a T
+  · -- `≥`: every horizon-T value is dominated by the limit-pair series.
+    have hvalue_le : ∀ T, S.value a T
         ≤ S.gInfCost a (S.optInitLim a) (S.optCtrlLim a) := by
       intro T
-      have h2 := S.value_le_gCost (S.optInitLim_feasible hC2 a)
+      have hvalT := S.value_le_gCost (S.optInitLim_feasible hC2 a)
         (S.optCtrlLim a) T
-      refine h2.trans ?_
+      refine hvalT.trans ?_
       unfold gCost gInfCost
-      have h3 : (1 / 2) * S.glq.cost (S.optInitLim a) (S.optCtrlLim a) T
-          ≤ ∑' k, S.gStage (S.optInitLim a) (S.optCtrlLim a) k := by
+      have hprefix_le :
+          (1 / 2) * S.glq.cost (S.optInitLim a) (S.optCtrlLim a) T
+            ≤ ∑' k, S.gStage (S.optInitLim a) (S.optCtrlLim a) k := by
         rw [cost_eq_sum_gStage]
         exact hsummable.sum_le_tsum _ fun k _ => S.gStage_nonneg _ _ _
       linarith
-    exact ciSup_le hval
+    exact ciSup_le hvalue_le
 
 /-! ### `it:xTT`: terminal errors track the limit rollout, under C1 ∧ C2 -/
 
@@ -899,7 +862,7 @@ theorem tendsto_optTerm_sub_limTraj (hC1 : S.C1) (hC2 : S.C2)
   set δ : ℕ → ℕ → Fin m → ℝ :=
     fun T j => S.optCtrlLim a j - S.optNoise a T j
     with hδ
-  -- **R21 — the paper's `eq:gapopt` at horizons `(T, p)`, passed to
+  -- **the paper's `eq:gapopt` at horizons `(T, p)`, passed to
   -- `p → ∞`**: the truncation gap bounds the `(T,p)`-deviation cost by
   -- `V_p − V_T`; every summand converges by `it:zlim` (linearity of the
   -- trajectory in the pair), so the limit-pair deviation cost is at most
@@ -914,12 +877,11 @@ theorem tendsto_optTerm_sub_limTraj (hC1 : S.C1) (hC2 : S.C2)
         S.gCost 0 (e p) (ω p) T ≤ S.value a p - S.value a T :=
       fun p hp => S.truncation_gap a hp
     have he_lim : Tendsto e atTop (nhds (d T)) := by
-      have h1 := (S.tendsto_optInit hC2 a).sub_const (S.optInit a T)
-      simpa only [he, hd] using h1
-    have hω_lim : ∀ j, Tendsto (fun p => ω p j) atTop (nhds (δ T j)) := by
-      intro j
-      have h1 := (S.tendsto_optCtrl hC2 a j).sub_const (S.optNoise a T j)
-      simpa only [hω, hδ] using h1
+      simpa only [he, hd] using
+        (S.tendsto_optInit hC2 a).sub_const (S.optInit a T)
+    have hω_lim : ∀ j, Tendsto (fun p => ω p j) atTop (nhds (δ T j)) := fun j => by
+      simpa only [hω, hδ] using
+        (S.tendsto_optCtrl hC2 a j).sub_const (S.optNoise a T j)
     have htraj_lim : ∀ k, Tendsto (fun p => S.glq.traj (e p) (ω p) k)
         atTop (nhds (S.glq.traj (d T) (δ T) k)) := by
       intro k
@@ -934,11 +896,11 @@ theorem tendsto_optTerm_sub_limTraj (hC1 : S.C1) (hC2 : S.C2)
       unfold gCost priorPen LQSystem.cost
       simp only [sub_zero]
       refine Tendsto.add (Tendsto.const_mul _ ?_) (Tendsto.const_mul _ ?_)
-      · exact ((continuous_quadFormI (symmPinv S.hSig0.1)).tendsto _).comp
+      · exact ((continuous_quadForm (symmPinv S.hSig0.1)).tendsto _).comp
           he_lim
       · refine tendsto_finset_sum _ fun k _ => Tendsto.add ?_ ?_
-        · exact ((continuous_quadFormI S.glq.Qs).tendsto _).comp (htraj_lim k)
-        · exact ((continuous_quadFormI S.glq.Ru).tendsto _).comp (hω_lim k)
+        · exact ((continuous_quadForm S.glq.Qs).tendsto _).comp (htraj_lim k)
+        · exact ((continuous_quadForm S.glq.Ru).tendsto _).comp (hω_lim k)
     have hval_lim : Tendsto (fun p => S.value a p - S.value a T) atTop
         (nhds (S.valueLim a - S.value a T)) :=
       (S.tendsto_value hC2 a).sub_const _
@@ -953,9 +915,9 @@ theorem tendsto_optTerm_sub_limTraj (hC1 : S.C1) (hC2 : S.C2)
   obtain ⟨cE, hcE, hbE⟩ := S.exists_gap_energy_bound
   -- the IOSS-Lyapunov function of the deviation dynamics (the paper's
   -- active `it:xTT` route)
-  obtain ⟨P, a₁, a₂, a₃, c₁, c₂, hPD, ha₁, ha₂, ha₃, hc₁, hc₂,
+  obtain ⟨P, a₁, a₂, a₃, c₁, c₂, _, ha₁, ha₂, ha₃, _, _,
     hbounds, hdiss⟩ := exists_ioss_lyapunov_euclid S.A S.C (-S.G) hC1
-  set K : ℝ := max a₂ (max c₁ c₂) with hK
+  set K : ℝ := max a₂ (max c₁ c₂)
   have hK0 : 0 < K := lt_of_lt_of_le ha₂ (le_max_left _ _)
   set cT : ℝ := a₁⁻¹ * K * cE with hcT
   have hcT0 : 0 < cT := by
@@ -971,57 +933,63 @@ theorem tendsto_optTerm_sub_limTraj (hC1 : S.C1) (hC2 : S.C2)
   have hterm : ∀ T, ‖S.glq.traj (d T) (δ T) T‖ ^ 2
       ≤ cT * (S.valueLim a - S.value a T) := by
     intro T
-    have h3 := terminal_dot_bound_of_ioss ha₃.le hbounds hdiss
+    -- stage: `eq:iosssum` gives `a₁‖x(T)‖² ≤ a₂‖x(0)‖² + c₁Σ‖δ‖² + c₂Σ‖Cx‖²`
+    have hioss_terminal := terminal_dot_bound_of_ioss ha₃.le hbounds hdiss
       (fun k => S.glq.traj (d T) (δ T) k) (δ T) (hrec T) T
-    have h4 := hbE (hdfeas T) (δ T) T
-    have h5 := hgap T
-    have hgap0 : 0 ≤ S.gCost 0 (d T) (δ T) T := by
+    have henergy := hbE (hdfeas T) (δ T) T
+    have hgap_T := hgap T
+    have hgap_nn : 0 ≤ S.gCost 0 (d T) (δ T) T := by
       unfold gCost
-      have h20 := S.priorPen_nonneg 0 (d T)
-      have h21 : (0:ℝ) ≤ S.glq.cost (d T) (δ T) T :=
+      have hpen_nn := S.priorPen_nonneg 0 (d T)
+      have hcost_nn : (0:ℝ) ≤ S.glq.cost (d T) (δ T) T :=
         Finset.sum_nonneg fun k _ => S.glq.stage_nonneg _ _
       linarith
-    have hX : (0:ℝ) ≤ d T ⬝ᵥ d T := dot_self_nonneg _
-    have hY : (0:ℝ) ≤ ∑ k ∈ Finset.range T, δ T k ⬝ᵥ δ T k :=
+    -- non-negativity of the three IOSS energy summands
+    have hd_nn : (0:ℝ) ≤ d T ⬝ᵥ d T := dot_self_nonneg _
+    have hδ_sum_nn : (0:ℝ) ≤ ∑ k ∈ Finset.range T, δ T k ⬝ᵥ δ T k :=
       Finset.sum_nonneg fun k _ => dot_self_nonneg _
-    have hZ : (0:ℝ) ≤ ∑ k ∈ Finset.range T,
+    have hCtraj_sum_nn : (0:ℝ) ≤ ∑ k ∈ Finset.range T,
         (S.C *ᵥ S.glq.traj (d T) (δ T) k) ⬝ᵥ (S.C *ᵥ S.glq.traj (d T) (δ T) k) :=
       Finset.sum_nonneg fun k _ => dot_self_nonneg _
+    -- `a₂, c₁, c₂ ≤ K = max a₂ (max c₁ c₂)` merges the IOSS constants
     have hKa : a₂ ≤ K := le_max_left _ _
     have hKc₁ : c₁ ≤ K := le_trans (le_max_left _ _) (le_max_right _ _)
     have hKc₂ : c₂ ≤ K :=
       le_trans (le_max_right _ _) (le_max_right _ _)
-    have h6 : a₁ * (S.glq.traj (d T) (δ T) T ⬝ᵥ S.glq.traj (d T) (δ T) T)
+    -- stage: merge the IOSS RHS under the single constant `K`
+    have hlyap_bound : a₁ * (S.glq.traj (d T) (δ T) T ⬝ᵥ S.glq.traj (d T) (δ T) T)
         ≤ K * (d T ⬝ᵥ d T + (∑ k ∈ Finset.range T, δ T k ⬝ᵥ δ T k)
           + ∑ k ∈ Finset.range T,
             (S.C *ᵥ S.glq.traj (d T) (δ T) k) ⬝ᵥ (S.C *ᵥ S.glq.traj (d T) (δ T) k)) := by
-      rw [LQSystem.traj_zero] at h3
+      rw [LQSystem.traj_zero] at hioss_terminal
       nlinarith
-    have h8 : K * (d T ⬝ᵥ d T + (∑ k ∈ Finset.range T, δ T k ⬝ᵥ δ T k)
+    -- stage: chain energy bound and gap bound to control the RHS by the value gap
+    have hK_gap : K * (d T ⬝ᵥ d T + (∑ k ∈ Finset.range T, δ T k ⬝ᵥ δ T k)
         + ∑ k ∈ Finset.range T,
           (S.C *ᵥ S.glq.traj (d T) (δ T) k) ⬝ᵥ (S.C *ᵥ S.glq.traj (d T) (δ T) k))
         ≤ K * (cE * (S.valueLim a - S.value a T)) := by
       refine mul_le_mul_of_nonneg_left ?_ hK0.le
-      have h9 : cE * S.gCost 0 (d T) (δ T) T
+      have hcE_gap : cE * S.gCost 0 (d T) (δ T) T
           ≤ cE * (S.valueLim a - S.value a T) :=
-        mul_le_mul_of_nonneg_left h5 hcE.le
+        mul_le_mul_of_nonneg_left hgap_T hcE.le
       linarith
-    have h10 : ‖S.glq.traj (d T) (δ T) T‖ ^ 2
+    -- stage: divide by `a₁` and unpack `‖·‖² ≤ ⟨·,·⟩` to reach `cT · (V∞ − V_T)`
+    have hnorm_sq_scaled : ‖S.glq.traj (d T) (δ T) T‖ ^ 2
         ≤ a₁⁻¹ * (K * (cE * (S.valueLim a - S.value a T))) := by
-      have h11 : a₁ * (S.glq.traj (d T) (δ T) T ⬝ᵥ S.glq.traj (d T) (δ T) T)
+      have hchain : a₁ * (S.glq.traj (d T) (δ T) T ⬝ᵥ S.glq.traj (d T) (δ T) T)
           ≤ K * (cE * (S.valueLim a - S.value a T)) :=
-        le_trans h6 h8
-      have h12 : (0:ℝ) < a₁⁻¹ := by positivity
+        le_trans hlyap_bound hK_gap
+      have ha₁inv_pos : (0:ℝ) < a₁⁻¹ := by positivity
       calc ‖S.glq.traj (d T) (δ T) T‖ ^ 2
           ≤ S.glq.traj (d T) (δ T) T ⬝ᵥ S.glq.traj (d T) (δ T) T :=
             sq_norm_le_dotProduct _
         _ = a₁⁻¹ * (a₁ * (S.glq.traj (d T) (δ T) T ⬝ᵥ S.glq.traj (d T) (δ T) T)) := by
             field_simp
         _ ≤ a₁⁻¹ * (K * (cE * (S.valueLim a - S.value a T))) :=
-            mul_le_mul_of_nonneg_left h11 h12.le
+            mul_le_mul_of_nonneg_left hchain ha₁inv_pos.le
     rw [hcT]
     calc ‖S.glq.traj (d T) (δ T) T‖ ^ 2
-        ≤ a₁⁻¹ * (K * (cE * (S.valueLim a - S.value a T))) := h10
+        ≤ a₁⁻¹ * (K * (cE * (S.valueLim a - S.value a T))) := hnorm_sq_scaled
       _ = a₁⁻¹ * K * cE * (S.valueLim a - S.value a T) := by ring
   -- the deviation trajectory is the difference of trajectories
   have hdiff : ∀ T, S.glq.traj (d T) (δ T) T
@@ -1029,52 +997,50 @@ theorem tendsto_optTerm_sub_limTraj (hC1 : S.C1) (hC2 : S.C2)
         - S.glq.traj (S.optInit a T)
             (S.optNoise a T) T := by
     intro T
-    have h11 := S.glq.traj_add (S.optInit a T) (d T)
+    have htraj_add := S.glq.traj_add (S.optInit a T) (d T)
       (S.optNoise a T) (δ T) T
-    have h12 : S.optInit a T + d T = S.optInitLim a := by
+    have hinit_add : S.optInit a T + d T = S.optInitLim a := by
       rw [hd]
       module
-    have h13 : (fun j => S.optNoise a T j + δ T j)
+    have hnoise_add : (fun j => S.optNoise a T j + δ T j)
         = S.optCtrlLim a := by
       funext j
       rw [hδ]
       module
-    rw [h12, h13] at h11
-    rw [h11]
+    rw [hinit_add, hnoise_add] at htraj_add
+    rw [htraj_add]
     module
-  -- squeeze
+  -- stage: squeeze `‖optTerm - lim traj‖² ≤ cT (V∞ − V_T) → 0`
   have hnorm : ∀ T, ‖S.optTerm a T
       - S.glq.traj (S.optInitLim a) (S.optCtrlLim a) T‖ ^ 2
       ≤ cT * (S.valueLim a - S.value a T) := by
     intro T
-    have h14 := hterm T
-    rw [hdiff T] at h14
-    have h15 : S.optTerm a T
+    have hterm_T := hterm T
+    rw [hdiff T] at hterm_T
+    have hsub_eq_neg : S.optTerm a T
         - S.glq.traj (S.optInitLim a) (S.optCtrlLim a) T
         = -(S.glq.traj (S.optInitLim a) (S.optCtrlLim a) T
           - S.glq.traj (S.optInit a T)
               (S.optNoise a T) T) := by
       rw [S.optTerm_eq_traj]
       module
-    rw [h15, norm_neg]
-    exact h14
+    rw [hsub_eq_neg, norm_neg]
+    exact hterm_T
   have hε : Tendsto (fun T => cT * (S.valueLim a - S.value a T))
       atTop (nhds 0) := by
-    have h16 := (S.tendsto_value hC2 a).const_sub (S.valueLim a)
-    have h17 := h16.const_mul cT
-    simpa using h17
+    simpa using ((S.tendsto_value hC2 a).const_sub (S.valueLim a)).const_mul cT
   rw [tendsto_zero_iff_norm_tendsto_zero]
-  have hsq : Tendsto (fun T => ‖S.optTerm a T
+  have hnorm_sq_to_zero : Tendsto (fun T => ‖S.optTerm a T
       - S.glq.traj (S.optInitLim a) (S.optCtrlLim a) T‖ ^ 2) atTop
       (nhds 0) :=
     squeeze_zero (fun T => sq_nonneg _) hnorm hε
-  have h18 : Tendsto (fun T => Real.sqrt (‖S.optTerm a T
+  -- stage: recover `‖·‖ → 0` from `‖·‖² → 0` via `√·` continuity
+  have hnorm_to_zero : Tendsto (fun T => Real.sqrt (‖S.optTerm a T
       - S.glq.traj (S.optInitLim a) (S.optCtrlLim a) T‖ ^ 2)) atTop
       (nhds 0) := by
-    have h19 := (Real.continuous_sqrt.tendsto 0).comp hsq
-    rw [Real.sqrt_zero] at h19
-    exact h19
-  refine h18.congr fun T => ?_
+    have := (Real.continuous_sqrt.tendsto 0).comp hnorm_sq_to_zero
+    rwa [Real.sqrt_zero] at this
+  refine hnorm_to_zero.congr fun T => ?_
   rw [Real.sqrt_sq (norm_nonneg _)]
 
 end GeneralSystem

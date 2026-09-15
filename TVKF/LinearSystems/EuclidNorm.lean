@@ -1,6 +1,6 @@
 import TVKF.LinearSystems.EigenBounds
 /-!
-# The Euclidean norm `‖·‖₂` and the spectral norm (sprint 4, B7a/B7b)
+# The Euclidean norm `‖·‖₂` and the spectral norm
 
 Every display of the paper measures a real vector in the Euclidean norm
 `‖x‖ = √(x'x)` and a matrix in the induced operator norm `‖M‖ =
@@ -38,8 +38,8 @@ lemma norm₂_mul_self (x : ι → ℝ) : norm₂ x * norm₂ x = x ⬝ᵥ x :=
 lemma norm₂_eq_zero_iff {x : ι → ℝ} : norm₂ x = 0 ↔ x = 0 := by
   constructor
   · intro h
-    have h1 : x ⬝ᵥ x ≤ 0 := Real.sqrt_eq_zero'.mp h
-    exact dotProduct_self_eq_zero.mp (le_antisymm h1 (dot_self_nonneg x))
+    have hdot_nonpos : x ⬝ᵥ x ≤ 0 := Real.sqrt_eq_zero'.mp h
+    exact dotProduct_self_eq_zero.mp (le_antisymm hdot_nonpos (dot_self_nonneg x))
   · rintro rfl
     exact norm₂_zero
 
@@ -57,20 +57,20 @@ lemma norm₂_smul (c : ℝ) (x : ι → ℝ) : norm₂ (c • x) = |c| * norm�
     Real.sqrt_mul (mul_self_nonneg c), Real.sqrt_mul_self_eq_abs]
 
 /-- Cauchy–Schwarz: `|x'y| ≤ ‖x‖₂‖y‖₂`. -/
-lemma abs_dotProduct_le_enorm_mul_enorm (x y : ι → ℝ) :
+lemma abs_dotProduct_le_norm₂_mul_norm₂ (x y : ι → ℝ) :
     |x ⬝ᵥ y| ≤ norm₂ x * norm₂ y := by
-  have h := Finset.sum_mul_sq_le_sq_mul_sq Finset.univ x y
-  have h1 : (x ⬝ᵥ y) ^ 2 ≤ (x ⬝ᵥ x) * (y ⬝ᵥ y) := by
-    simpa [dotProduct, sq] using h
+  have hCS := Finset.sum_mul_sq_le_sq_mul_sq Finset.univ x y
+  have hsq_le : (x ⬝ᵥ y) ^ 2 ≤ (x ⬝ᵥ x) * (y ⬝ᵥ y) := by
+    simpa [dotProduct, sq] using hCS
   calc |x ⬝ᵥ y| = Real.sqrt ((x ⬝ᵥ y) ^ 2) := (Real.sqrt_sq_eq_abs _).symm
-    _ ≤ Real.sqrt ((x ⬝ᵥ x) * (y ⬝ᵥ y)) := Real.sqrt_le_sqrt h1
+    _ ≤ Real.sqrt ((x ⬝ᵥ x) * (y ⬝ᵥ y)) := Real.sqrt_le_sqrt hsq_le
     _ = norm₂ x * norm₂ y := by
         rw [Real.sqrt_mul (dot_self_nonneg x)]
         rfl
 
-lemma dotProduct_le_enorm_mul_enorm (x y : ι → ℝ) :
+lemma dotProduct_le_norm₂_mul_norm₂ (x y : ι → ℝ) :
     x ⬝ᵥ y ≤ norm₂ x * norm₂ y :=
-  (le_abs_self _).trans (abs_dotProduct_le_enorm_mul_enorm x y)
+  (le_abs_self _).trans (abs_dotProduct_le_norm₂_mul_norm₂ x y)
 
 /-- `‖x‖₂ = ‖y‖₂` when `x'x = y'y`. -/
 lemma norm₂_eq_of_dot_eq {x : ι → ℝ} {y : κ → ℝ} (h : x ⬝ᵥ x = y ⬝ᵥ y) :
@@ -95,6 +95,18 @@ lemma norm₂_le_sqrt_card_mul_norm (x : ι → ℝ) :
     _ = Real.sqrt (Fintype.card ι : ℝ) * ‖x‖ := by
         rw [Real.sqrt_mul (Nat.cast_nonneg _), Real.sqrt_sq (norm_nonneg _)]
 
+/-- `|x'y| ≤ |ι| ‖x‖∞ ‖y‖∞`. -/
+lemma abs_dotProduct_le (x y : ι → ℝ) :
+    |x ⬝ᵥ y| ≤ (Fintype.card ι : ℝ) * ‖x‖ * ‖y‖ := by
+  calc |x ⬝ᵥ y| ≤ ∑ i, |x i * y i| := Finset.abs_sum_le_sum_abs _ _
+    _ ≤ ∑ _i : ι, ‖x‖ * ‖y‖ := by
+        refine Finset.sum_le_sum fun i _ => ?_
+        rw [abs_mul]
+        exact mul_le_mul (norm_le_pi_norm x i) (norm_le_pi_norm y i)
+          (abs_nonneg _) (norm_nonneg _)
+    _ = (Fintype.card ι : ℝ) * ‖x‖ * ‖y‖ := by
+        rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_assoc]
+
 lemma continuous_norm₂ : Continuous (norm₂ : (ι → ℝ) → ℝ) :=
   Real.continuous_sqrt.comp (continuous_id.dotProduct continuous_id)
 
@@ -106,21 +118,22 @@ lemma tendsto_norm₂_zero_iff {α : Type*} {f : α → ι → ℝ} {l : Filter 
     rw [tendsto_zero_iff_norm_tendsto_zero]
     exact squeeze_zero (fun a => norm_nonneg _) (fun a => norm_le_enorm _) h
   · intro h
-    have h1 := (tendsto_zero_iff_norm_tendsto_zero.mp h).const_mul
+    have hnorm_tend := (tendsto_zero_iff_norm_tendsto_zero.mp h).const_mul
       (Real.sqrt (Fintype.card ι : ℝ))
-    rw [mul_zero] at h1
+    rw [mul_zero] at hnorm_tend
     exact squeeze_zero (fun a => norm₂_nonneg _)
-      (fun a => norm₂_le_sqrt_card_mul_norm _) h1
+      (fun a => norm₂_le_sqrt_card_mul_norm _) hnorm_tend
 
 /-! ### The spectral norm -/
 
-lemma isHermitian_mul_transpose_self (M : Matrix ι κ ℝ) : (M * Mᵀ).IsHermitian := by
-  have h := isHermitian_mul_conjTranspose_self M
-  rwa [conjTranspose_eq_transpose_of_trivial] at h
+omit [Fintype ι] in
+private lemma isHermitian_mul_transpose_self (M : Matrix ι κ ℝ) : (M * Mᵀ).IsHermitian := by
+  have hconj := isHermitian_mul_conjTranspose_self M
+  rwa [conjTranspose_eq_transpose_of_trivial] at hconj
 
-lemma posSemidef_mul_transpose_self (M : Matrix ι κ ℝ) : (M * Mᵀ).PosSemidef := by
-  have h := posSemidef_self_mul_conjTranspose M
-  rwa [conjTranspose_eq_transpose_of_trivial] at h
+private lemma posSemidef_mul_transpose_self (M : Matrix ι κ ℝ) : (M * Mᵀ).PosSemidef := by
+  have hconj := posSemidef_self_mul_conjTranspose M
+  rwa [conjTranspose_eq_transpose_of_trivial] at hconj
 
 variable [DecidableEq ι]
 
@@ -132,71 +145,71 @@ noncomputable def opNorm₂ (M : Matrix ι κ ℝ) : ℝ :=
 lemma opNorm₂_nonneg (M : Matrix ι κ ℝ) : 0 ≤ opNorm₂ M :=
   Real.sqrt_nonneg _
 
-lemma opNorm₂_sq (M : Matrix ι κ ℝ) :
+private lemma opNorm₂_sq (M : Matrix ι κ ℝ) :
     opNorm₂ M ^ 2 = eigMax (isHermitian_mul_transpose_self M) :=
   Real.sq_sqrt (eigMax_nonneg' (posSemidef_mul_transpose_self M))
 
 /-- `‖M'y‖₂ ≤ ‖M‖₂‖y‖₂` (the transpose side, from `eq:quadbound` on `MM'`). -/
-lemma norm₂_transpose_mulVec_le (M : Matrix ι κ ℝ) (y : ι → ℝ) :
+private lemma norm₂_transpose_mulVec_le (M : Matrix ι κ ℝ) (y : ι → ℝ) :
     norm₂ (Mᵀ *ᵥ y) ≤ opNorm₂ M * norm₂ y := by
-  have h1 : (Mᵀ *ᵥ y) ⬝ᵥ (Mᵀ *ᵥ y) = quadForm (M * Mᵀ) y := by
+  have hdot_eq_quad : (Mᵀ *ᵥ y) ⬝ᵥ (Mᵀ *ᵥ y) = quadForm (M * Mᵀ) y := by
     rw [quadForm, ← Matrix.mulVec_mulVec, dotProduct_mulVec_eq, Matrix.transpose_transpose,
       dotProduct_comm]
-  have h2 := quadForm_le_eigMax_dotProduct (isHermitian_mul_transpose_self M) y
+  have hquad_le := quadForm_le_eigMax_dotProduct (isHermitian_mul_transpose_self M) y
   refine Real.sqrt_le_iff.mpr
     ⟨mul_nonneg (opNorm₂_nonneg M) (norm₂_nonneg y), ?_⟩
-  rw [h1, mul_pow, opNorm₂_sq, norm₂_sq]
-  exact h2
+  rw [hdot_eq_quad, mul_pow, opNorm₂_sq, norm₂_sq]
+  exact hquad_le
 
 /-- **`‖Mx‖₂ ≤ ‖M‖₂‖x‖₂`**. -/
 theorem norm₂_mulVec_le (M : Matrix ι κ ℝ) (x : κ → ℝ) :
     norm₂ (M *ᵥ x) ≤ opNorm₂ M * norm₂ x := by
+  -- write ‖Mx‖₂² = x'M'Mx ≤ ‖x‖₂·‖M'(Mx)‖₂ ≤ ‖x‖₂·‖M‖₂·‖Mx‖₂ and cancel
   set y := M *ᵥ x with hy
-  have h1 : y ⬝ᵥ y = x ⬝ᵥ (Mᵀ *ᵥ y) := by
+  have hdot_factor : y ⬝ᵥ y = x ⬝ᵥ (Mᵀ *ᵥ y) := by
     conv_lhs => rw [hy]
     rw [mulVec_dotProduct_eq]
-  have h2 := dotProduct_le_enorm_mul_enorm x (Mᵀ *ᵥ y)
-  have h3 := norm₂_transpose_mulVec_le M y
-  have h4 : norm₂ y * norm₂ y ≤ norm₂ x * (opNorm₂ M * norm₂ y) := by
-    rw [norm₂_mul_self, h1]
-    exact h2.trans (mul_le_mul_of_nonneg_left h3 (norm₂_nonneg x))
-  rcases eq_or_lt_of_le (norm₂_nonneg y) with h0 | h0
-  · rw [← h0]
+  have hCS := dotProduct_le_norm₂_mul_norm₂ x (Mᵀ *ᵥ y)
+  have htransp := norm₂_transpose_mulVec_le M y
+  have hsq_le : norm₂ y * norm₂ y ≤ norm₂ x * (opNorm₂ M * norm₂ y) := by
+    rw [norm₂_mul_self, hdot_factor]
+    exact hCS.trans (mul_le_mul_of_nonneg_left htransp (norm₂_nonneg x))
+  rcases eq_or_lt_of_le (norm₂_nonneg y) with hy0 | hy_pos
+  · rw [← hy0]
     exact mul_nonneg (opNorm₂_nonneg M) (norm₂_nonneg x)
-  · have h5 : norm₂ y * norm₂ y ≤ (opNorm₂ M * norm₂ x) * norm₂ y := by
-      linarith [h4]
-    exact le_of_mul_le_mul_right h5 h0
+  · have hcancel : norm₂ y * norm₂ y ≤ (opNorm₂ M * norm₂ x) * norm₂ y := by
+      linarith [hsq_le]
+    exact le_of_mul_le_mul_right hcancel hy_pos
 
 /-- The dot-product form: `(Mx)'(Mx) ≤ ‖M‖₂²·x'x`. -/
 lemma dotProduct_mulVec_self_le (M : Matrix ι κ ℝ) (x : κ → ℝ) :
     (M *ᵥ x) ⬝ᵥ (M *ᵥ x) ≤ opNorm₂ M ^ 2 * (x ⬝ᵥ x) := by
-  have h := norm₂_mulVec_le M x
-  have h0 := norm₂_nonneg (M *ᵥ x)
-  have h1 := mul_nonneg (opNorm₂_nonneg M) (norm₂_nonneg x)
+  have hle := norm₂_mulVec_le M x
+  have hMx_nonneg := norm₂_nonneg (M *ᵥ x)
   rw [← norm₂_sq, ← norm₂_sq, ← mul_pow]
-  exact pow_le_pow_left₀ h0 h 2
+  exact pow_le_pow_left₀ hMx_nonneg hle 2
 
 /-- A nonzero matrix has positive spectral norm. -/
 lemma opNorm₂_pos_of_ne_zero [DecidableEq κ] {M : Matrix ι κ ℝ} (hM : M ≠ 0) :
     0 < opNorm₂ M := by
-  refine lt_of_le_of_ne (opNorm₂_nonneg M) fun h0 => hM ?_
+  refine lt_of_le_of_ne (opNorm₂_nonneg M) fun hnorm_zero => hM ?_
   ext i j
-  have h1 := norm₂_mulVec_le M (Pi.single j 1)
-  rw [← h0, zero_mul] at h1
-  have h2 : M *ᵥ Pi.single j 1 = 0 :=
-    norm₂_eq_zero_iff.mp (le_antisymm h1 (norm₂_nonneg _))
-  have h3 := congrFun h2 i
-  rw [Matrix.mulVec_single_one] at h3
-  simpa using h3
+  -- the j-th column has zero Euclidean norm, so every entry vanishes
+  have hcol_le := norm₂_mulVec_le M (Pi.single j 1)
+  rw [← hnorm_zero, zero_mul] at hcol_le
+  have hcol_zero : M *ᵥ Pi.single j 1 = 0 :=
+    norm₂_eq_zero_iff.mp (le_antisymm hcol_le (norm₂_nonneg _))
+  have hentry := congrFun hcol_zero i
+  rw [Matrix.mulVec_single_one] at hentry
+  simpa using hentry
 
 /-- `λ̄(P) ≤ tr P` for `P ⪰ 0`. -/
-lemma eigMax_le_trace {P : Matrix ι ι ℝ} (hP : P.PosSemidef) :
+private lemma eigMax_le_trace {P : Matrix ι ι ℝ} (hP : P.PosSemidef) :
     eigMax hP.1 ≤ P.trace := by
   have htr : P.trace = ∑ i, hP.1.eigenvalues i := by
-    have h := hP.1.trace_eq_sum_eigenvalues
-    simpa using h
+    simpa using hP.1.trace_eq_sum_eigenvalues
   rw [htr]
-  rcases isEmpty_or_nonempty ι with h | h
+  rcases isEmpty_or_nonempty ι with hemp | hne
   · rw [eigMax, Real.iSup_of_isEmpty]
     exact Finset.sum_nonneg fun i _ => hP.eigenvalues_nonneg i
   · obtain ⟨i, hi⟩ := exists_eq_ciSup_of_finite (f := hP.1.eigenvalues)

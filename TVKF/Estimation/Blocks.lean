@@ -46,6 +46,12 @@ def blk₂ (e : Fin n₁ ⊕ Fin n₂ → ℝ) : Fin n₂ → ℝ := e ∘ Sum.i
 @[simp] lemma blk₂_sub (e f : Fin n₁ ⊕ Fin n₂ → ℝ) :
     blk₂ (e - f) = blk₂ e - blk₂ f := rfl
 
+@[simp] lemma blk₁_neg (e : Fin n₁ ⊕ Fin n₂ → ℝ) :
+    blk₁ (-e) = -blk₁ e := rfl
+
+@[simp] lemma blk₂_neg (e : Fin n₁ ⊕ Fin n₂ → ℝ) :
+    blk₂ (-e) = -blk₂ e := rfl
+
 @[simp] lemma blk₁_smul (c : ℝ) (e : Fin n₁ ⊕ Fin n₂ → ℝ) :
     blk₁ (c • e) = c • blk₁ e := rfl
 

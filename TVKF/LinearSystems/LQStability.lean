@@ -5,8 +5,7 @@ import TVKF.LinearSystems.Detectability
 # Stabilizability and detectability of an LQ problem
 
 The two standing hypotheses of the classical LQR convergence theory,
-phrased on `LQSystem` (moved here from the staging file so that the M2
-discharge layer can consume them without a cycle).
+phrased on `LQSystem`.
 -/
 
 namespace LinearSystems

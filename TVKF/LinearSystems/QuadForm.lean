@@ -14,13 +14,10 @@ matrices over general finite index types (the estimation layer works over
 
 * `LinearSystems.quadForm M x = x ⬝ᵥ (M *ᵥ x)`;
 * expansion, nonnegativity/positivity from `PosSemidef`/`PosDef`;
-* two-sided norm equivalence in the sup norm:
+* two-sided norm bounds in the sup norm:
   `PosDef.exists_le_quadForm` (`c‖x‖² ≤ x'Mx`) and
-  `exists_quadForm_le` (`x'Mx ≤ c‖x‖²`), via the spectral theorem;
-* comparison along the Loewner order
-  (`quadForm_le_quadForm_of_posSemidef_sub`), and its converse
-  (`posSemidef_sub_of_quadForm_le` — pointwise domination of quadratic
-  forms between symmetric matrices is the Loewner order).
+  `exists_quadForm_le` (`x'Mx ≤ c‖x‖²`), using the spectral theorem for the
+  lower bound and the matrix operator norm for the upper bound.
 
 Matrix norms, where they appear, are the `L∞` operator norm.
 -/
@@ -59,8 +56,7 @@ lemma quadForm_smul (M : Matrix ι ι ℝ) (c : ℝ) (x : ι → ℝ) :
 
 lemma quadForm_neg (M : Matrix ι ι ℝ) (x : ι → ℝ) :
     quadForm M (-x) = quadForm M x := by
-  have h := quadForm_smul M (-1) x
-  simpa using h
+  simpa using quadForm_smul M (-1) x
 
 /-- Expansion of the quadratic form of a sum (no symmetry required). -/
 lemma quadForm_add (M : Matrix ι ι ℝ) (x y : ι → ℝ) :
@@ -76,8 +72,9 @@ lemma dot_self_nonneg (v : ι → ℝ) : 0 ≤ v ⬝ᵥ v :=
 /-- The Euclidean `‖u + v‖² ≤ 2‖u‖² + 2‖v‖²`. -/
 lemma dot_add_le_two_mul (u v : ι → ℝ) :
     (u + v) ⬝ᵥ (u + v) ≤ 2 * (u ⬝ᵥ u) + 2 * (v ⬝ᵥ v) := by
-  have h := dot_self_nonneg (u - v)
-  rw [sub_dotProduct, dotProduct_sub, dotProduct_sub, dotProduct_comm v u] at h
+  have hdiff_nonneg := dot_self_nonneg (u - v)
+  rw [sub_dotProduct, dotProduct_sub, dotProduct_sub,
+    dotProduct_comm v u] at hdiff_nonneg
   rw [add_dotProduct, dotProduct_add, dotProduct_add, dotProduct_comm v u]
   linarith
 
@@ -105,14 +102,17 @@ lemma mulVec_dotProduct_mulVec_mulVec {κ' : Type*} [Fintype κ']
     (N *ᵥ y) ⬝ᵥ (M *ᵥ (N' *ᵥ z)) = y ⬝ᵥ ((Nᵀ * M * N') *ᵥ z) := by
   rw [mulVec_dotProduct_eq, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]
 
+/-- `Mᵀ = M` for a real symmetric matrix (transposed form of
+`IsHermitian`). -/
+lemma _root_.Matrix.IsHermitian.transpose_eq_self {ι' : Type*}
+    {M : Matrix ι' ι' ℝ} (hM : M.IsHermitian) : Mᵀ = M := by
+  rw [← conjTranspose_eq_transpose_of_trivial]
+  exact hM
+
 /-- Bilinear symmetry for a symmetric matrix. -/
 lemma dotProduct_mulVec_comm {M : Matrix ι ι ℝ} (hM : M.IsHermitian)
     (x y : ι → ℝ) : x ⬝ᵥ (M *ᵥ y) = y ⬝ᵥ (M *ᵥ x) := by
-  rw [dotProduct_mulVec_eq]
-  have h2 : Mᵀ = M := by
-    rw [← conjTranspose_eq_transpose_of_trivial]
-    exact hM
-  rw [h2, dotProduct_comm]
+  rw [dotProduct_mulVec_eq, hM.transpose_eq_self, dotProduct_comm]
 
 /-- Expansion of the quadratic form of a sum, symmetric version. -/
 lemma quadForm_add_of_isHermitian {M : Matrix ι ι ℝ} (hM : M.IsHermitian)
@@ -123,13 +123,11 @@ lemma quadForm_add_of_isHermitian {M : Matrix ι ι ℝ} (hM : M.IsHermitian)
 
 lemma _root_.Matrix.PosSemidef.quadForm_nonneg {M : Matrix ι ι ℝ}
     (hM : M.PosSemidef) (x : ι → ℝ) : 0 ≤ quadForm M x := by
-  have h := hM.re_dotProduct_nonneg x
-  simpa [quadForm] using h
+  simpa [quadForm] using hM.re_dotProduct_nonneg x
 
 lemma _root_.Matrix.PosDef.quadForm_pos {M : Matrix ι ι ℝ} (hM : M.PosDef)
     {x : ι → ℝ} (hx : x ≠ 0) : 0 < quadForm M x := by
-  have h := hM.re_dotProduct_pos hx
-  simpa [quadForm] using h
+  simpa [quadForm] using hM.re_dotProduct_pos hx
 
 section NormBounds
 
@@ -137,20 +135,18 @@ open scoped Matrix.Norms.Operator
 
 /-- `‖x‖² ≤ x ⬝ᵥ x` in the sup norm. -/
 lemma sq_norm_le_dotProduct (x : ι → ℝ) : ‖x‖ ^ 2 ≤ x ⬝ᵥ x := by
-  have hxx : (0 : ℝ) ≤ x ⬝ᵥ x := by
-    simp only [dotProduct]
-    exact Finset.sum_nonneg fun i _ => mul_self_nonneg _
+  have hxx := dot_self_nonneg x
   have hnorm : ‖x‖ ≤ Real.sqrt (x ⬝ᵥ x) := by
     refine (pi_norm_le_iff_of_nonneg (Real.sqrt_nonneg _)).mpr fun i => ?_
-    have h1 : x i ^ 2 ≤ x ⬝ᵥ x := by
-      have := Finset.single_le_sum (f := fun j => x j * x j)
+    have hcoordinate_sq_le : x i ^ 2 ≤ x ⬝ᵥ x := by
+      have hsingle_le := Finset.single_le_sum (f := fun j => x j * x j)
         (fun j _ => mul_self_nonneg _) (Finset.mem_univ i)
-      simpa [dotProduct, sq] using this
+      simpa [dotProduct, sq] using hsingle_le
     calc ‖x i‖ = Real.sqrt (x i ^ 2) := by
           rw [Real.sqrt_sq_eq_abs, Real.norm_eq_abs]
-    _ ≤ Real.sqrt (x ⬝ᵥ x) := Real.sqrt_le_sqrt h1
+    _ ≤ Real.sqrt (x ⬝ᵥ x) := Real.sqrt_le_sqrt hcoordinate_sq_le
   calc ‖x‖ ^ 2 ≤ Real.sqrt (x ⬝ᵥ x) ^ 2 := by
-        have h0 : (0 : ℝ) ≤ ‖x‖ := norm_nonneg x
+        have hnorm_nonneg : (0 : ℝ) ≤ ‖x‖ := norm_nonneg x
         gcongr
   _ = x ⬝ᵥ x := Real.sq_sqrt hxx
 
@@ -160,47 +156,45 @@ lemma dotProduct_le_card_mul_sq_norm (x : ι → ℝ) :
   calc x ⬝ᵥ x = ∑ i, x i * x i := rfl
   _ ≤ ∑ _i : ι, ‖x‖ ^ 2 := by
       refine Finset.sum_le_sum fun i _ => ?_
-      have h1 : ‖x i‖ ≤ ‖x‖ := norm_le_pi_norm x i
+      have hcoordinate_norm_le : ‖x i‖ ≤ ‖x‖ := norm_le_pi_norm x i
       calc x i * x i = ‖x i‖ ^ 2 := by
             rw [Real.norm_eq_abs, sq_abs, sq]
       _ ≤ ‖x‖ ^ 2 := by
-            have h0 : (0 : ℝ) ≤ ‖x i‖ := norm_nonneg _
+            have hcoordinate_nonneg : (0 : ℝ) ≤ ‖x i‖ := norm_nonneg _
             gcongr
   _ = (Fintype.card ι : ℝ) * ‖x‖ ^ 2 := by
       rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
 
+/-- Pointwise upper bound: `x'Mx ≤ card · ‖M‖ · ‖x‖²` via coordinate-wise
+Cauchy–Schwarz on the dot product. -/
+lemma quadForm_le_card_norm (M : Matrix ι ι ℝ) (x : ι → ℝ) :
+    quadForm M x ≤ (Fintype.card ι : ℝ) * ‖M‖ * ‖x‖ ^ 2 := by
+  calc quadForm M x ≤ |x ⬝ᵥ (M *ᵥ x)| := le_abs_self _
+  -- triangle inequality on the dot-product sum
+  _ ≤ ∑ i, |x i| * |(M *ᵥ x) i| := by
+      refine le_trans (Finset.abs_sum_le_sum_abs _ _) ?_
+      refine Finset.sum_le_sum fun i _ => le_of_eq ?_
+      rw [abs_mul]
+  -- bound each coordinate by the sup norm and the operator norm
+  _ ≤ ∑ _i : ι, ‖x‖ * (‖M‖ * ‖x‖) := by
+      refine Finset.sum_le_sum fun i _ => ?_
+      have hcoord_le : |x i| ≤ ‖x‖ := by
+        rw [← Real.norm_eq_abs]; exact norm_le_pi_norm x i
+      have hMx_coord_le : |(M *ᵥ x) i| ≤ ‖M‖ * ‖x‖ := by
+        rw [← Real.norm_eq_abs]
+        exact le_trans (norm_le_pi_norm _ i) (Matrix.linfty_opNorm_mulVec _ _)
+      exact mul_le_mul hcoord_le hMx_coord_le (abs_nonneg _) (norm_nonneg _)
+  _ = (Fintype.card ι : ℝ) * ‖M‖ * ‖x‖ ^ 2 := by
+      rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]; ring
+
 /-- Any quadratic form is bounded above by a multiple of `‖x‖²`. -/
 lemma exists_quadForm_le (M : Matrix ι ι ℝ) :
-    ∃ c : ℝ, 0 < c ∧ ∀ x : ι → ℝ, quadForm M x ≤ c * ‖x‖ ^ 2 := by
-  refine ⟨(Fintype.card ι : ℝ) * ‖M‖ + 1, by positivity, fun x => ?_⟩
-  have h1 : quadForm M x ≤ ‖x‖ * ((Fintype.card ι : ℝ) * (‖M‖ * ‖x‖)) := by
-    calc quadForm M x ≤ |x ⬝ᵥ (M *ᵥ x)| := le_abs_self _
-    _ ≤ ∑ i, |x i| * |(M *ᵥ x) i| := by
-        refine le_trans (Finset.abs_sum_le_sum_abs _ _) ?_
-        refine Finset.sum_le_sum fun i _ => le_of_eq ?_
-        rw [abs_mul]
-    _ ≤ ∑ _i : ι, ‖x‖ * ‖M *ᵥ x‖ := by
-        refine Finset.sum_le_sum fun i _ => ?_
-        have h2 : |x i| ≤ ‖x‖ := by
-          rw [← Real.norm_eq_abs]
-          exact norm_le_pi_norm x i
-        have h3 : |(M *ᵥ x) i| ≤ ‖M *ᵥ x‖ := by
-          rw [← Real.norm_eq_abs]
-          exact norm_le_pi_norm _ i
-        exact mul_le_mul h2 h3 (abs_nonneg _) (norm_nonneg _)
-    _ = (Fintype.card ι : ℝ) * (‖x‖ * ‖M *ᵥ x‖) := by
-        rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-    _ ≤ (Fintype.card ι : ℝ) * (‖x‖ * (‖M‖ * ‖x‖)) := by
-        have h4 := Matrix.linfty_opNorm_mulVec M x
-        have h5 : (0 : ℝ) ≤ ‖x‖ := norm_nonneg _
-        have h6 : (0 : ℝ) ≤ (Fintype.card ι : ℝ) := Nat.cast_nonneg _
-        exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left h4 h5) h6
-    _ = ‖x‖ * ((Fintype.card ι : ℝ) * (‖M‖ * ‖x‖)) := by ring
-  have h7 : ‖x‖ * ((Fintype.card ι : ℝ) * (‖M‖ * ‖x‖))
-      ≤ ((Fintype.card ι : ℝ) * ‖M‖ + 1) * ‖x‖ ^ 2 := by
-    have h8 : (0 : ℝ) ≤ ‖x‖ ^ 2 := by positivity
-    nlinarith [norm_nonneg x, norm_nonneg M, Nat.cast_nonneg (α := ℝ) (Fintype.card ι)]
-  linarith
+    ∃ c : ℝ, 0 < c ∧ ∀ x : ι → ℝ, quadForm M x ≤ c * ‖x‖ ^ 2 :=
+  ⟨(Fintype.card ι : ℝ) * ‖M‖ + 1, by positivity, fun x =>
+    calc quadForm M x
+        ≤ (Fintype.card ι : ℝ) * ‖M‖ * ‖x‖ ^ 2 := quadForm_le_card_norm M x
+      _ ≤ ((Fintype.card ι : ℝ) * ‖M‖ + 1) * ‖x‖ ^ 2 := by
+          nlinarith [sq_nonneg ‖x‖]⟩
 
 /-- A positive definite quadratic form dominates a multiple of `‖x‖²`
 (the `λ_min` bound of `fact:psd-bounds`, in the sup norm). -/
@@ -218,8 +212,6 @@ lemma _root_.Matrix.PosDef.exists_le_quadForm {M : Matrix ι ι ℝ}
       rw [hlmin, Finset.lt_inf'_iff]
       exact fun i _ => hM.eigenvalues_pos i
     refine ⟨lmin, hlmin_pos, fun x => ?_⟩
-    have hspec := hM.1.spectral_theorem
-    rw [Unitary.conjStarAlgAut_apply] at hspec
     set U : Matrix ι ι ℝ := (hM.1.eigenvectorUnitary : Matrix ι ι ℝ) with hU
     set c : ι → ℝ := star U *ᵥ x with hc
     have hstar : star U = Uᵀ := by
@@ -228,30 +220,33 @@ lemma _root_.Matrix.PosDef.exists_le_quadForm {M : Matrix ι ι ℝ}
       rw [hU]
       exact Unitary.coe_mul_star_self _
     have hUdecomp : M = U * diagonal hM.1.eigenvalues * star U := by
+      have hspec := hM.1.spectral_theorem
+      rw [Unitary.conjStarAlgAut_apply] at hspec
       simpa [hU] using hspec
-    have key : lmin * (x ⬝ᵥ x) ≤ quadForm M x := by
+    have heigenvalue_bound : lmin * (x ⬝ᵥ x) ≤ quadForm M x := by
       have hMx : quadForm M x = ∑ i, hM.1.eigenvalues i * c i ^ 2 := by
-        have h0 : quadForm M x
+        have hdecomposed_quadForm : quadForm M x
             = quadForm (U * diagonal hM.1.eigenvalues * star U) x := by
           conv_lhs => rw [hUdecomp]
-        rw [h0, quadForm, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
+        rw [hdecomposed_quadForm, quadForm, ← Matrix.mulVec_mulVec,
+          ← Matrix.mulVec_mulVec,
           dotProduct_mulVec_eq, ← hstar, ← hc]
         simp only [dotProduct, mulVec_diagonal, sq]
         exact Finset.sum_congr rfl fun i _ => by ring
       have hcc : x ⬝ᵥ x = ∑ i, c i ^ 2 := by
-        have h1 : ∑ i, c i ^ 2 = c ⬝ᵥ c := by
+        have hdot_as_sum : ∑ i, c i ^ 2 = c ⬝ᵥ c := by
           simp only [dotProduct, sq]
-        rw [h1, hc, mulVec_dotProduct_eq, hstar, transpose_transpose,
+        rw [hdot_as_sum, hc, mulVec_dotProduct_eq, hstar, transpose_transpose,
           Matrix.mulVec_mulVec, ← hstar, hUU, Matrix.one_mulVec]
       rw [hMx, hcc, Finset.mul_sum]
       refine Finset.sum_le_sum fun i _ => ?_
-      have h1 : lmin ≤ hM.1.eigenvalues i :=
+      have hlmin_le : lmin ≤ hM.1.eigenvalues i :=
         Finset.inf'_le _ (Finset.mem_univ i)
-      have h2 : (0 : ℝ) ≤ c i ^ 2 := sq_nonneg _
-      exact mul_le_mul_of_nonneg_right h1 h2
+      have hsq_nonneg : (0 : ℝ) ≤ c i ^ 2 := sq_nonneg _
+      exact mul_le_mul_of_nonneg_right hlmin_le hsq_nonneg
     calc lmin * ‖x‖ ^ 2 ≤ lmin * (x ⬝ᵥ x) :=
           mul_le_mul_of_nonneg_left (sq_norm_le_dotProduct x) hlmin_pos.le
-    _ ≤ quadForm M x := key
+    _ ≤ quadForm M x := heigenvalue_bound
 
 end NormBounds
 
@@ -269,55 +264,49 @@ lemma _root_.Matrix.PosSemidef.mulVec_eq_zero_of_quadForm_eq_zero
   funext j
   -- For every `y`, expanding `0 ≤ quadForm M (x + t • y)` in `t` forces the
   -- cross term to vanish; take `y = eⱼ`.
-  have key : ∀ y : ι → ℝ, y ⬝ᵥ (M *ᵥ x) = 0 := by
+  have hall_dot_zero : ∀ y : ι → ℝ, y ⬝ᵥ (M *ᵥ x) = 0 := by
     intro y
     by_contra hne
     set b : ℝ := y ⬝ᵥ (M *ᵥ x) with hb
     set q : ℝ := quadForm M y with hq
     have hexp : ∀ t : ℝ, 0 ≤ t ^ 2 * q + 2 * t * b := by
       intro t
-      have h := hM.quadForm_nonneg (x + t • y)
-      rw [quadForm_add, hx] at h
-      have h1 : x ⬝ᵥ (M *ᵥ (t • y)) = t * (x ⬝ᵥ (M *ᵥ y)) := by
+      have hsum_nonneg := hM.quadForm_nonneg (x + t • y)
+      rw [quadForm_add, hx] at hsum_nonneg
+      have hcross_left : x ⬝ᵥ (M *ᵥ (t • y)) = t * (x ⬝ᵥ (M *ᵥ y)) := by
         rw [Matrix.mulVec_smul, dotProduct_smul, smul_eq_mul]
-      have h2 : (t • y) ⬝ᵥ (M *ᵥ x) = t * b := by
+      have hcross_right : (t • y) ⬝ᵥ (M *ᵥ x) = t * b := by
         rw [smul_dotProduct, smul_eq_mul, hb]
-      have h3 : quadForm M (t • y) = t ^ 2 * q := by
+      have hscaled_quadForm : quadForm M (t • y) = t ^ 2 * q := by
         rw [quadForm_smul, hq]
-      rw [h1, h2, h3] at h
+      rw [hcross_left, hcross_right, hscaled_quadForm] at hsum_nonneg
       -- symmetric cross term: x'My = y'Mx = b
-      have h4 : x ⬝ᵥ (M *ᵥ y) = b := by
+      have hcross_symm : x ⬝ᵥ (M *ᵥ y) = b := by
         rw [dotProduct_mulVec_comm hM.1, hb]
-      rw [h4] at h
+      rw [hcross_symm] at hsum_nonneg
       linarith
     -- a quadratic `q t² + 2bt` with `b ≠ 0` takes negative values
     have hqnn : 0 ≤ q := hM.quadForm_nonneg y
     have hb2 : 0 < b ^ 2 :=
       lt_of_le_of_ne (sq_nonneg b) (Ne.symm (pow_ne_zero 2 hne))
     rcases eq_or_ne q 0 with hq0 | hq0
-    · have h5 := hexp (-b)
-      rw [hq0] at h5
+    · have hnegative_at_neg_b := hexp (-b)
+      rw [hq0] at hnegative_at_neg_b
       nlinarith
     · have hqpos : 0 < q := lt_of_le_of_ne hqnn (Ne.symm hq0)
-      have h5 := hexp (-(b / q))
-      have h6 : (-(b / q)) ^ 2 * q + 2 * (-(b / q)) * b = -(b ^ 2 / q) := by
+      have hnegative_at_vertex := hexp (-(b / q))
+      have hvertex_value :
+          (-(b / q)) ^ 2 * q + 2 * (-(b / q)) * b = -(b ^ 2 / q) := by
         field_simp
         ring
-      rw [h6] at h5
-      have h7 : 0 < b ^ 2 / q := div_pos hb2 hqpos
+      rw [hvertex_value] at hnegative_at_vertex
+      have hquotient_pos : 0 < b ^ 2 / q := div_pos hb2 hqpos
       linarith
-  have h := key (Pi.single j 1)
-  rw [dotProduct_comm] at h
-  simpa [dotProduct, Pi.single_apply] using h
+  have hcoordinate_zero := hall_dot_zero (Pi.single j 1)
+  rw [dotProduct_comm] at hcoordinate_zero
+  simpa [dotProduct, Pi.single_apply] using hcoordinate_zero
 
 end QuadSolve
-
-/-- `Mᵀ = M` for a real symmetric matrix (transposed form of
-`IsHermitian`). -/
-lemma _root_.Matrix.IsHermitian.transpose_eq_self {ι' : Type*}
-    {M : Matrix ι' ι' ℝ} (hM : M.IsHermitian) : Mᵀ = M := by
-  rw [← conjTranspose_eq_transpose_of_trivial]
-  exact hM
 
 /-! ### `eq:quadmin`: minimum of a strictly convex quadratic -/
 
@@ -331,7 +320,8 @@ the quadratic `V(x) = ½x'Hx + d'x + f` satisfies
 @[blueprint "eq:quadmin:expand"
   (title := "Expansion about the minimizer")
   (latexEnv := "fact")
-  (statement := /-- Let $V(x) = \tfrac12 x'Hx + x'd + f$ with $H > 0$ and $x^0 = -H^{-1}d$. Then $V(x) = V(x^0) + \tfrac12 \norm{x - x^0}_H^2$ for all $x$. -/)]
+  (statement := /-- Let $V(x) = \tfrac12 x'Hx + x'd + f$ with $H > 0$ and $x^0 = -H^{-1}d$. Then
+    $V(x) = V(x^0) + \tfrac12 \norm{x - x^0}_H^2$ for all $x$. -/)]
 theorem quadmin_expand {H : Matrix ι ι ℝ} (hH : H.PosDef) (d : ι → ℝ)
     (f : ℝ) (x : ι → ℝ) :
     quadForm H x / 2 + d ⬝ᵥ x + f
@@ -342,16 +332,16 @@ theorem quadmin_expand {H : Matrix ι ι ℝ} (hH : H.PosDef) (d : ι → ℝ)
   have hHx0 : H *ᵥ x0 = -d := by
     rw [hx0def, Matrix.mulVec_neg, Matrix.mulVec_mulVec,
       Matrix.mul_nonsing_inv _ hdet, Matrix.one_mulVec]
-  have key := quadForm_add_of_isHermitian hH.1 (x - x0) x0
+  have hexpansion := quadForm_add_of_isHermitian hH.1 (x - x0) x0
   have hxsplit : (x - x0) + x0 = x := by module
-  rw [hxsplit] at key
+  rw [hxsplit] at hexpansion
   have hcross : (x - x0) ⬝ᵥ (H *ᵥ x0) = d ⬝ᵥ x0 - d ⬝ᵥ x := by
     rw [hHx0, dotProduct_neg, sub_dotProduct, dotProduct_comm x d,
       dotProduct_comm x0 d]
     ring
   have hq0 : quadForm H x0 = -(d ⬝ᵥ x0) := by
     rw [quadForm, hHx0, dotProduct_neg, dotProduct_comm]
-  rw [hcross] at key
+  rw [hcross] at hexpansion
   linarith
 
 /-- **`eq:quadmin`**: for `H ≻ 0` the quadratic `V(x) = ½x'Hx + d'x + f`
@@ -359,7 +349,8 @@ attains its minimum at the unique point `x⁰ = −H⁻¹d`. -/
 @[blueprint "eq:quadmin"
   (title := "Minimum of a strictly convex quadratic")
   (latexEnv := "fact")
-  (statement := /-- Let $V(x) = \tfrac12 x'Hx + x'd + f$ with $H > 0$. Then $\min_x V(x)$ has the unique solution $x^0 = -H^{-1}d$. -/)]
+  (statement := /-- Let $V(x) = \tfrac12 x'Hx + x'd + f$ with $H > 0$. Then $\min_x V(x)$ has the
+    unique solution $x^0 = -H^{-1}d$. -/)]
 theorem quadmin {H : Matrix ι ι ℝ} (hH : H.PosDef) (d : ι → ℝ) (f : ℝ)
     (x : ι → ℝ) :
     (quadForm H (-(H⁻¹ *ᵥ d)) / 2 + d ⬝ᵥ -(H⁻¹ *ᵥ d) + f
@@ -367,17 +358,17 @@ theorem quadmin {H : Matrix ι ι ℝ} (hH : H.PosDef) (d : ι → ℝ) (f : ℝ
       ∧ (quadForm H x / 2 + d ⬝ᵥ x + f
             = quadForm H (-(H⁻¹ *ᵥ d)) / 2 + d ⬝ᵥ -(H⁻¹ *ᵥ d) + f
           ↔ x = -(H⁻¹ *ᵥ d)) := by
-  have hexp := quadmin_expand hH d f x
-  have hnn : 0 ≤ quadForm H (x - -(H⁻¹ *ᵥ d)) :=
+  have hcompletion := quadmin_expand hH d f x
+  have hremainder_nonneg : 0 ≤ quadForm H (x - -(H⁻¹ *ᵥ d)) :=
     hH.posSemidef.quadForm_nonneg _
   refine ⟨by linarith, ?_, ?_⟩
   · intro heq
-    have h0 : quadForm H (x - -(H⁻¹ *ᵥ d)) = 0 := by linarith
+    have hremainder_zero : quadForm H (x - -(H⁻¹ *ᵥ d)) = 0 := by linarith
     by_contra hne
     have hx : x - -(H⁻¹ *ᵥ d) ≠ 0 := sub_ne_zero.mpr hne
-    exact absurd h0 (ne_of_gt (hH.quadForm_pos hx))
-  · intro h
-    rw [h]
+    exact absurd hremainder_zero (ne_of_gt (hH.quadForm_pos hx))
+  · intro hxmin
+    rw [hxmin]
 
 end Quadmin
 
