@@ -1,4 +1,4 @@
-import TVKF.Estimation.Arrival
+import TVKF
 
 /-! The axioms behind the paper's main theorem. Expected for each:
 `[propext, Classical.choice, Quot.sound]` — Lean's three primitives and

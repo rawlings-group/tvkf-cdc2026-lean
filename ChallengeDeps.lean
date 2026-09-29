@@ -10,14 +10,16 @@ The definitions needed to state the main result of
   optimization perspective* (submitted to the 2026 IEEE CDC):
 
 the linear system data, the covariance recursion of the filter (the
-discrete Riccati equation), the filter-error transition `M(k)`, the two
-standing conditions — C1, detectability of `(A, C)`, and C2, the kernel
-of the prior meets the unstable uncontrollable subspace only at the
+Riccati difference equation), the filter-error transition `M(k)`, the two
+standing conditions — C1, detectability of `(A, C)`, and C2, the kernel of
+`Σ₀` meets the unstable, uncontrollable subspace of `(A, G)` only at the
 origin — and global asymptotic stability of the filter error.
 
 Everything here is stated over Mathlib alone. Matrices are real,
 `n × n` state, `m` noise inputs, `p` outputs; `Aᵀ` is the transpose,
-`M *ᵥ v` the matrix–vector product, `x ⬝ᵥ y` the dot product.
+`M *ᵥ v` the matrix–vector product, `x ⬝ᵥ y` the dot product. The names
+are those of the formalization (`Estimation.GeneralSystem` in the
+LeanForControl library), so the two statements read as they do there.
 -/
 
 namespace KalmanStability
@@ -43,7 +45,7 @@ def IsDetectable {ι κ : Type*} [Fintype ι] [Fintype κ]
 /-- The stable factor of the characteristic polynomial of a complex matrix:
 the product of `X − μ` over the roots `μ`, with multiplicity, that lie in
 the open unit disc. -/
-noncomputable def stabPoly {d : ℕ} (M : Matrix (Fin d) (Fin d) ℂ) : Polynomial ℂ :=
+noncomputable def charpolyStable {d : ℕ} (M : Matrix (Fin d) (Fin d) ℂ) : Polynomial ℂ :=
   ((M.charpoly.roots.filter (fun μ => ‖μ‖ < 1)).map
     (fun μ => Polynomial.X - Polynomial.C μ)).prod
 
@@ -51,53 +53,86 @@ noncomputable def stabPoly {d : ℕ} (M : Matrix (Fin d) (Fin d) ℂ) : Polynomi
 by the stable factor of the characteristic polynomial — the real generalized
 eigenvectors for the eigenvalues in the open unit disc, i.e. the initial
 states whose free response `Aᵏ v` decays. -/
-noncomputable def stableSub {d : ℕ} (A : Matrix (Fin d) (Fin d) ℝ) :
+noncomputable def stableSubspace {d : ℕ} (A : Matrix (Fin d) (Fin d) ℝ) :
     Submodule ℝ (Fin d → ℝ) where
-  carrier := {v | Polynomial.aeval (complexify A) (stabPoly (complexify A)) *ᵥ
+  carrier := {v | Polynomial.aeval (complexify A) (charpolyStable (complexify A)) *ᵥ
     complexifyVec v = 0}
   add_mem' := by
     intro u v hu hv
     have h : complexifyVec (u + v) = complexifyVec u + complexifyVec v := by
       funext i; simp [complexifyVec]
-    simp only [Set.mem_setOf_eq] at hu hv ⊢
+    simp only [Set.mem_ofPred_eq] at hu hv ⊢
     rw [h, mulVec_add, hu, hv, add_zero]
   zero_mem' := by
     have h : complexifyVec (0 : Fin d → ℝ) = 0 := by funext i; simp [complexifyVec]
-    simp only [Set.mem_setOf_eq]
+    simp only [Set.mem_ofPred_eq]
     rw [h, mulVec_zero]
   smul_mem' := by
     intro c v hv
     have h : complexifyVec (c • v) = (c : ℂ) • complexifyVec v := by
       funext i; simp [complexifyVec]
-    simp only [Set.mem_setOf_eq] at hv ⊢
+    simp only [Set.mem_ofPred_eq] at hv ⊢
     rw [h, mulVec_smul, hv, smul_zero]
 
+section Subspaces
+
+variable {d k : ℕ} (A : Matrix (Fin d) (Fin d) ℝ) (G : Matrix (Fin d) (Fin k) ℝ)
+
+/-- The reachability map of `(A, G)`: `(u₀, …, u_{d−1}) ↦ ∑ⱼ Aʲ G uⱼ`, the
+state reached from the origin in `d` steps. -/
+noncomputable def reachMap : (Fin d → Fin k → ℝ) →ₗ[ℝ] (Fin d → ℝ) where
+  toFun us := ∑ j : Fin d, (A ^ (j : ℕ) * G) *ᵥ us j
+  map_add' us vs := by
+    simp only [Pi.add_apply, Matrix.mulVec_add, Finset.sum_add_distrib]
+  map_smul' c us := by
+    simp only [Pi.smul_apply, Matrix.mulVec_smul, RingHom.id_apply, Finset.smul_sum]
+
+/-- The reachable (controllable) subspace of `(A, G)`: the column space of
+`[G, A G, …, Aᵈ⁻¹ G]`. -/
+noncomputable def reachableSubspace : Submodule ℝ (Fin d → ℝ) :=
+  LinearMap.range (reachMap A G)
+
+/-- The stabilizable subspace of `(A, G)`: the reachable subspace plus the
+stable subspace of `A`. -/
+noncomputable def stabilizableSubspace : Submodule ℝ (Fin d → ℝ) :=
+  reachableSubspace A G ⊔ stableSubspace A
+
+/-- The **unstable, uncontrollable subspace** of `(A, G)`: the orthogonal
+complement (for the dot product) of the stabilizable subspace. -/
+noncomputable def unstableUncontrollableSubspace : Submodule ℝ (Fin d → ℝ) where
+  carrier := {v | ∀ u ∈ stabilizableSubspace A G, u ⬝ᵥ v = 0}
+  add_mem' ha hb u hu := by rw [dotProduct_add, ha u hu, hb u hu, add_zero]
+  zero_mem' _ _ := dotProduct_zero _
+  smul_mem' c v hv u hu := by rw [dotProduct_smul, hv u hu, smul_zero]
+
+end Subspaces
+
 /-- The linear system of the paper, `x⁺ = A x + G w`, `y = C x + v`, with the
-prior covariance `Σ₀ ⪰ 0` and the noise penalties `Q⁻¹ ≻ 0` (process noise)
-and `R⁻¹ ≻ 0` (measurement noise). -/
-structure System (n m p : ℕ) where
+initial variance `Σ₀ ≥ 0` and the noise penalties `Q⁻¹ > 0` (process noise)
+and `R⁻¹ > 0` (measurement noise). -/
+structure GeneralSystem (n m p : ℕ) where
   /-- State matrix. -/
   A : Matrix (Fin n) (Fin n) ℝ
   /-- Noise input matrix. -/
   G : Matrix (Fin n) (Fin m) ℝ
   /-- Output matrix. -/
   C : Matrix (Fin p) (Fin n) ℝ
-  /-- Prior covariance. -/
+  /-- The initial variance `Σ₀`. -/
   Sig0 : Matrix (Fin n) (Fin n) ℝ
   /-- Process-noise penalty `Q⁻¹`. -/
   Qi : Matrix (Fin m) (Fin m) ℝ
   /-- Measurement-noise penalty `R⁻¹`. -/
   Ri : Matrix (Fin p) (Fin p) ℝ
-  /-- `Σ₀ ⪰ 0`. -/
+  /-- `Σ₀ ≥ 0`. -/
   hSig0 : Sig0.PosSemidef
-  /-- `Q ≻ 0`. -/
+  /-- `Q > 0`. -/
   hQi : Qi.PosDef
-  /-- `R ≻ 0`. -/
+  /-- `R > 0`. -/
   hRi : Ri.PosDef
 
-namespace System
+namespace GeneralSystem
 
-variable {n m p : ℕ} (S : System n m p)
+variable {n m p : ℕ} (S : GeneralSystem n m p)
 
 /-! ### The time-varying Kalman filter -/
 
@@ -113,14 +148,10 @@ variable (Sg : Matrix (Fin n) (Fin n) ℝ)
 noncomputable def innovS : Matrix (Fin p) (Fin p) ℝ :=
   S.C * Sg * S.Cᵀ + S.Rcov
 
-/-- The measurement-update factor `I − Σ Cᵀ S⁻¹ C`. -/
-noncomputable def measM : Matrix (Fin n) (Fin n) ℝ :=
-  1 - Sg * S.Cᵀ * (S.innovS Sg)⁻¹ * S.C
-
-/-- One step of the covariance recursion (the discrete Riccati equation):
-`Σ⁺ = A (I − Σ Cᵀ S⁻¹ C) Σ Aᵀ + G Q Gᵀ`. -/
+/-- One step of the covariance recursion (the Riccati difference equation):
+`Σ⁺ = A (Σ − Σ Cᵀ S⁻¹ C Σ) Aᵀ + G Q Gᵀ`. -/
 noncomputable def dreStep : Matrix (Fin n) (Fin n) ℝ :=
-  S.A * (S.measM Sg * Sg) * S.Aᵀ + S.G * S.Qcov * S.Gᵀ
+  S.A * (Sg - Sg * S.Cᵀ * (S.innovS Sg)⁻¹ * (S.C * Sg)) * S.Aᵀ + S.G * S.Qcov * S.Gᵀ
 
 /-- The filter gain `L = A Σ Cᵀ S⁻¹`. -/
 noncomputable def kfGain : Matrix (Fin n) (Fin p) ℝ :=
@@ -150,43 +181,14 @@ def IsGASkf : Prop :=
 
 /-! ### The standing conditions -/
 
-/-- The reachability map of `(A, G)`: `(w₀, …, w_{n−1}) ↦ ∑ⱼ Aʲ G wⱼ`. -/
-noncomputable def realReachMap : (Fin n → Fin m → ℝ) →ₗ[ℝ] (Fin n → ℝ) where
-  toFun := fun us => ∑ j : Fin n, (S.A ^ (j : ℕ) * S.G) *ᵥ us j
-  map_add' := fun us vs => by
-    simp only [Pi.add_apply, Matrix.mulVec_add]
-    rw [Finset.sum_add_distrib]
-  map_smul' := fun c us => by
-    simp only [Pi.smul_apply, Matrix.mulVec_smul, RingHom.id_apply]
-    rw [Finset.smul_sum]
-
-/-- The reachable (controllable) subspace of `(A, G)`: the column space of
-`[G, A G, …, Aⁿ⁻¹ G]`. -/
-noncomputable def reachSub : Submodule ℝ (Fin n → ℝ) :=
-  LinearMap.range S.realReachMap
-
-/-- The stabilizable subspace: reachable states plus stable states. -/
-noncomputable def stabilizableSub : Submodule ℝ (Fin n → ℝ) :=
-  S.reachSub ⊔ stableSub S.A
-
-/-- The **unstable uncontrollable subspace**: the orthogonal complement (for
-the dot product) of the stabilizable subspace. -/
-noncomputable def uucSub : Submodule ℝ (Fin n → ℝ) where
-  carrier := {v | ∀ u ∈ S.stabilizableSub, u ⬝ᵥ v = 0}
-  add_mem' := fun ha hb u hu => by
-    rw [dotProduct_add, ha u hu, hb u hu, add_zero]
-  zero_mem' := fun u _ => by rw [dotProduct_zero]
-  smul_mem' := fun c v hv u hu => by
-    rw [dotProduct_smul, hv u hu, smul_zero]
-
 /-- **C1**: `(A, C)` is detectable. -/
-def C1 : Prop := IsDetectable (complexify S.A) (complexify S.C)
+def IsDetectable : Prop := KalmanStability.IsDetectable (complexify S.A) (complexify S.C)
 
-/-- **C2**: the kernel of the prior `Σ₀` meets the unstable uncontrollable
-subspace only at the origin. -/
-def C2 : Prop :=
-  ∀ v : Fin n → ℝ, S.Sig0 *ᵥ v = 0 → v ∈ S.uucSub → v = 0
+/-- **C2**: the kernel of the prior `Σ₀` meets the unstable, uncontrollable
+subspace of `(A, G)` only at the origin. -/
+def PriorKerDisjointUUC : Prop :=
+  ∀ v : Fin n → ℝ, S.Sig0 *ᵥ v = 0 → v ∈ unstableUncontrollableSubspace S.A S.G → v = 0
 
-end System
+end GeneralSystem
 
 end KalmanStability

@@ -10,29 +10,10 @@ weak.linter.mathlibStandardSet = true
 maxSynthPendingDepth = 3
 
 [[require]]
-name = "LeanArchitect"
-git = "https://github.com/hanwenzhu/LeanArchitect.git"
-rev = "f1c14e1c14290117ffcb017cf2d089a6a5e1523a"
+name = "LeanForControl"
+git = "tquah@jbrhub:/git/tquah/LeanForControl"
+rev = "v0.4.0"
 
-[[require]]
-name = "linear-algebra-done-right-lean"
-git = "https://github.com/rkirov/linear-algebra-done-right-lean.git"
-rev = "5ccc40f00754902ddfd86bcaa26861467a2a6a0e"
-
-[[require]]
-name = "mathlib"
-scope = "leanprover-community"
-rev = "v4.30.0-rc2"
-
-
-[[require]]
-name = "checkdecls"
-git = "https://github.com/PatrickMassot/checkdecls.git"
-
-[[require]]
-name = "«doc-gen4»"
-git = "https://github.com/leanprover/doc-gen4"
-rev = "main"
 [[lean_lib]]
 name = "TVKF"
 

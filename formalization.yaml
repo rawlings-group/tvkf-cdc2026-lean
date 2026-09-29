@@ -7,21 +7,28 @@ project:
   name: "tvkf-cdc2026-lean — asymptotic stability of the time-varying Kalman filter"
   description: >-
     A sorry-free Lean 4 / Mathlib formalization of the main result of
-    > James B. Rawlings, Titus Quah, and Matthias A. Müller, *On asymptotic stability of the time-varying Kalman filter for unstabilizable linear systems: an optimization perspective*, submitted to the 2026 IEEE Conference on Decision and Control.: the time-varying Kalman filter for the linear system
-    x⁺ = A x + G w, y = C x + v with prior covariance Σ₀ ⪰ 0 and noise
-    covariances Q ≻ 0, R ≻ 0 is globally asymptotically stable if and only
+    J. B. Rawlings, T. Quah and M. A. Müller, "On asymptotic stability of the time-varying Kalman filter for unstabilizable linear systems: an optimization perspective" (submitted
+    to the 2026 IEEE Conference on Decision and Control): the time-varying
+    Kalman filter for the linear system
+    x⁺ = A x + G w, y = C x + v with initial variance Σ₀ ≥ 0 and noise
+    covariances Q > 0, R > 0 is globally asymptotically stable if and only
     if (C1) the pair (A, C) is detectable and (C2) the kernel of Σ₀ meets
-    the unstable uncontrollable subspace only at the origin. Stability is
-    stated on the filter-error transition M(k) = (A − L(k−1)C)⋯(A − L(0)C)
-    of the covariance recursion (the discrete Riccati equation), in the
+    the unstable, uncontrollable subspace of (A, G) only at the origin.
+    Stability is stated on the filter-error transition
+    M(k) = (A − L(k−1)C)⋯(A − L(0)C) of the covariance recursion (the
+    Riccati difference equation), in the
     Euclidean norm, both in the σ-form ‖M(k)a‖ ≤ σ(k)‖a‖ with σ(k) → 0 and
     in the KL form with a nonincreasing α(k) → 0. The challenge file states
-    the system, the filter, C1, C2 and stability over Mathlib alone; the
-    proof follows the paper's optimization route (arrival cost, the
-    infinite-horizon problem, and the necessity argument through the
-    Jordan-form gramian bound), with the Jordan normal form proved from the
-    Linear Algebra Done Right formalization, a pinned dependency. Every
-    result admits only propext, Classical.choice and Quot.sound.
+    the system, the filter, C1, C2 and stability over Mathlib alone, under
+    the names the formalization uses (IsDetectable, PriorKerDisjointUUC);
+    the proof follows the paper's optimization route (arrival cost, the
+    infinite-horizon problem, the modified Q-function, and the necessity
+    argument through the Jordan-form gramian bound). The paper's own proofs
+    are in this repository; the general results they use come from the
+    LeanForControl library, a pinned dependency, and the Jordan normal form
+    is proved from the Linear Algebra Done Right formalization, which
+    LeanForControl pins. Every result admits only propext,
+    Classical.choice and Quot.sound.
   authors:
     - "TODO(user): formalization author(s), humans only"
   license: Apache-2.0
@@ -56,19 +63,31 @@ sources:
     author_endorsement: participated
 
 related_formalizations:
+  # TODO(user): LeanForControl's public URL once it is published (the same
+  # URL as the registry field `ship_dependency_url`); the manifest pins it.
+  - id: "TODO(user): public URL of LeanForControl"
+    relationship: builds-on
+    note: >-
+      The general results the paper's proofs use (linear systems, the
+      estimation problem and its arrival cost, the infinite-horizon problem,
+      the necessity argument, the matrix facts) come from the LeanForControl
+      library, required by git tag (v0.4.0) and pinned in lake-manifest.json.
   - id: https://github.com/rkirov/linear-algebra-done-right-lean
     relationship: builds-on
     note: >-
       The Jordan normal form used by the necessity proof is taken from this
       formalization of Axler's Linear Algebra Done Right (Theorem 8.46),
-      pinned as a git dependency; the repository bridges its Jordan-basis
-      statement to the chain-basis form it needs.
+      which LeanForControl pins as a git dependency through a fork
+      (github.com/titusswsquah/linear-algebra-done-right-lean, branch
+      leanforcontrol-v4.33.1) that adds proof-only fixes for Lean v4.33.1;
+      LeanForControl bridges its Jordan-basis statement to the chain-basis
+      form the proof needs.
 
 status:
   scope: >-
-    Complete, sorry-free Lean 4 proofs over Mathlib and the pinned
-    Linear Algebra Done Right dependency of the two challenge statements;
-    comparator.json covers both.
+    Complete, sorry-free Lean 4 proofs of the two challenge statements,
+    over Mathlib, LeanForControl and the pinned Linear Algebra Done Right
+    dependency; comparator.json covers both.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -76,13 +95,13 @@ status:
     - Classical.choice
     - Quot.sound
   main_results:
-    - declaration: KalmanStability.System.prop_tvkf
+    - declaration: KalmanStability.GeneralSystem.prop_tvkf
       file: Challenge.lean
       sorry_count: 0
       axioms: [propext, Classical.choice, Quot.sound]
       comparator_config: comparator.json
       literature_dependencies: []
-    - declaration: KalmanStability.System.prop_tvkf_kl
+    - declaration: KalmanStability.GeneralSystem.prop_tvkf_kl
       file: Challenge.lean
       sorry_count: 0
       axioms: [propext, Classical.choice, Quot.sound]
@@ -113,8 +132,8 @@ fidelity:
     Real matrices throughout; the eigenvalue conditions are read on the
     complexification. Asymptotic stability is stated on the filter-error
     transition M(k) in the Euclidean norm, in the σ-form and the KL form.
-    The noise penalties Q⁻¹ ≻ 0 and R⁻¹ ≻ 0 are the data; Q and R are their
-    inverses. The stable subspace is the kernel of the stable factor of the
+    The noise penalties Q⁻¹ > 0 and R⁻¹ > 0 are the data; Q and R are their
+    inverses. C1 is IsDetectable and C2 is PriorKerDisjointUUC. The stable subspace is the kernel of the stable factor of the
     characteristic polynomial (the generalized eigenvectors of the
     eigenvalues inside the open unit disc), and the unstable uncontrollable
     subspace is the orthogonal complement of the stabilizable subspace.
@@ -129,12 +148,14 @@ alignment:
   namespace: KalmanStability
   statements:
     - source: "Proposition (time-varying estimator stability): the filter is asymptotically stable iff C1 and C2"
-      lean: "KalmanStability.System.prop_tvkf; KalmanStability.System.prop_tvkf_kl"
+      lean: "KalmanStability.GeneralSystem.prop_tvkf; KalmanStability.GeneralSystem.prop_tvkf_kl"
       module: Challenge
       status: proved
       note: >-
-        Solution.lean transports the challenge statements to the library's
-        Estimation.GeneralSystem.prop_tvkf and prop_tvkf_kl; the only
-        non-definitional step identifies the challenge's stable subspace
-        (kernel of the stable factor) with the library's (range of the real
-        stable spectral projection).
+        Solution.lean transports the challenge statements to the
+        formalization's Estimation.GeneralSystem.prop_tvkf and prop_tvkf_kl
+        (module TVKF.Headline). The non-definitional steps identify the
+        challenge's stable subspace (kernel of the stable factor) with the
+        library's (range of the real stable spectral projection), reindex
+        the reachability map, and match the covariance recursion by
+        induction.

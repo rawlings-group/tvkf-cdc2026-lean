@@ -1,9 +1,10 @@
-name: Compile blueprint
+name: Build and document
 
+# Manual only for now: the build requires LeanForControl, which is on a
+# private server that GitHub cannot reach.  When LeanForControl is published,
+# point the requirement at its public URL (registry `ship_dependency_url`)
+# and restore the trigger on pushes to main.
 on:
-  push:
-    branches:
-      - main # Trigger on pushes to the default branch
   workflow_dispatch:        # Allow manual triggering of the workflow from the GitHub Actions interface
 
 # Cancel previous runs if a new commit is pushed to the same PR or branch
@@ -47,11 +48,6 @@ jobs:
           lint: false   # no Lake lint driver; Mathlib's style linters run at build time via weak.linter.mathlibStandardSet
           mk_all-check: true
 
-      # LeanArchitect: the blueprint's nodes are generated from the Lean
-      # source; `content.tex` \inputs the generated library file, so the
-      # extraction must run before leanblueprint (LeanArchitect README).
-      - name: Extract blueprint nodes from the Lean source
-        run: ~/.elan/bin/lake build :blueprint
       # The shipped snapshot carries `Check.lean`, which prints the axioms of
       # the root theorems; this makes them visible in the CI log there.
       - name: Axioms of the root theorems
@@ -59,9 +55,12 @@ jobs:
         run: ~/.elan/bin/lake env lean Check.lean
       # Pages is unavailable (or public) on a private repository, and the
       # doc-gen4 build takes hours of metered minutes there; skip until public.
-      - name: Compile blueprint and documentation
+      # The blueprint is a Verso Blueprint (blueprint/), built locally
+      # as the README describes; it has no CI job yet.  This step builds and
+      # deploys the doc-gen4 pages only.
+      - name: Compile documentation
         if: ${{ !github.event.repository.private }}
         uses: leanprover-community/docgen-action@deed0cdc44dd8e5de07a300773eb751d33e32fc8 # 2025-10-26
         with:
-          blueprint: true
+          blueprint: false
           homepage: home_page
