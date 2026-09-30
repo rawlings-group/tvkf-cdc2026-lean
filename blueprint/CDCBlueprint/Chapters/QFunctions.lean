@@ -46,7 +46,7 @@ _Proof (classical case)._
 
 We can establish Uniform Global Stability, which is stronger than the local stability (Lyapunov stability) required in classical GAS. From repeated use of (13) we know that $`Q(j\mid k) \leq Q(0\mid k)` for all $`j\leq k, k \in \bbI_{\geq 0}`. Therefore, applying $`\mu_1^{-1}` to (12) and substituting (11), we have that $$`\begin{align*}\norm{x(j)-\xhat(j\mid k)} &\leq \mu_1^{-1}(Q(j\mid k)) \leq \mu_1^{-1}(Q(0\mid k)) \\ &\leq \mu_1^{-1}\circ \mu_0(\norm{x(0)-\ox_0})\end{align*}` for all $`j \leq k`, $`k \in \bbI_{\geq 0}`, $`x(0), \ox_0 \in \bbR^n`, meeting the definition of Uniform Global Stability, which implies local stability (McAllister and Rawlings, 2020, Remark 7).
 
-To address convergence, we require the existence of the solution to the infinite horizon state estimation problem, established in Proposition 12 of Section VI under C1 and C2. The limit $`Q(j\mid\infty) \eqbyd \lim_{k\tends\infty}Q(j\mid k)` exists for all $`j\geq0` by hypothesis; by Proposition 12.{bpref "it:zlim"}[1] and the continuity of $`\mu_1`, $`\mu_3`, (12) and (13) are preserved in the limit. Proposition 12.{bpref "it:xTT"}[2] further gives $`\xhat(j\mid j) \tends \xhat(j\mid\infty)` as $`j\tends\infty`. With those facts in hand, we proceed as follows: (13) implies that $`Q(j\mid \infty)` is a nonincreasing sequence that is bounded below by zero, and therefore converges for all $`x(0), \ox_0 \in \bbR^n`. Rearranging (13) for $`k=\infty` gives $$`\norm{x(j)-\xhat(j\mid \infty)} \leq \mu_3^{-1}(Q(j \mid \infty) - Q(j+1\mid \infty))` for all $`j \geq 0`. Since $`Q(j\mid \infty) - Q(j+1\mid \infty)` converges to zero as $`j \tends \infty`, we have that $`\xhat(j\mid \infty) \tends x(j)` as $`j \tends \infty`, and therefore $`\xhat(j \mid j) \tends x(j)` as $`j \tends \infty`, and convergence has been established.
+To address convergence, we require the limits of the state estimation solutions as the horizon grows, established in Proposition 12 of Section VI under C1 and C2. The limit $`Q(j\mid\infty) \eqbyd \lim_{k\tends\infty}Q(j\mid k)` exists for all $`j\geq0` by hypothesis; by Proposition 12.{bpref "it:zlim"}[1] and the continuity of $`\mu_1`, $`\mu_3`, (12) and (13) are preserved in the limit. Proposition 12.{bpref "it:xTT"}[2] further gives $`\xhat(j\mid j) \tends \xhat(j\mid\infty)` as $`j\tends\infty`. With those facts in hand, we proceed as follows: (13) implies that $`Q(j\mid \infty)` is a nonincreasing sequence that is bounded below by zero, and therefore converges for all $`x(0), \ox_0 \in \bbR^n`. Rearranging (13) for $`k=\infty` gives $$`\norm{x(j)-\xhat(j\mid \infty)} \leq \mu_3^{-1}(Q(j \mid \infty) - Q(j+1\mid \infty))` for all $`j \geq 0`. Since $`Q(j\mid \infty) - Q(j+1\mid \infty)` converges to zero as $`j \tends \infty`, we have that $`\xhat(j\mid \infty) \tends x(j)` as $`j \tends \infty`, and therefore $`\xhat(j \mid j) \tends x(j)` as $`j \tends \infty`, and convergence has been established.
 
 _Proof (KL version)._
 
@@ -66,7 +66,7 @@ An estimator is GAS (classical) if
 
 :::
 
-:::definition "def:GAS" (lean := "Estimation.GeneralSystem.IsGAS") (uses := "def:PT:cost, def:PT:feasible, lem:exist") (parent := "qfun") (tags := "paper")
+:::definition "def:GAS" (lean := "Estimation.GeneralSystem.IsGASPT, Estimation.GeneralSystem.IsGAS") (uses := "def:PT:cost, def:PT:feasible, lem:exist") (parent := "qfun") (tags := "paper")
 *Definition 10 (GAS estimation).*
 
 An estimator is GAS if there exists a $`\mc{KL}`-function $`\beta(\cdot)` such that $$`\norm{x(k)-\xhat(k)} \leq \beta(\norm{x(0) - \ox_0}, k)` for all $`x(0), \ox_0 \in \bbR^n` and all $`k \geq 0`.
@@ -93,7 +93,7 @@ For a linear estimator, the $`\mc{KL}`-function of {bpref "def:GAS"}[Definition 
 *GAS of the Kalman filter.*
 _Supporting: not stated in the paper._
 
-The time-varying Kalman filter is GAS if there is a sequence $`\sigma(k) \tends 0` with $`\norm{M(k)\ehat(0)} \leq \sigma(k)\norm{\ehat(0)}` for all $`k \geq 0` and every initial estimate error $`\ehat(0) = x(0)-\ox_0`, where $`M(k)` is the error transition (8). This is the form in which the formalization states {bpref "prop:tvkf"}[Proposition 1].
+The time-varying Kalman filter is GAS if there is a sequence $`\sigma(k) \tends 0` with $`\norm{M(k)\ehat(0)} \leq \sigma(k)\norm{\ehat(0)}` for all $`k \geq 0` and every initial estimate error $`\ehat(0) = x(0)-\ox_0`, where $`M(k)` is the error transition (8). The formalization also states {bpref "prop:tvkf"}[Proposition 1] in this form, through {bpref "lem:semiPT"}[Lemma 4].
 
 :::
 

@@ -2,13 +2,12 @@ import ChallengeDeps
 import TVKF.Headline
 
 /-!
-# Solution: `prop_tvkf` and `prop_tvkf_kl`
+# Solution: `prop_tvkf`
 
-The Challenge statements are proved by transporting them to the
-formalization (`Estimation.GeneralSystem.prop_tvkf`, `…prop_tvkf_kl`, in
-`TVKF.Headline`). The Challenge's definitions are those of the
-LeanForControl library, restated over Mathlib alone, with three
-differences:
+The Challenge statement is proved by transporting it to the formalization
+(`Estimation.GeneralSystem.prop_tvkf_PT`, in `TVKF.Headline`). The
+Challenge's definitions are those of the LeanForControl library and of
+`TVKF.Headline`, restated over Mathlib alone, with these differences:
 
 * the stable subspace is the kernel of the stable factor of the
   characteristic polynomial, where the library carries it as the range of a
@@ -16,9 +15,14 @@ differences:
   through the Bezout identity of the coprime stable and antistable factors;
 * the reachability map sums over `Fin n`, where the library sums over
   `Fin (Fintype.card (Fin n))`; `reachableSubspace_eq` reindexes;
-* the covariance recursion is written out, where the library reads it off
-  its filter Riccati map; `dre_eq` and `kfErrTrans_eq` are inductions whose
-  steps hold by unfolding.
+* `Σ₀† = U₁ Σ̃₀⁻¹ U₁'` sums over the nonzero eigenvalues, where the library's
+  `symmPinv` inverts every eigenvalue with `0⁻¹ = 0`; `sig0Pinv_eq`
+  drops the zero terms;
+* the constraint is `U₂'(χ(0) − x̄₀) = 0`, where the library asks
+  `χ(0) − x̄₀ ∈ range Σ₀`; `chiFeasible_iff` passes through the null space
+  of `Σ₀`, spanned by the columns of `U₂`;
+* a `KL` function is a predicate on `β : ℝ → ℕ → ℝ`, where the library
+  bundles it as `LinearSystems.KLFun`.
 
 `Matrix` is not opened: the library's `Matrix.norm₂`, `Matrix.complexify`
 and `Matrix.stableSubspace` would clash with the Challenge's names.
@@ -154,24 +158,6 @@ variable {n m p : ℕ} (S : GeneralSystem n m p)
 def toGeneral : Estimation.GeneralSystem n m p :=
   ⟨S.A, S.G, S.C, S.Sig0, S.Qi, S.Ri, S.hSig0, S.hQi, S.hRi⟩
 
-lemma dre_eq : ∀ k, S.dre k = S.toGeneral.dre k
-  | 0 => rfl
-  | k + 1 => by
-    change S.dreStep (S.dre k) = S.toGeneral.dreStep (S.toGeneral.dre k)
-    rw [dre_eq k]
-    rfl
-
-lemma kfErrTrans_eq : ∀ k, S.kfErrTrans k = S.toGeneral.kfErrTrans k
-  | 0 => rfl
-  | k + 1 => by
-    change S.errF (S.dre k) * S.kfErrTrans k =
-      S.toGeneral.errF (S.toGeneral.dre k) * S.toGeneral.kfErrTrans k
-    rw [kfErrTrans_eq k, S.dre_eq k]
-    rfl
-
-lemma isGASkf_iff : S.IsGASkf ↔ S.toGeneral.IsGASkf := by
-  simp only [IsGASkf, Estimation.GeneralSystem.IsGASkf, kfErrTrans_eq, norm₂_eq]
-
 lemma isDetectable_iff : S.IsDetectable ↔ S.toGeneral.IsDetectable := Iff.rfl
 
 lemma priorKerDisjointUUC_iff :
@@ -180,21 +166,131 @@ lemma priorKerDisjointUUC_iff :
   rw [unstableUncontrollableSubspace_eq]
   rfl
 
-/-- **`prop:tvkf`**: the time-varying Kalman filter is globally asymptotically
-stable if and only if C1 and C2 hold. -/
-theorem prop_tvkf : S.IsGASkf ↔ S.IsDetectable ∧ S.PriorKerDisjointUUC := by
-  rw [isGASkf_iff, isDetectable_iff, priorKerDisjointUUC_iff]
-  exact S.toGeneral.prop_tvkf
+/-! ### `Σ₀†` and the constraint, through the eigendecomposition -/
 
-/-- **`prop:tvkf`, KL form**: there is a nonincreasing `α(k) → 0` with
-`‖M(k) a‖₂ ≤ α(k) ‖a‖₂` for all `k` and `a`, if and only if C1 and C2 hold. -/
-theorem prop_tvkf_kl :
-    (∃ α : ℕ → ℝ, Antitone α ∧ Filter.Tendsto α Filter.atTop (nhds 0) ∧
-      ∀ (k : ℕ) (a : Fin n → ℝ), norm₂ (S.kfErrTrans k *ᵥ a) ≤ α k * norm₂ a)
-      ↔ S.IsDetectable ∧ S.PriorKerDisjointUUC := by
-  simp only [kfErrTrans_eq, norm₂_eq]
-  rw [isDetectable_iff, priorKerDisjointUUC_iff]
-  exact S.toGeneral.prop_tvkf_kl
+/-- `Σ̃₀⁻¹` inverts the nonzero eigenvalues entrywise. -/
+lemma sig0Tilde_inv :
+    S.sig0Tilde⁻¹ = Matrix.diagonal fun i : {i // S.sig0Eig i ≠ 0} => (S.sig0Eig i)⁻¹ := by
+  refine Matrix.inv_eq_left_inv ?_
+  rw [sig0Tilde, Matrix.diagonal_mul_diagonal, ← Matrix.diagonal_one]
+  exact congrArg Matrix.diagonal (funext fun i => inv_mul_cancel₀ i.2)
+
+/-- `U₁ Σ̃₀⁻¹ U₁'` is the library's `U diag(λ⁻¹) U'`: the columns of `U₂` carry
+`0⁻¹ = 0` there. -/
+lemma sig0Pinv_eq : S.sig0Pinv = Matrix.symmPinv S.toGeneral.hSig0.1 := by
+  ext r s
+  rw [sig0Pinv, sig0Tilde_inv, Matrix.symmPinv, Matrix.mul_apply, Matrix.mul_apply]
+  simp only [Matrix.mul_diagonal, Matrix.transpose_apply, U₁, Matrix.submatrix_apply, id,
+    Matrix.star_apply, star_trivial]
+  rw [← Fintype.sum_subtype_add_sum_subtype (fun c => S.sig0Eig c ≠ 0)]
+  have hzero : ∀ c : {c // ¬ S.sig0Eig c ≠ 0}, S.toGeneral.hSig0.1.eigenvalues c = 0 :=
+    fun c => not_not.mp c.2
+  simp only [hzero, inv_zero, mul_zero, zero_mul, Finset.sum_const_zero, add_zero]
+  rfl
+
+/-- The `c`-th column of `U` is an eigenvector of `Σ₀` for `λ_c`. -/
+lemma sig0_mulVec_col (c : Fin n) :
+    S.Sig0 *ᵥ (fun r => S.sig0U r c) = S.sig0Eig c • fun r => S.sig0U r c :=
+  S.hSig0.1.mulVec_eigenvectorBasis c
+
+/-- `U U' = 1`. -/
+lemma sig0U_mul_transpose : S.sig0U * S.sig0Uᵀ = 1 := by
+  have h := Unitary.coe_mul_star_self S.hSig0.1.eigenvectorUnitary
+  rwa [Unitary.coe_star, Matrix.star_eq_conjTranspose,
+    Matrix.conjTranspose_eq_transpose_of_trivial] at h
+
+/-- `U₂'(χ(0) − x̄₀) = 0` is the library's constraint `χ(0) − x̄₀ ∈ range Σ₀`:
+both say that `χ(0) − x̄₀` is orthogonal to the null space of `Σ₀`, which the
+columns of `U₂` span. -/
+lemma chiFeasible_iff (xbar χ₀ : Fin n → ℝ) :
+    S.ChiFeasible xbar χ₀ ↔ S.toGeneral.ChiFeasible xbar χ₀ := by
+  rw [Estimation.GeneralSystem.chiFeasible_iff_ker]
+  set d := χ₀ - xbar
+  -- the `c`-th coordinate of `U' v` is the dot product with the `c`-th column
+  have hcoord : ∀ (v : Fin n → ℝ) (c : Fin n),
+      (S.sig0Uᵀ *ᵥ v) c = (fun r => S.sig0U r c) ⬝ᵥ v := fun v c => rfl
+  constructor
+  · intro h u hu
+    -- `u ⬝ d = (U'u) ⬝ (U'd)`, and each term vanishes
+    have hsplit : u ⬝ᵥ d = (S.sig0Uᵀ *ᵥ u) ⬝ᵥ (S.sig0Uᵀ *ᵥ d) := by
+      rw [Matrix.dotProduct_mulVec, Matrix.vecMul_transpose, Matrix.mulVec_mulVec,
+        S.sig0U_mul_transpose, Matrix.one_mulVec]
+    rw [hsplit]
+    refine Finset.sum_eq_zero fun c _ => ?_
+    by_cases hc : S.sig0Eig c = 0
+    · -- a zero eigenvalue: `(U'd)_c = (U₂'d)_c = 0`
+      have hU₂ : (S.sig0Uᵀ *ᵥ d) c = (S.U₂ᵀ *ᵥ d) ⟨c, hc⟩ := rfl
+      simp only [hU₂, show S.U₂ᵀ *ᵥ d = 0 from h, Pi.zero_apply, mul_zero]
+    · -- a nonzero eigenvalue: `λ_c (U'u)_c = (Σ₀ u_c) ⬝ u = u_c ⬝ Σ₀u = 0`
+      have hsym : S.Sig0ᵀ = S.Sig0 := by
+        have h := S.hSig0.1.eq
+        rwa [Matrix.conjTranspose_eq_transpose_of_trivial] at h
+      have hEig : S.sig0Eig c * (S.sig0Uᵀ *ᵥ u) c = 0 := by
+        rw [hcoord, ← smul_eq_mul, ← smul_dotProduct, ← S.sig0_mulVec_col, dotProduct_comm,
+          Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, hsym]
+        change (S.toGeneral.Sig0 *ᵥ u) ⬝ᵥ _ = 0
+        rw [hu, zero_dotProduct]
+      rw [(mul_eq_zero.mp hEig).resolve_left hc, zero_mul]
+  · intro h
+    funext c
+    -- the column `u_c` for a zero eigenvalue lies in the null space of `Σ₀`
+    have hker : S.toGeneral.Sig0 *ᵥ (fun r => S.sig0U r c.1) = 0 := by
+      change S.Sig0 *ᵥ _ = 0
+      rw [S.sig0_mulVec_col, c.2, zero_smul]
+    exact h _ hker
+
+/-! ### The problem `ℙ_T` -/
+
+lemma chiTraj_eq (χ₀ : Fin n → ℝ) (ω : ℕ → Fin m → ℝ) :
+    ∀ k, S.chiTraj χ₀ ω k = S.toGeneral.chiTraj χ₀ ω k
+  | 0 => rfl
+  | k + 1 => by
+    change S.A *ᵥ S.chiTraj χ₀ ω k + S.G *ᵥ ω k =
+      S.toGeneral.A *ᵥ S.toGeneral.chiTraj χ₀ ω k + S.toGeneral.G *ᵥ ω k
+    rw [chiTraj_eq χ₀ ω k]
+    rfl
+
+lemma chiCost_eq (x₀ xbar χ₀ : Fin n → ℝ) (ω : ℕ → Fin m → ℝ) (T : ℕ) :
+    S.chiCost x₀ xbar χ₀ ω T = S.toGeneral.chiCost x₀ xbar χ₀ ω T := by
+  simp only [chiCost, Estimation.GeneralSystem.chiCost, chiResid,
+    Estimation.GeneralSystem.chiResid, chiTraj_eq, sig0Pinv_eq]
+  rfl
+
+lemma solvesPT_iff (x₀ xbar : Fin n → ℝ) (T : ℕ) (χ₀ : Fin n → ℝ)
+    (ω : ℕ → Fin m → ℝ) :
+    S.SolvesPT x₀ xbar T χ₀ ω ↔ S.toGeneral.SolvesPT x₀ xbar T χ₀ ω := by
+  simp only [SolvesPT, Estimation.GeneralSystem.SolvesPT, chiFeasible_iff, chiCost_eq]
+
+/-! ### `KL` functions and GAS -/
+
+/-- A `KL` predicate bundled as the library's `KLFun`. -/
+noncomputable def toKLFun (β : ℝ → ℕ → ℝ) (hβ : IsKL β) : LinearSystems.KLFun where
+  toK k :=
+    { toFun := fun r => β r k
+      map_zero' := (hβ.1 k).1
+      strictMonoOn' := (hβ.1 k).2.1
+      continuousOn' := (hβ.1 k).2.2 }
+  antitone' r hr := (hβ.2 r hr).1
+  tendsto_zero' r hr := (hβ.2 r hr).2
+
+/-- The library's `KLFun`, applied, is `KL`. -/
+lemma isKL_klFun (β : LinearSystems.KLFun) : IsKL fun r k => β r k :=
+  ⟨fun k => ⟨(β.toK k).map_zero', (β.toK k).strictMonoOn', (β.toK k).continuousOn'⟩,
+    fun r hr => ⟨β.antitone' r hr, β.tendsto_zero' r hr⟩⟩
+
+lemma isGAS_iff : S.IsGAS ↔ S.toGeneral.IsGASPT := by
+  simp only [IsGAS, Estimation.GeneralSystem.IsGASPT, solvesPT_iff, chiTraj_eq, norm₂_eq]
+  constructor
+  · rintro ⟨hex, β, hβ, hbound⟩
+    exact ⟨hex, toKLFun β hβ, hbound⟩
+  · rintro ⟨hex, β, hbound⟩
+    exact ⟨hex, fun r k => β r k, isKL_klFun β, hbound⟩
+
+/-- **`prop:tvkf`**: the time-varying linear optimal estimator, the solution
+of `ℙ_T`, is globally asymptotically stable if and only if C1 and C2 hold. -/
+theorem prop_tvkf : S.IsGAS ↔ S.IsDetectable ∧ S.PriorKerDisjointUUC := by
+  rw [isGAS_iff, isDetectable_iff, priorKerDisjointUUC_iff]
+  exact S.toGeneral.prop_tvkf_PT
 
 end GeneralSystem
 

@@ -1,7 +1,7 @@
 import Mathlib
 
 /-!
-# The time-varying Kalman filter and the conditions C1, C2
+# The estimation problem `ℙ_T`, its stability, and the conditions C1, C2
 
 The definitions needed to state the main result of
 
@@ -9,17 +9,20 @@ The definitions needed to state the main result of
   time-varying Kalman filter for unstabilizable linear systems: an
   optimization perspective* (submitted to the 2026 IEEE CDC):
 
-the linear system data, the covariance recursion of the filter (the
-Riccati difference equation), the filter-error transition `M(k)`, the two
-standing conditions — C1, detectability of `(A, C)`, and C2, the kernel of
-`Σ₀` meets the unstable, uncontrollable subspace of `(A, G)` only at the
-origin — and global asymptotic stability of the filter error.
+the linear system data; the optimization problem `ℙ_T` of the paper's
+Lemma on semidefinite initial variance, whose solution is the time-varying
+optimal estimate `x̂(T|T)` (the pseudo-inverse `Σ₀† = U₁ Σ̃₀⁻¹ U₁'` and the
+constraint `U₂'(χ(0) − x̄₀) = 0` from the eigendecomposition of `Σ₀`); global
+asymptotic stability of that estimator in the `KL` form of the paper's
+definition; and the two conditions — C1, detectability of `(A, C)`, and C2,
+the kernel of `Σ₀` meets the unstable, uncontrollable subspace of `(A, G)`
+only at the origin.
 
 Everything here is stated over Mathlib alone. Matrices are real,
 `n × n` state, `m` noise inputs, `p` outputs; `Aᵀ` is the transpose,
 `M *ᵥ v` the matrix–vector product, `x ⬝ᵥ y` the dot product. The names
 are those of the formalization (`Estimation.GeneralSystem` in the
-LeanForControl library), so the two statements read as they do there.
+LeanForControl library), so the statement reads as it does there.
 -/
 
 namespace KalmanStability
@@ -107,6 +110,14 @@ noncomputable def unstableUncontrollableSubspace : Submodule ℝ (Fin d → ℝ)
 
 end Subspaces
 
+/-- `β(r, k)` is a **`KL`-function** (its values at `r < 0` play no role): for each `k`, `r ↦ β(r, k)` is
+class `K` (continuous and strictly increasing on `[0, ∞)`, zero at zero), and
+for each `r ≥ 0`, `k ↦ β(r, k)` is nonincreasing and tends to zero. -/
+def IsKL (β : ℝ → ℕ → ℝ) : Prop :=
+  (∀ k, β 0 k = 0 ∧ StrictMonoOn (fun r => β r k) (Set.Ici 0) ∧
+      ContinuousOn (fun r => β r k) (Set.Ici 0)) ∧
+    ∀ r, 0 ≤ r → Antitone (fun k => β r k) ∧ Tendsto (fun k => β r k) atTop (nhds 0)
+
 /-- The linear system of the paper, `x⁺ = A x + G w`, `y = C x + v`, with the
 initial variance `Σ₀ ≥ 0` and the noise penalties `Q⁻¹ > 0` (process noise)
 and `R⁻¹ > 0` (measurement noise). -/
@@ -134,50 +145,90 @@ namespace GeneralSystem
 
 variable {n m p : ℕ} (S : GeneralSystem n m p)
 
-/-! ### The time-varying Kalman filter -/
+/-! ### The estimation problem `ℙ_T` -/
 
-/-- The process covariance `Q = (Q⁻¹)⁻¹`. -/
-noncomputable def Qcov : Matrix (Fin m) (Fin m) ℝ := S.Qi⁻¹
+/-- `‖v‖²_P = v' P v`, the squared norm of `v` weighted by the matrix `P`. -/
+def wsq {ι : Type*} [Fintype ι] (P : Matrix ι ι ℝ) (v : ι → ℝ) : ℝ := v ⬝ᵥ (P *ᵥ v)
 
-/-- The measurement covariance `R = (R⁻¹)⁻¹`. -/
-noncomputable def Rcov : Matrix (Fin p) (Fin p) ℝ := S.Ri⁻¹
+/-- The orthogonal matrix `U` of the eigendecomposition `Σ₀ = U diag(λ) U'`
+(Mathlib's spectral theorem): its `i`-th column is a unit eigenvector of `Σ₀`
+for the eigenvalue `λᵢ`, and the columns are orthonormal. -/
+noncomputable def sig0U : Matrix (Fin n) (Fin n) ℝ :=
+  (S.hSig0.1.eigenvectorUnitary : Matrix (Fin n) (Fin n) ℝ)
 
-variable (Sg : Matrix (Fin n) (Fin n) ℝ)
+/-- The eigenvalues `λᵢ` of `Σ₀`, the `i`-th for the `i`-th column of `U`. -/
+noncomputable def sig0Eig : Fin n → ℝ := S.hSig0.1.eigenvalues
 
-/-- The innovation covariance `S = C Σ Cᵀ + R` at covariance `Σ`. -/
-noncomputable def innovS : Matrix (Fin p) (Fin p) ℝ :=
-  S.C * Sg * S.Cᵀ + S.Rcov
+/-- `U₁`: the columns of `U` for the nonzero eigenvalues of `Σ₀`. -/
+noncomputable def U₁ : Matrix (Fin n) {i : Fin n // S.sig0Eig i ≠ 0} ℝ :=
+  S.sig0U.submatrix id Subtype.val
 
-/-- One step of the covariance recursion (the Riccati difference equation):
-`Σ⁺ = A (Σ − Σ Cᵀ S⁻¹ C Σ) Aᵀ + G Q Gᵀ`. -/
-noncomputable def dreStep : Matrix (Fin n) (Fin n) ℝ :=
-  S.A * (Sg - Sg * S.Cᵀ * (S.innovS Sg)⁻¹ * (S.C * Sg)) * S.Aᵀ + S.G * S.Qcov * S.Gᵀ
+/-- `U₂`: the columns of `U` for the zero eigenvalues of `Σ₀`, an orthonormal
+basis of its null space. -/
+noncomputable def U₂ : Matrix (Fin n) {i : Fin n // S.sig0Eig i = 0} ℝ :=
+  S.sig0U.submatrix id Subtype.val
 
-/-- The filter gain `L = A Σ Cᵀ S⁻¹`. -/
-noncomputable def kfGain : Matrix (Fin n) (Fin p) ℝ :=
-  S.A * Sg * S.Cᵀ * (S.innovS Sg)⁻¹
+/-- `Σ̃₀`: the diagonal matrix of the nonzero eigenvalues of `Σ₀`, so that
+`Σ₀ = [U₁ U₂] diag(Σ̃₀, 0) [U₁ U₂]' = U₁ Σ̃₀ U₁'`. -/
+noncomputable def sig0Tilde :
+    Matrix {i : Fin n // S.sig0Eig i ≠ 0} {i : Fin n // S.sig0Eig i ≠ 0} ℝ :=
+  diagonal fun i => S.sig0Eig i
 
-/-- The filter-error transition `A − L C` at covariance `Σ`. -/
-noncomputable def errF : Matrix (Fin n) (Fin n) ℝ :=
-  S.A - S.kfGain Sg * S.C
+/-- The pseudo-inverse `Σ₀† = U₁ Σ̃₀⁻¹ U₁'`. -/
+noncomputable def sig0Pinv : Matrix (Fin n) (Fin n) ℝ :=
+  S.U₁ * S.sig0Tilde⁻¹ * S.U₁ᵀ
 
-/-- The covariance iterates `Σ(k)` of the filter, from `Σ(0) = Σ₀`. -/
-noncomputable def dre : ℕ → Matrix (Fin n) (Fin n) ℝ
-  | 0 => S.Sig0
-  | k + 1 => S.dreStep (dre k)
+/-- The estimate trajectory `χ⁺ = A χ + G ω` from the initial estimate `χ(0)`,
+driven by the process-noise estimates `ω(0), ω(1), …`. -/
+noncomputable def chiTraj (χ₀ : Fin n → ℝ) (ω : ℕ → Fin m → ℝ) : ℕ → Fin n → ℝ
+  | 0 => χ₀
+  | k + 1 => S.A *ᵥ chiTraj χ₀ ω k + S.G *ᵥ ω k
 
-/-- The filter-error transition `M(k) = (A − L(k−1) C) ⋯ (A − L(0) C)`, so
-that the filter error satisfies `ê(k) = M(k) ê(0)`. -/
-noncomputable def kfErrTrans : ℕ → Matrix (Fin n) (Fin n) ℝ
-  | 0 => 1
-  | k + 1 => S.errF (S.dre k) * kfErrTrans k
+/-- The nominal measurements `y(k) = C Aᵏ x(0)` (eq:nommeas): the outputs of
+the system `x⁺ = A x`, `y = C x` without disturbances, from the initial
+state `x(0)`. -/
+noncomputable def nominalY (x₀ : Fin n → ℝ) (k : ℕ) : Fin p → ℝ :=
+  S.C *ᵥ (S.A ^ k *ᵥ x₀)
 
-/-- **Global asymptotic stability** of the time-varying Kalman filter: there
-is a sequence `σ(k) → 0` with `‖M(k) a‖₂ ≤ σ(k) ‖a‖₂` for every `k` and every
-initial error `a`. -/
-def IsGASkf : Prop :=
-  ∃ σ : ℕ → ℝ, Tendsto σ atTop (nhds 0) ∧
-    ∀ (T : ℕ) (a : Fin n → ℝ), norm₂ (S.kfErrTrans T *ᵥ a) ≤ σ T * norm₂ a
+/-- The measurement-noise estimate `ν(k) = y(k) − C χ(k)`. -/
+noncomputable def chiResid (x₀ χ₀ : Fin n → ℝ) (ω : ℕ → Fin m → ℝ) (k : ℕ) :
+    Fin p → ℝ :=
+  S.nominalY x₀ k - S.C *ᵥ S.chiTraj χ₀ ω k
+
+/-- The objective of `ℙ_T`,
+`V_T = ℓ_x(χ(0) − x̄₀) + Σ_{k=0}^{T−1} ℓ(ω(k), ν(k))` with
+`ℓ_x(e) = ½‖e‖²_{Σ₀†}` and `ℓ(w, v) = ½(‖w‖²_{Q⁻¹} + ‖v‖²_{R⁻¹})`, for the
+initial state `x(0)` (through the measurements) and the prior estimate
+`x̄₀`. Only `ω(0), …, ω(T−1)` enter. -/
+noncomputable def chiCost (x₀ xbar χ₀ : Fin n → ℝ) (ω : ℕ → Fin m → ℝ) (T : ℕ) : ℝ :=
+  (1 / 2) * wsq S.sig0Pinv (χ₀ - xbar)
+    + ∑ k ∈ Finset.range T,
+        (1 / 2) * (wsq S.Qi (ω k) + wsq S.Ri (S.chiResid x₀ χ₀ ω k))
+
+/-- The equality constraint of `ℙ_T`: `U₂'(χ(0) − x̄₀) = 0`. -/
+def ChiFeasible (xbar χ₀ : Fin n → ℝ) : Prop :=
+  S.U₂ᵀ *ᵥ (χ₀ - xbar) = 0
+
+/-- `(χ(0), ω)` **solves `ℙ_T`**: it satisfies the constraint and attains
+the minimum of `V_T` over every `(χ(0)', ω')` that satisfies it. Its
+terminal estimate `χ(T)` is `x̂(T|T)`. -/
+def SolvesPT (x₀ xbar : Fin n → ℝ) (T : ℕ) (χ₀ : Fin n → ℝ) (ω : ℕ → Fin m → ℝ) :
+    Prop :=
+  S.ChiFeasible xbar χ₀ ∧
+    ∀ (χ₀' : Fin n → ℝ) (ω' : ℕ → Fin m → ℝ), S.ChiFeasible xbar χ₀' →
+      S.chiCost x₀ xbar χ₀ ω T ≤ S.chiCost x₀ xbar χ₀' ω' T
+
+/-- **GAS estimation** (def:GAS), for the estimator `x̂(T) = x̂(T|T)` of
+`ℙ_T`: `ℙ_T` has a solution for all `x(0), x̄₀ ∈ ℝⁿ` and `T ≥ 0`, and there
+exists a `KL`-function `β` such that `‖x(T) − x̂(T)‖ ≤ β(‖x(0) − x̄₀‖, T)` for
+all `x(0), x̄₀ ∈ ℝⁿ`, all `T ≥ 0` and every solution of `ℙ_T`, where
+`x(T) = A^T x(0)` is the state that produces the nominal measurements. -/
+def IsGAS : Prop :=
+  (∀ (x₀ xbar : Fin n → ℝ) (T : ℕ), ∃ χ₀ ω, S.SolvesPT x₀ xbar T χ₀ ω) ∧
+    ∃ β : ℝ → ℕ → ℝ, IsKL β ∧
+      ∀ (x₀ xbar : Fin n → ℝ) (T : ℕ) (χ₀ : Fin n → ℝ) (ω : ℕ → Fin m → ℝ),
+        S.SolvesPT x₀ xbar T χ₀ ω →
+          norm₂ (S.A ^ T *ᵥ x₀ - S.chiTraj χ₀ ω T) ≤ β (norm₂ (x₀ - xbar)) T
 
 /-! ### The standing conditions -/
 
@@ -198,21 +249,12 @@ namespace GeneralSystem
 
 variable {n m p : ℕ} (S : GeneralSystem n m p)
 
-/-- **Time-varying estimator stability** (the paper's Proposition on the
-time-varying Kalman filter): the filter is globally asymptotically stable if
-and only if C1 (detectability of `(A, C)`) and C2 (the kernel of `Σ₀` meets
-the unstable, uncontrollable subspace of `(A, G)` only at the origin)
-hold. -/
-theorem prop_tvkf : S.IsGASkf ↔ S.IsDetectable ∧ S.PriorKerDisjointUUC := by
-  sorry
-
-/-- The same equivalence in the KL formulation of asymptotic stability: there
-is a nonincreasing `α(k) → 0` with `‖M(k) a‖₂ ≤ α(k) ‖a‖₂` for every `k` and
-every initial error `a`, if and only if C1 and C2 hold. -/
-theorem prop_tvkf_kl :
-    (∃ α : ℕ → ℝ, Antitone α ∧ Filter.Tendsto α Filter.atTop (nhds 0) ∧
-      ∀ (k : ℕ) (a : Fin n → ℝ), norm₂ (S.kfErrTrans k *ᵥ a) ≤ α k * norm₂ a)
-      ↔ S.IsDetectable ∧ S.PriorKerDisjointUUC := by
+/-- **Time-varying estimator stability** (the paper's Proposition 1): the
+time-varying linear optimal estimator, `x̂(T|T)` from the solution of `ℙ_T`,
+is asymptotically stable (GAS, in the paper's `KL` definition) if and only
+if C1 (`(A, C)` is detectable) and C2 (the intersection of the null space of
+`Σ₀` and the unstable, uncontrollable subspace of `(A, G)` is zero) hold. -/
+theorem prop_tvkf : S.IsGAS ↔ S.IsDetectable ∧ S.PriorKerDisjointUUC := by
   sorry
 
 end GeneralSystem

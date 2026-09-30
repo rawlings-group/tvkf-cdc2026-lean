@@ -5,5 +5,4 @@ import TVKF
 nothing else (the Jordan normal form is proved, from the pinned Linear
 Algebra Done Right dependency). -/
 
-#print axioms Estimation.GeneralSystem.prop_tvkf
-#print axioms Estimation.GeneralSystem.prop_tvkf_kl
+#print axioms Estimation.GeneralSystem.prop_tvkf_PT

@@ -9,18 +9,23 @@ project:
     A sorry-free Lean 4 / Mathlib formalization of the main result of
     J. B. Rawlings, T. Quah and M. A. Müller, "On asymptotic stability of the time-varying Kalman filter for unstabilizable linear systems: an optimization perspective" (submitted
     to the 2026 IEEE Conference on Decision and Control): the time-varying
-    Kalman filter for the linear system
-    x⁺ = A x + G w, y = C x + v with initial variance Σ₀ ≥ 0 and noise
-    covariances Q > 0, R > 0 is globally asymptotically stable if and only
-    if (C1) the pair (A, C) is detectable and (C2) the kernel of Σ₀ meets
-    the unstable, uncontrollable subspace of (A, G) only at the origin.
-    Stability is stated on the filter-error transition
-    M(k) = (A − L(k−1)C)⋯(A − L(0)C) of the covariance recursion (the
-    Riccati difference equation), in the
-    Euclidean norm, both in the σ-form ‖M(k)a‖ ≤ σ(k)‖a‖ with σ(k) → 0 and
-    in the KL form with a nonincreasing α(k) → 0. The challenge file states
-    the system, the filter, C1, C2 and stability over Mathlib alone, under
-    the names the formalization uses (IsDetectable, PriorKerDisjointUUC);
+    linear optimal estimator (the time-varying Kalman filter) for the linear
+    system x⁺ = A x + G w, y = C x + v with initial variance Σ₀ ≥ 0 and
+    noise covariances Q > 0, R > 0 is globally asymptotically stable if and
+    only if (C1) the pair (A, C) is detectable and (C2) the kernel of Σ₀
+    meets the unstable, uncontrollable subspace of (A, G) only at the
+    origin. The estimator is the one the paper studies: the estimate
+    x̂(T|T) is the terminal state of the minimizer of the paper's
+    least-squares problem ℙ_T, which minimizes
+    ½‖χ(0) − x̄₀‖²_{Σ₀†} + Σ ½(‖ω‖²_{Q⁻¹} + ‖ν‖²_{R⁻¹}) over the initial
+    estimate χ(0) and the noise estimates ω, subject to χ⁺ = Aχ + Gω,
+    y = Cχ + ν and U₂'(χ(0) − x̄₀) = 0, with Σ₀† = U₁Σ̃₀⁻¹U₁' from the
+    eigendecomposition of Σ₀. Stability is the paper's KL definition: a
+    KL function β with ‖x(T) − x̂(T|T)‖ ≤ β(‖x(0) − x̄₀‖, T) for every
+    x(0), x̄₀, T and every minimizer, in the Euclidean norm (and ℙ_T has a
+    minimizer for every x(0), x̄₀, T). The challenge file states the system,
+    ℙ_T, C1, C2 and stability over Mathlib alone, under the names the
+    formalization uses (IsDetectable, PriorKerDisjointUUC);
     the proof follows the paper's optimization route (arrival cost, the
     infinite-horizon problem, the modified Q-function, and the necessity
     argument through the Jordan-form gramian bound). The paper's own proofs
@@ -54,8 +59,8 @@ sources:
     location: "TODO(user): arXiv/DOI URL, or the venue if not yet posted"
     relationship: formalizes
     note: >-
-      Formalizes the paper's Proposition on the time-varying estimator
-      (both the σ-form and the KL-form statement); the supporting lemmas,
+      Formalizes the paper's Proposition on the time-varying estimator,
+      with stability in the paper's KL definition; the supporting lemmas,
       propositions and appendix facts are formalized in the repository
       and documented in its blueprint.
     # TODO(user): confirm; schema enum: participated, endorsed, no-response,
@@ -85,9 +90,9 @@ related_formalizations:
 
 status:
   scope: >-
-    Complete, sorry-free Lean 4 proofs of the two challenge statements,
-    over Mathlib, LeanForControl and the pinned Linear Algebra Done Right
-    dependency; comparator.json covers both.
+    A complete, sorry-free Lean 4 proof of the challenge statement, over
+    Mathlib, LeanForControl and the pinned Linear Algebra Done Right
+    dependency; comparator.json covers it.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -96,12 +101,6 @@ status:
     - Quot.sound
   main_results:
     - declaration: KalmanStability.GeneralSystem.prop_tvkf
-      file: Challenge.lean
-      sorry_count: 0
-      axioms: [propext, Classical.choice, Quot.sound]
-      comparator_config: comparator.json
-      literature_dependencies: []
-    - declaration: KalmanStability.GeneralSystem.prop_tvkf_kl
       file: Challenge.lean
       sorry_count: 0
       axioms: [propext, Classical.choice, Quot.sound]
@@ -130,9 +129,11 @@ automation:
 fidelity:
   divergences: >-
     Real matrices throughout; the eigenvalue conditions are read on the
-    complexification. Asymptotic stability is stated on the filter-error
-    transition M(k) in the Euclidean norm, in the σ-form and the KL form.
-    The noise penalties Q⁻¹ > 0 and R⁻¹ > 0 are the data; Q and R are their
+    complexification. The estimator is the minimizer of ℙ_T in the paper's
+    decision variables (χ(0), ω), with Σ₀† and U₂ taken from Mathlib's
+    eigendecomposition of Σ₀; asymptotic stability is the paper's KL
+    definition in the Euclidean norm, stated for every minimizer, together
+    with existence of a minimizer. The noise penalties Q⁻¹ > 0 and R⁻¹ > 0 are the data; Q and R are their
     inverses. C1 is IsDetectable and C2 is PriorKerDisjointUUC. The stable subspace is the kernel of the stable factor of the
     characteristic polynomial (the generalized eigenvectors of the
     eigenvalues inside the open unit disc), and the unstable uncontrollable
@@ -148,14 +149,16 @@ alignment:
   namespace: KalmanStability
   statements:
     - source: "Proposition (time-varying estimator stability): the filter is asymptotically stable iff C1 and C2"
-      lean: "KalmanStability.GeneralSystem.prop_tvkf; KalmanStability.GeneralSystem.prop_tvkf_kl"
+      lean: "KalmanStability.GeneralSystem.prop_tvkf"
       module: Challenge
       status: proved
       note: >-
-        Solution.lean transports the challenge statements to the
-        formalization's Estimation.GeneralSystem.prop_tvkf and prop_tvkf_kl
-        (module TVKF.Headline). The non-definitional steps identify the
-        challenge's stable subspace (kernel of the stable factor) with the
-        library's (range of the real stable spectral projection), reindex
-        the reachability map, and match the covariance recursion by
+        Solution.lean transports the challenge statement to the
+        formalization's Estimation.GeneralSystem.prop_tvkf_PT (module
+        TVKF.Headline). The non-definitional steps identify the challenge's
+        stable subspace (kernel of the stable factor) with the library's
+        (range of the real stable spectral projection), reindex the
+        reachability map, identify U₁Σ̃₀⁻¹U₁' with the library's
+        pseudo-inverse and the constraint U₂'(χ(0) − x̄₀) = 0 with the
+        library's range condition, and match the estimate trajectory by
         induction.

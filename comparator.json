@@ -2,8 +2,7 @@
   "challenge_module": "Challenge",
   "solution_module": "Solution",
   "theorem_names": [
-    "KalmanStability.GeneralSystem.prop_tvkf",
-    "KalmanStability.GeneralSystem.prop_tvkf_kl"
+    "KalmanStability.GeneralSystem.prop_tvkf"
   ],
   "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
 }

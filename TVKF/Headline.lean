@@ -1,4 +1,5 @@
 import LeanForControl.Estimation.ArrivalCost
+import LeanForControl.Estimation.EstimateCoordinates
 import LeanForControl.Estimation.Necessity
 import TVKF.QFunction
 import TVKF.GramianJordan
@@ -160,6 +161,90 @@ theorem prop_tvkf_optimizer : S.IsGAS ↔ S.IsDetectable ∧ S.PriorKerDisjointU
     let μ₁ := KinfFun.quadratic cl hcl
     let μ₃ := KinfFun.quadratic cd hcd
     exact S.isGAS_of_modQ_kinf hC1 hC2 (S.modQfun P ρ) μ₀ μ₁ μ₃ hQ hconv
+
+/-! ### `prop:tvkf` on the estimator of `ℙ_T`
+
+The paper poses stability (`def:GAS`) on the time-varying optimal estimate
+`x̂(T|T)`, the terminal state of the solution of `ℙ_T` (`lem:semiPT`), in the
+paper's decision variables `χ(0)`, `ω`. `IsGASPT` is that definition;
+`isGASPT_iff_isGAS` identifies it with `IsGAS`, the same bound read on the
+optimizer in error coordinates, through `χ = x − e`: every solution of `ℙ_T`
+is the optimizer (`chiOpt_unique`, on `chiCost_eq_cost`), and the optimizer
+solves `ℙ_T` (`lem:exist`). -/
+
+/-- `(χ(0), ω)` solves `ℙ_T` for the initial state `x(0)` and the prior
+`x̄₀`: it satisfies the constraint and no feasible pair has a smaller
+cost `V_T`. -/
+def SolvesPT (x₀ xbar : Fin n → ℝ) (T : ℕ) (χ₀ : Fin n → ℝ) (ω : ℕ → Fin m → ℝ) :
+    Prop :=
+  S.ChiFeasible xbar χ₀ ∧
+    ∀ (χ₀' : Fin n → ℝ) (ω' : ℕ → Fin m → ℝ), S.ChiFeasible xbar χ₀' →
+      S.chiCost x₀ xbar χ₀ ω T ≤ S.chiCost x₀ xbar χ₀' ω' T
+
+/-- **`def:GAS` for the estimator of `ℙ_T`**: `ℙ_T` has a solution for all
+`x(0)`, `x̄₀`, `T`, and a class-`KL` function `β` bounds
+`‖x(T) − x̂(T|T)‖₂ ≤ β(‖x(0) − x̄₀‖₂, T)` for every solution, with
+`x(T) = A^T x(0)`. -/
+def IsGASPT : Prop :=
+  (∀ (x₀ xbar : Fin n → ℝ) (T : ℕ), ∃ χ₀ ω, S.SolvesPT x₀ xbar T χ₀ ω) ∧
+    ∃ β : KLFun, ∀ (x₀ xbar : Fin n → ℝ) (T : ℕ) (χ₀ : Fin n → ℝ)
+      (ω : ℕ → Fin m → ℝ), S.SolvesPT x₀ xbar T χ₀ ω →
+        norm₂ (S.A ^ T *ᵥ x₀ - S.chiTraj χ₀ ω T) ≤ β (norm₂ (x₀ - xbar)) T
+
+/-- The optimizer satisfies the constraint of `ℙ_T`. -/
+lemma chiFeasible_chiOpt (x₀ xbar : Fin n → ℝ) (T : ℕ) :
+    S.ChiFeasible xbar (S.chiOpt x₀ xbar T) := by
+  obtain ⟨z, hz⟩ := (S.feasible_iff_range _ _).mp (S.optInit_feasible (x₀ - xbar) T)
+  refine ⟨-z, ?_⟩
+  rw [mulVec_neg, ← hz, chiOpt]
+  abel
+
+/-- **`lem:exist` in the paper's variables**: the optimizer
+`(x̂(0|T), ŵ(·|T))` solves `ℙ_T`. -/
+theorem solvesPT_chiOpt (x₀ xbar : Fin n → ℝ) (T : ℕ) :
+    S.SolvesPT x₀ xbar T (S.chiOpt x₀ xbar T) (S.chiOptCtrl x₀ xbar T) := by
+  refine ⟨S.chiFeasible_chiOpt x₀ xbar T, fun χ₀' ω' hfeas' => ?_⟩
+  rw [S.chiCost_chiOpt]
+  exact S.value_le_chiCost hfeas' ω' T
+
+/-- **Every solution of `ℙ_T` ends at the optimizer**: the estimation error
+`x(T) − χ(T)` of a solution is the optimal terminal error of the error
+coordinates, `optTerm (x(0) − x̄₀) T`. -/
+theorem sub_chiTraj_eq_optTerm {x₀ xbar χ₀ : Fin n → ℝ} {ω : ℕ → Fin m → ℝ} {T : ℕ}
+    (h : S.SolvesPT x₀ xbar T χ₀ ω) :
+    S.A ^ T *ᵥ x₀ - S.chiTraj χ₀ ω T = S.optTerm (x₀ - xbar) T := by
+  -- a solution attains the value, so it is the optimizer (uniqueness)
+  have hmin : S.chiCost x₀ xbar χ₀ ω T = S.value (x₀ - xbar) T := by
+    refine le_antisymm ?_ (S.value_le_chiCost h.1 ω T)
+    rw [← S.chiCost_chiOpt]
+    exact h.2 _ _ (S.chiFeasible_chiOpt x₀ xbar T)
+  obtain ⟨hinit, hnoise⟩ := S.chiOpt_unique h.1 hmin
+  -- and its error trajectory is the optimal one: `x(0) − x̂(0|T) = ê(0|T)`
+  have hinit_error : x₀ - χ₀ = S.optInit (x₀ - xbar) T := by
+    rw [hinit, chiOpt]
+    abel
+  rw [S.sub_chiTraj_eq_traj, hinit_error, optTerm]
+  exact S.errLQ.traj_congr _ hnoise
+
+/-- `def:GAS` posed on `ℙ_T` is `IsGAS`, the bound on the optimizer. -/
+theorem isGASPT_iff_isGAS : S.IsGASPT ↔ S.IsGAS := by
+  constructor
+  · -- read the bound at `x(0) = a`, `x̄₀ = 0`, on the optimizer
+    rintro ⟨_, β, hβ⟩
+    refine ⟨β, fun T a => ?_⟩
+    have hbound := hβ a 0 T _ _ (S.solvesPT_chiOpt a 0 T)
+    rwa [S.sub_chiTraj_eq_optTerm (S.solvesPT_chiOpt a 0 T), sub_zero] at hbound
+  · rintro ⟨β, hβ⟩
+    refine ⟨fun x₀ xbar T => ⟨_, _, S.solvesPT_chiOpt x₀ xbar T⟩,
+      β, fun x₀ xbar T χ₀ ω h => ?_⟩
+    rw [S.sub_chiTraj_eq_optTerm h]
+    exact hβ T (x₀ - xbar)
+
+/-- **`prop:tvkf`** (`def:GAS` on the estimator of `ℙ_T`): the time-varying
+linear optimal estimator is asymptotically stable if and only if C1 and C2
+hold. -/
+theorem prop_tvkf_PT : S.IsGASPT ↔ S.IsDetectable ∧ S.PriorKerDisjointUUC :=
+  S.isGASPT_iff_isGAS.trans S.prop_tvkf_optimizer
 
 /-- **`prop:tvkf`**, the paper's literal headline: the time-varying
 Kalman filter is asymptotically stable iff C1 ∧ C2. -/

@@ -31,14 +31,14 @@ The intersection of the null space of $`\Sigma_0` and the unstable, uncontrollab
 
 :::
 
-:::proposition "prop:tvkf" (lean := "Estimation.GeneralSystem.prop_tvkf") (uses := "def:C1, def:C2, def:GAS:kf") (parent := "main") (tags := "paper")
+:::proposition "prop:tvkf" (lean := "Estimation.GeneralSystem.prop_tvkf_PT") (uses := "def:C1, def:C2, def:GAS") (parent := "main") (tags := "paper")
 *Proposition 1 (Time-varying estimator stability).*
 
 The time-varying linear optimal estimator is asymptotically stable if and only if C1 and C2 hold.
 
 :::
 
-:::proof "prop:tvkf" (uses := "def:GAS, def:GAS:sigma, def:Kinf, def:Mk, def:PT:cost, def:PT:feasible, def:PT:value, def:isDetectable, def:isSchurStable, def:modQ, eq:gramian, eq:quadbound, eq:quadbound:lower, eq:rangebound, fact:detect-inj, it:zlim, it:zlim:ctrl, lem:exist, lem:exist:unique, lem:semiPT, prop:modQgas, prop:tvkfQuns, thm:schur-pow-decay")
+:::proof "prop:tvkf" (uses := "def:GAS:sigma, def:Kinf, def:PT:cost, def:PT:feasible, def:PT:value, def:isDetectable, def:isSchurStable, def:modQ, eq:gramian, eq:quadbound, eq:quadbound:lower, eq:rangebound, fact:detect-inj, it:zlim, it:zlim:ctrl, lem:exist, lem:exist:unique, prop:modQgas, prop:tvkfQuns, thm:schur-pow-decay")
 Taken together {bpref "prop:modQgas"}[Proposition 8] and {bpref "prop:tvkfQuns"}[Proposition 11] establish that the time-varying linear estimator is asymptotically stable if C1 and C2 hold, establishing their sufficiency. The hypotheses of {bpref "prop:modQgas"}[Proposition 8] hold for the $`Q`-function constructed in the proof of {bpref "prop:tvkfQuns"}[Proposition 11] in Section VI: for each $`j`, $`Q(j\mid k)` is a continuous function of $`\xhat(0\mid k), \what(0\mid k), \ldots, \what(j-1\mid k)`, which converge as $`k\tends\infty` by Proposition 12.{bpref "it:zlim"}[1], so the horizon limits $`Q(j\mid\infty)` exist. To establish necessity of C1, note that (Allan et al., 2021, Proposition 2.6) establishes that detectability (C1) is necessary for asymptotic stability, even for general nonlinear systems, subsuming the linear case considered here.
 
 Next we show that not C2 also implies that the time-varying Kalman filter is not asymptotically stable. Consider an unstabilizable system partitioned into orthogonal stabilizability canonical form as in (3). Not C2 implies there exists a witness $`\xi = (0,\xi_2)`, $`\xi_2 \neq 0` lying in the intersection between the null space of $`\Sigma_0` and the unstable, uncontrollable subspace of $`(A,G)`. Choose $`x(0)=0` and $`\ox_0=-\xi`, so the prior error $`x(0)-\ox_0` is the witness itself. Note also that C1 and not C2 force $`C\neq0`. Failure of C2 implies $`n_2\ge1`, while $`C=0` would make every mode of the nonempty block $`A_2` unobservable. Since the eigenvalues of $`A_2` lie on or outside the unit circle, this contradicts C1. For the considered nominal case, the choice $`x(0)=0` gives $`x(k)=0` and $`y(k)=0` for all $`k`, so the estimate error is $`x(k)-\xhat(k)=-\xhat(k)` and the residuals of $`\mathbb{P}_T` are $`\vhat(k\mid T)=-C\xhat(k\mid T)`. The estimator is asymptotically stable only if $`\xhat(k)\rightarrow0`. We show that the pinned component forces $`V_T^0` to grow at least linearly, while $`V_T^0` is bounded above by the cumulative squared estimate. It follows that $`\xhat(k)` has nonvanishing average energy.
@@ -76,18 +76,5 @@ Combining (18) and (19) gives
 $$`\liminf_{T\to\infty} \frac{1}{T} \sum_{k=0}^{T-1}\|\xhat(k)\|^2 \geq \frac{c_g}{c_y} \tag{20}`
 
 i.e., the running average of $`\|\xhat(k)\|^2` is bounded away from zero. By Cesàro convergence, $`\|\xhat(k)\|^2\rightarrow0 \Rightarrow (1/T)\sum_{k=0}^{T-1}\|\xhat(k)\|^2\rightarrow0`. However, (20) gives $`(1/T)\sum_{k=0}^{T-1}\|\xhat(k)\|^2\not\rightarrow0`, hence $`\xhat(k)\not\rightarrow0`. Since $`x(k)=0`, the estimate error $`x(k)-\xhat(k)` does not converge to zero, and C2 is therefore also necessary for asymptotic stability, and we have established {bpref "prop:tvkf"}[Proposition 1].
-
-:::
-
-:::proposition "prop:tvkf:kl" (lean := "Estimation.GeneralSystem.prop_tvkf_kl") (uses := "def:C1, def:C2, def:Mk") (parent := "main") (tags := "paper")
-*Time-varying estimator stability, KL form.*
-_From {bpref "prop:tvkf"}[Proposition 1]._
-
-The time-varying linear optimal estimator is asymptotically stable if and only if C1 and C2 hold.
-
-:::
-
-:::proof "prop:tvkf:kl" (uses := "def:GAS, def:GAS:kf, def:GAS:kl, def:GAS:sigma, def:Kinf, def:PT:cost, def:PT:feasible, def:PT:value, def:isDetectable, def:isSchurStable, def:modQ, eq:gramian, eq:quadbound, eq:quadbound:lower, eq:rangebound, fact:detect-inj, it:zlim, it:zlim:ctrl, lem:exist, lem:exist:unique, lem:semiPT, prop:modQgas, prop:tvkf, prop:tvkfQuns, thm:schur-pow-decay")
-See the proof of {bpref "prop:tvkf"}[Proposition 1].
 
 :::

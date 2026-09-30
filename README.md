@@ -15,13 +15,12 @@ the unstable, uncontrollable subspace of (A, G) only at the origin,
 `PriorKerDisjointUUC`) hold.
 
 ```lean
-#check @Estimation.GeneralSystem.prop_tvkf
-#check @Estimation.GeneralSystem.prop_tvkf_kl
+#check @Estimation.GeneralSystem.prop_tvkf_PT
 ```
 
 | paper | result | Lean |
 |---|---|---|
-| `prop:tvkf` | proposition: Time-varying estimator stability | `Estimation.GeneralSystem.prop_tvkf`, `Estimation.GeneralSystem.prop_tvkf_kl` |
+| `prop:tvkf` | proposition: Time-varying estimator stability | `Estimation.GeneralSystem.prop_tvkf_PT` |
 | `lem:semiPT` | lemma: Semidefinite initial variance | `Estimation.GeneralSystem.optTerm_eq_kfErrTrans_mulVec` |
 | `lem:exist` | lemma: Existence and Uniqueness of Solution to ℙ_T | `Estimation.GeneralSystem.exists_isMinOn_cost`, `Estimation.GeneralSystem.eq_opt_of_cost_eq_value` |
 | `lem:unibounded` | lemma: Uniformly bounded value function and convergence | `Estimation.GeneralSystem.exists_value_bound_C2`, `Estimation.GeneralSystem.tendsto_value`, `Estimation.GeneralSystem.tendsto_lastStage` |
@@ -40,7 +39,7 @@ the unstable, uncontrollable subspace of (A, G) only at the origin,
 
 ## Axioms
 
-`Check.lean` prints the axioms used by the two root theorems. For each, the expected output is `[propext, Classical.choice, Quot.sound]`: Lean's three primitive axioms and nothing else.
+`Check.lean` prints the axioms used by the root theorem. The expected output is `[propext, Classical.choice, Quot.sound]`: Lean's three primitive axioms and nothing else.
 
 **The Jordan normal form.** Mathlib does not currently provide a Jordan normal form. The paper uses it in the proof of `eq:gramian`; the formalization states it as the Lean language evaluation suite's accepted statement (a Jordan-chain basis of ℂⁿ for an endomorphism, with block sizes and eigenvalues) and proves it from the [Linear Algebra Done Right formalization](https://github.com/rkirov/linear-algebra-done-right-lean) (Axler, Theorem 8.46), which LeanForControl pins as a git dependency through [a fork](https://github.com/titusswsquah/linear-algebra-done-right-lean/tree/leanforcontrol-v4.33.1) that adds proof-only fixes for Lean v4.33.1. The statement and the bridge proof are in LeanForControl, in `LeanForControl/LinearSystems/Spectral/Jordan.lean`.
 
@@ -48,9 +47,9 @@ the unstable, uncontrollable subspace of (A, G) only at the origin,
 
 The repository carries an entry for the [Palomar registry](https://palomar-registry.org) at its root:
 
-* `Challenge.lean` states the main theorem, `KalmanStability.GeneralSystem.prop_tvkf` and its KL form `prop_tvkf_kl`, together with every definition they need, over Mathlib alone and under the formalization's names;
-* `Solution.lean` proves both by transporting them to the formalization's `Estimation.GeneralSystem.prop_tvkf` and `prop_tvkf_kl`;
-* `comparator.json` selects the two theorems and permits only Lean's three primitive axioms;
+* `Challenge.lean` states the main theorem, `KalmanStability.GeneralSystem.prop_tvkf`, together with every definition it needs, over Mathlib alone and under the formalization's names: the estimator is the solution of the paper's problem ℙ_T, and stability is the paper's KL definition;
+* `Solution.lean` proves it by transporting it to the formalization's `Estimation.GeneralSystem.prop_tvkf_PT`;
+* `comparator.json` selects the theorem and permits only Lean's three primitive axioms;
 * `formalization.yaml` is the registry metadata.
 
 The entry passes the [comparator](https://github.com/leanprover/comparator) check locally. It cannot be submitted yet: Palomar requires the repository and every package in `lake-manifest.json` to be public on GitHub, and LeanForControl is not yet public. It will be submitted once LeanForControl is published and this repository requires it from its public URL.
@@ -68,7 +67,7 @@ This repository holds the paper's own Lean: its statements, in the paper's notat
 ```sh
 lake exe cache get               # Mathlib's prebuilt artifacts
 lake build                       # LeanForControl, the 6 modules here and the Palomar entry; minutes
-lake env lean Check.lean         # prints the axioms of the two root theorems
+lake env lean Check.lean         # prints the axioms of the root theorem
 ```
 
 `lake build` also compiles LeanForControl and its pinned Linear Algebra Done Right dependency from source (they have no prebuilt cache); this adds a few minutes the first time.
@@ -126,7 +125,7 @@ The first build can take a while because doc-gen4 also generates documentation f
 - `http://localhost:8000/` — the index over all modules;
 - `http://localhost:8000/TVKF/Headline.html` — one module,
   every declaration in file order;
-- `http://localhost:8000/find/#doc/Estimation.GeneralSystem.prop_tvkf` — one declaration by name.
+- `http://localhost:8000/find/#doc/Estimation.GeneralSystem.prop_tvkf_PT` — one declaration by name.
 
 The pages need a web server: the search and the `find` redirect are
 JavaScript.
