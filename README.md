@@ -62,7 +62,7 @@ The formalization follows the paper's arguments closely, but the two presentatio
 
 Lean `leanprover/lean4:v4.33.1`, Mathlib `0df444a360` (v4.33.1).
 
-This repository holds the paper's own Lean: its statements, in the paper's notation, and the proofs that follow the paper's arguments. The general results those proofs use (linear systems, the estimation problem, the matrix facts) come from the LeanForControl library, which `lakefile.toml` requires at tag `v0.4.0` (commit `13d586dc80`) from `tquah@jbrhub:/git/tquah/LeanForControl`. LeanForControl is not yet public, so until it is published this repository builds only for people with access to it.
+This repository holds the paper's own Lean: its statements, in the paper's notation, and the proofs that follow the paper's arguments. The general results those proofs use (linear systems, the estimation problem, the matrix facts) come from the LeanForControl library, which `lakefile.toml` requires at tag `v0.4.3` (commit `62337db7c5`) from `tquah@jbrhub:/git/tquah/LeanForControl`. LeanForControl is not yet public, so until it is published this repository builds only for people with access to it.
 
 ```sh
 lake exe cache get               # Mathlib's prebuilt artifacts

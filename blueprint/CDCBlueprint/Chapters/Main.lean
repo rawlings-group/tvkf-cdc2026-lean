@@ -22,6 +22,8 @@ The system, the two conditions on it, and the main result.
 
 $`(A,C)` is detectable.
 
+_API docs:_ [`Estimation.GeneralSystem.IsDetectable`](api/#doc/Estimation.GeneralSystem.IsDetectable)
+
 :::
 
 :::definition "def:C2" (lean := "Estimation.GeneralSystem.PriorKerDisjointUUC") (parent := "main") (tags := "paper")
@@ -29,12 +31,16 @@ $`(A,C)` is detectable.
 
 The intersection of the null space of $`\Sigma_0` and the unstable, uncontrollable subspace of $`(A,G)` is zero.
 
+_API docs:_ [`Estimation.GeneralSystem.PriorKerDisjointUUC`](api/#doc/Estimation.GeneralSystem.PriorKerDisjointUUC)
+
 :::
 
 :::proposition "prop:tvkf" (lean := "Estimation.GeneralSystem.prop_tvkf_PT") (uses := "def:C1, def:C2, def:GAS") (parent := "main") (tags := "paper")
 *Proposition 1 (Time-varying estimator stability).*
 
 The time-varying linear optimal estimator is asymptotically stable if and only if C1 and C2 hold.
+
+_API docs:_ [`Estimation.GeneralSystem.prop_tvkf_PT`](api/#doc/Estimation.GeneralSystem.prop_tvkf_PT)
 
 :::
 

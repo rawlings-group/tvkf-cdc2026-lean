@@ -12,7 +12,7 @@ maxSynthPendingDepth = 3
 [[require]]
 name = "LeanForControl"
 git = "tquah@jbrhub:/git/tquah/LeanForControl"
-rev = "v0.4.0"
+rev = "v0.4.3"
 
 [[lean_lib]]
 name = "TVKF"

@@ -1,6 +1,7 @@
 import VersoManual
 import VersoBlueprint.PreviewManifest
 import CDCBlueprint.Blueprint
+import CDCBlueprint.ApiDocs
 
 open Verso Doc
 open Verso.Genre Manual
@@ -17,3 +18,4 @@ def main (args : List String) : IO UInt32 :=
     args
     (extensionImpls := by exact extension_impls%)
     (config := { extraHead := #[hideDocstrings] })
+    (extraSteps := [CDCBlueprint.ApiDocs.emit])

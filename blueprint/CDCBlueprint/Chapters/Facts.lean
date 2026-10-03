@@ -22,6 +22,8 @@ The preliminary facts of the paper's appendix, and the infinite-horizon problem.
 
 Let $`V(x) = \tfrac12 x'Hx + x'd + f` with $`H > 0`. Then $`\min_x V(x)` has the unique solution $`x^0 = -H^{-1}d`, and for all $`x \in \bbR^n` $$`V(x) = V(x^0) + \tfrac12\norm{x - x^0}_H^2 \tag{21}`
 
+_API docs:_ [`Matrix.PosDef.quadratic_min_le_and_eq_iff`](api/#doc/Matrix.PosDef.quadratic_min_le_and_eq_iff)
+
 :::
 
 :::proof "eq:quadmin" (uses := "eq:quadmin:expand")
@@ -37,6 +39,8 @@ _From {bpref "eq:quadmin"}[Preliminary fact (21)]._
 
 $$`V(x) = V(x^0) + \tfrac12\norm{x - x^0}_H^2 \tag{21}`
 
+_API docs:_ [`Matrix.PosDef.quadratic_eq_min_add`](api/#doc/Matrix.PosDef.quadratic_eq_min_add)
+
 :::
 
 :::proof "eq:quadmin:expand"
@@ -48,6 +52,8 @@ See the proof of {bpref "eq:quadmin"}[Preliminary fact (21)].
 *Preliminary fact (22) (Quadratic form bound, upper).*
 
 A semidefinite matrix $`P \in \bbR^{n \times n}`, denoted, $`P \geq 0`, has a factorization $`P = U\Lambda U'` in which $`U` is orthogonal and $`\Lambda` is diagonal with real, non-negative elements. For all $`x \in \bbR^n` $$`\tag{22} \ulambda(P) \norm{x}^2 \leq x'Px \leq \olambda(P) \norm{x}^2` where $`\ulambda(P), \olambda(P) \geq 0` denote the smallest and largest eigenvalues of $`P`, respectively.
+
+_API docs:_ [`Matrix.quadForm_le_eigMax_dotProduct`](api/#doc/Matrix.quadForm_le_eigMax_dotProduct)
 
 :::
 
@@ -64,6 +70,8 @@ _From {bpref "eq:quadbound"}[Preliminary fact (22)]._
 
 $$`\tag{22} \ulambda(P) \norm{x}^2 \leq x'Px \leq \olambda(P) \norm{x}^2`
 
+_API docs:_ [`Matrix.eigMin_dotProduct_le_quadForm`](api/#doc/Matrix.eigMin_dotProduct_le_quadForm)
+
 :::
 
 :::proof "eq:quadbound:lower"
@@ -76,6 +84,8 @@ See the proof of {bpref "eq:quadbound"}[Preliminary fact (22)].
 
 The pseudoinverse of $`P \geq 0` is $`P^\dagger = U \Lambda^\dagger U'`, in which $`\Lambda^\dagger` is diagonal with $`\Lambda^\dagger_{ii} = 1/\Lambda_{ii}` if $`\Lambda_{ii} > 0` and $`\Lambda^\dagger_{ii} = 0` otherwise, so that the range of $`P^\dagger` is the same as the range of $`P`, i.e., $`\mc{R}(P^\dagger) = \mc{R}(P)`. For all $`x \in \mc{R}(P)` $$`\tag{23} \norm{x}^2 \leq \olambda(P) \, x' P^\dagger x`
 
+_API docs:_ [`Matrix.PosSemidef.dotProduct_le_eigMax_mul_quadForm_symmPinv`](api/#doc/Matrix.PosSemidef.dotProduct_le_eigMax_mul_quadForm_symmPinv)
+
 :::
 
 :::proof "eq:rangebound"
@@ -87,6 +97,8 @@ The pseudoinverse of $`P \geq 0` is $`P^\dagger = U \Lambda^\dagger U'`, in whic
 *Preliminary fact (24) (Stabilizing feedback with bounded infinite-horizon cost).*
 
 An infinite horizon linear-quadratic problem for the system $`x^+ = Ax + Bu`, $`x(0)=x_0` with $`(A,B)` stabilizable and stage cost $`\ell_R(x,u)=\tfrac12(\norm{x}_{\tQ}^2 + \norm{u}_{\tR}^2)` with $`\tQ \geq 0`, $`\tR>0`, admits a stabilizing feedback law $`u=Kx`, i.e., $`A+BK` is Schur, and this feedback has bounded infinite horizon cost $$`V_{R,\infty}^0 \eqbyd \sum_{j=0}^\infty \ell_R(x(j), u(j)) = \tfrac12 x_0' S x_0 \leq c_c \norm{x_0}^2 \tag{24}` for all $`x_0 \in \bbR^n`, with $`c_c = \tfrac12 \olambda(S)`, where $`S \geq 0` is the unique solution of the Lyapunov equation $$`S - (A+BK)'S(A+BK) = \tQ + K'\tR K` which exists because $`A+BK` is Schur.
+
+_API docs:_ [`LinearSystems.LQSystem.eq_cc`](api/#doc/LinearSystems.LQSystem.eq_cc)
 
 :::
 
@@ -103,6 +115,8 @@ _From {bpref "eq:cc"}[Preliminary fact (24)]._
 
 An infinite horizon linear-quadratic problem for the system $`x^+ = Ax + Bu`, $`x(0)=x_0` with $`(A,B)` stabilizable and stage cost $`\ell_R(x,u)=\tfrac12(\norm{x}_{\tQ}^2 + \norm{u}_{\tR}^2)` with $`\tQ \geq 0`, $`\tR>0`, admits a stabilizing feedback law $`u=Kx`, i.e., $`A+BK` is Schur
 
+_API docs:_ [`LinearSystems.exists_isSchurStable_add_mul`](api/#doc/LinearSystems.exists_isSchurStable_add_mul)
+
 :::
 
 :::proof "eq:cc:gain"
@@ -117,6 +131,8 @@ Let $`S_0 = \{0\}` and $`S_{j+1} = \{x : Ax \in S_j + \mc{R}(B)\}`, the states t
 
 If $`(A,C)` is detectable, then for the linear system $`\tx^+ = A\tx + G\tw`, $`\ty = C\tx`, there exists a quadratic IOSS-Lyapunov function $`V_\io(\tx)=\tfrac12\tx'P\tx` with $`P>0` and constants $`a_1,a_2,a_3,c_1,c_2>0` satisfying (Cai and Teel, 2008) $$`a_1\|\tx\|^2 \leq V_\io(\tx) \leq a_2\|\tx\|^2 \tag{25}` and $$`V_\io(\tx^+) - V_\io(\tx) \leq -a_3\|\tx\|^2 + c_1\|\tw\|^2 + c_2\|\ty\|^2 \tag{26}`
 
+_API docs:_ [`LinearSystems.exists_ioss_lyapunov_euclid`](api/#doc/LinearSystems.exists_ioss_lyapunov_euclid)
+
 :::
 
 :::proof "eq:iioss-bounds" (uses := "def:isSchurStable, fact:detect-inj, thm:schur-pow-decay")
@@ -130,6 +146,8 @@ The paper cites Cai and Teel (2008). The formalization takes $`L` with $`A - LC`
 *Preliminary fact (27) (Polynomial sampling lower bound).*
 
 Let $`q` be a polynomial of degree at most $`d` with complex coefficients. Then $$`\begin{gather*}\sum_{k=0}^{T-1}|q(k)|^2 \geq \gamma_d\,T\,|q(0)|^2, \quad T\geq1 \tag{27} \\ \gamma_d:=\frac{1}{2^{2d+2}(2d+1)^2}\end{gather*}`
+
+_API docs:_ [`Polynomial.polySamplingConst_mul_le_sum_sq_norm_eval`](api/#doc/Polynomial.polySamplingConst_mul_le_sum_sq_norm_eval)
 
 :::
 
@@ -151,6 +169,8 @@ It remains to convert $`H` into $`T`. For $`T\geq2(D+2)` we have $`2(T-D-2)\geq 
 
 Let $`B` be a complex square matrix with every eigenvalue satisfying $`|\lambda|\geq1`. Then there exists $`c_B>0`, depending only on $`B`, such that $$`W_T := \sum_{k=0}^{T-1}(B^k)^*B^k \succeq c_B\,T I, \qquad T\geq1 \tag{30}` In particular, $`\ulambda(W_T)\to\infty`.
 
+_API docs:_ [`LinearSystems.gramian_growth_jordan_norm₂`](api/#doc/LinearSystems.gramian_growth_jordan_norm₂)
+
 :::
 
 :::proof "eq:gramian" (uses := "eq:polysample, jordan-normal-form")
@@ -170,6 +190,8 @@ _Supporting: not stated in the paper._
 
 Every complex square matrix $`B` can be written $`B = \Xi J \Xi^{-1}` with $`\Xi` invertible and $`J` block diagonal, each block of the form $`\lambda I + N` with $`N` the nilpotent shift.
 
+_API docs:_ [`LinearSystems.JordanNormalForm.jordan_normal_form`](api/#doc/LinearSystems.JordanNormalForm.jordan_normal_form)
+
 :::
 
 :::proof "jordan-normal-form"
@@ -183,6 +205,8 @@ A standard result of linear algebra, used in the paper's proof of {bpref "eq:gra
 Consider state estimation problem $`\bbP_T` in {bpref "lem:semiPT"}[Lemma 4] with $`\Sigma_0\geq 0`. {bpref "it:zlim"}[item 1] and {bpref "it:Vlim"}[item 3] hold under assumption C2 alone; {bpref "it:xTT"}[item 2] additionally requires detectability (C1).
 
 The following limits exist $$`\begin{align*}\xhat(0 \mid \infty) &\eqbyd \lim_{T \rightarrow \infty} \xhat(0 \mid T) \\ \what(j \mid \infty) &\eqbyd \lim_{T \rightarrow \infty} \what(j \mid T)\end{align*}` the second for every fixed $`j \geq 0`, with the limit taken over $`T \geq j+1`. Define $`\whatseq_\infty \eqbyd (\what(j\mid\infty))_{j\geq 0}`.
+
+_API docs:_ [`Estimation.GeneralSystem.tendsto_optInit`](api/#doc/Estimation.GeneralSystem.tendsto_optInit)
 
 :::
 
@@ -209,6 +233,8 @@ Consider state estimation problem $`\bbP_T` in {bpref "lem:semiPT"}[Lemma 4] wit
 
 The following limits exist $$`\begin{align*}\xhat(0 \mid \infty) &\eqbyd \lim_{T \rightarrow \infty} \xhat(0 \mid T) \\ \what(j \mid \infty) &\eqbyd \lim_{T \rightarrow \infty} \what(j \mid T)\end{align*}` the second for every fixed $`j \geq 0`, with the limit taken over $`T \geq j+1`. Define $`\whatseq_\infty \eqbyd (\what(j\mid\infty))_{j\geq 0}`.
 
+_API docs:_ [`Estimation.GeneralSystem.tendsto_optCtrl`](api/#doc/Estimation.GeneralSystem.tendsto_optCtrl)
+
 :::
 
 :::proof "it:zlim:ctrl" (uses := "def:PT:value, eq:quadbound:lower, eq:quadmin, eq:quadmin:expand, eq:rangebound, lem:unibounded, lem:unibounded:conv")
@@ -223,6 +249,8 @@ Consider state estimation problem $`\bbP_T` in {bpref "lem:semiPT"}[Lemma 4] wit
 
 $`\xhat(T \mid T) - \xhat(T \mid \infty) \rightarrow 0` as $`T \rightarrow \infty`, where $`\xhat(\cdot \mid \infty)` is the trajectory generated by $`(\xhat(0 \mid \infty), \whatseq_\infty)`.
 
+_API docs:_ [`Estimation.GeneralSystem.tendsto_optTerm_sub_limTraj`](api/#doc/Estimation.GeneralSystem.tendsto_optTerm_sub_limTraj)
+
 :::
 
 :::proof "it:xTT" (uses := "def:PT:value, eq:iioss-bounds, eq:quadbound:lower, eq:quadmin, eq:quadmin:expand, eq:rangebound, it:zlim, it:zlim:ctrl, lem:unibounded:conv")
@@ -236,6 +264,8 @@ The paper proves Proposition 12 as a whole; its proof is under {bpref "it:zlim"}
 Consider state estimation problem $`\bbP_T` in {bpref "lem:semiPT"}[Lemma 4] with $`\Sigma_0\geq 0`. {bpref "it:zlim"}[item 1] and {bpref "it:Vlim"}[item 3] hold under assumption C2 alone; {bpref "it:xTT"}[item 2] additionally requires detectability (C1).
 
 The infinite horizon cost function defined by $$`\begin{gather*}V_\infty(\chi(0), \omegaseq_\infty) \eqbyd \tfrac12\norm{\chi(0)-\ox_0}_{\Sigma_0^{\dagger}}^2 \\ \qquad + \tfrac12\sum_{j=0}^\infty \big(\norm{\omega(j)}_{Q^{-1}}^2 + \norm{\nu(j)}_{R^{-1}}^2\big) \\ \text{subject to~} \chi^+ = A \chi + G \omega, \quad y = C\chi + \nu,\\ U_2'(\chi(0)-\ox_0) = 0\end{gather*}` satisfies $$`V_\infty(\xhat( 0\mid \infty), \whatseq_\infty) = V^0_\infty` where $`V^0_\infty \eqbyd \lim_{T\rightarrow \infty} V^0_T`.
+
+_API docs:_ [`Estimation.GeneralSystem.prop_infhor_Vlim`](api/#doc/Estimation.GeneralSystem.prop_infhor_Vlim)
 
 :::
 

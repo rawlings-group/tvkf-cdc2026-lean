@@ -23,6 +23,8 @@ _From {bpref "lem:semiPT"}[Lemma 4]._
 
 $$`\begin{gather*}\min_{\chi(0), \omegaseq_T} V_T \eqbyd \ell_x(\chi(0)-\ox_0) + \sum_{k=0}^{T-1} \ell(\omega(k),\nu(k))\\ \text{subject to~} \chi^+ = A \chi + G \omega, \quad y = C\chi + \nu,\\ U_2'(\chi(0)-\ox_0) = 0\end{gather*}`
 
+_API docs:_ [`Estimation.GeneralSystem.cost`](api/#doc/Estimation.GeneralSystem.cost)
+
 :::
 
 :::definition "def:PT:feasible" (lean := "Estimation.GeneralSystem.Feasible") (parent := "opt") (tags := "paper")
@@ -30,6 +32,8 @@ $$`\begin{gather*}\min_{\chi(0), \omegaseq_T} V_T \eqbyd \ell_x(\chi(0)-\ox_0) +
 _From {bpref "lem:semiPT"}[Lemma 4]._
 
 $$`\begin{gather*}\min_{\chi(0), \omegaseq_T} V_T \eqbyd \ell_x(\chi(0)-\ox_0) + \sum_{k=0}^{T-1} \ell(\omega(k),\nu(k))\\ \text{subject to~} \chi^+ = A \chi + G \omega, \quad y = C\chi + \nu,\\ U_2'(\chi(0)-\ox_0) = 0\end{gather*}`
+
+_API docs:_ [`Estimation.GeneralSystem.Feasible`](api/#doc/Estimation.GeneralSystem.Feasible)
 
 :::
 
@@ -39,12 +43,16 @@ _From {bpref "lem:semiPT"}[Lemma 4]._
 
 $$`\begin{gather*}\min_{\chi(0), \omegaseq_T} V_T \eqbyd \ell_x(\chi(0)-\ox_0) + \sum_{k=0}^{T-1} \ell(\omega(k),\nu(k))\\ \text{subject to~} \chi^+ = A \chi + G \omega, \quad y = C\chi + \nu,\\ U_2'(\chi(0)-\ox_0) = 0\end{gather*}`
 
+_API docs:_ [`Estimation.GeneralSystem.value`](api/#doc/Estimation.GeneralSystem.value)
+
 :::
 
 :::lemma_ "lem:semiPT" (lean := "Estimation.GeneralSystem.optTerm_eq_kfErrTrans_mulVec") (uses := "def:Mk, def:PT:cost, def:PT:feasible, lem:exist") (parent := "opt") (tags := "paper")
 *Lemma 4 (Semidefinite initial variance).*
 
 The time-varying Kalman filter with semidefinite initial variance $`\Sigma_0 \geq 0` has a one-to-one correspondence with the optimization problem $`\bbP_T` defined as $$`\begin{gather*}\min_{\chi(0), \omegaseq_T} V_T \eqbyd \ell_x(\chi(0)-\ox_0) + \sum_{k=0}^{T-1} \ell(\omega(k),\nu(k))\\ \text{subject to~} \chi^+ = A \chi + G \omega, \quad y = C\chi + \nu,\\ U_2'(\chi(0)-\ox_0) = 0\end{gather*}`
+
+_API docs:_ [`Estimation.GeneralSystem.optTerm_eq_kfErrTrans_mulVec`](api/#doc/Estimation.GeneralSystem.optTerm_eq_kfErrTrans_mulVec)
 
 :::
 
@@ -61,6 +69,8 @@ _Supporting: not stated in the paper._
 
 Fix a horizon $`T` and add to $`\bbP_T` the terminal constraint $`\chi(T) = \xi`. The problem is feasible exactly when $`\xi = \xhat(T) + \Sigma(T) z` for some $`z`, where $`\xhat(T)` and $`\Sigma(T)` are the estimate and variance of the time-varying Kalman filter, and its optimal value is then $`V_T^0 + \tfrac12 z'\Sigma(T) z`.
 
+_API docs:_ [`Estimation.GeneralSystem.isLeast_arrivalCosts`](api/#doc/Estimation.GeneralSystem.isLeast_arrivalCosts)
+
 :::
 
 :::proof "lem:arrival"
@@ -72,6 +82,8 @@ By induction on $`T`. The cost at horizon $`T+1` with $`\chi(T+1) = \xi` is the 
 *Lemma 5 (Existence and Uniqueness of Solution to $`\bbP_T`).*
 
 The optimal value $`V_T^0` of $`\bbP_T` exists and its minimizer is unique for all $`A,G,C` and $`Q>0`, $`R>0`, $`\Sigma_0\geq0`.
+
+_API docs:_ [`Estimation.GeneralSystem.exists_isMinOn_cost`](api/#doc/Estimation.GeneralSystem.exists_isMinOn_cost)
 
 :::
 
@@ -86,6 +98,8 @@ _From {bpref "lem:exist"}[Lemma 5]._
 
 The optimal value $`V_T^0` of $`\bbP_T` exists and its minimizer is unique for all $`A,G,C` and $`Q>0`, $`R>0`, $`\Sigma_0\geq0`.
 
+_API docs:_ [`Estimation.GeneralSystem.eq_opt_of_cost_eq_value`](api/#doc/Estimation.GeneralSystem.eq_opt_of_cost_eq_value)
+
 :::
 
 :::proof "lem:exist:unique" (uses := "eq:quadmin, eq:quadmin:expand")
@@ -98,12 +112,16 @@ See the proof of {bpref "lem:exist"}[Lemma 5].
 
 $$`\begin{align*}\ehat(k) &= M(k) \ehat(0) \tag{7}\\ M(k) &= \big(A-L(k-1)C\big) \cdots \big(A-L(0)C\big),\, M(0) = I_n \tag{8}\end{align*}`
 
+_API docs:_ [`Estimation.GeneralSystem.kfErrTrans`](api/#doc/Estimation.GeneralSystem.kfErrTrans)
+
 :::
 
 :::lemma_ "lem:unibounded" (lean := "Estimation.GeneralSystem.exists_value_bound_C2") (uses := "def:C2, def:PT:value") (parent := "opt") (tags := "paper")
 *Lemma 6 (Uniformly bounded value function and convergence).*
 
 Given C2 and nominal measurements, the solution of $`\bbP_T` exists and its optimal value is uniformly bounded above for all $`T \geq 0`, i.e., there exists $`c_v \geq 0` such that the following holds for all $`x(0), \ox_0 \in \bbR^n` and $`T \geq 0` $$`V_T^0 \leq c_v \norm{x(0) - \ox_0}^2` The sequence $`\big(V_T^0\big)_{T \geq 0}` converges, $`V_\infty^0` exists, and $$`\lim_{T \rightarrow \infty} \ell(\what(T \mid T+1), \vhat(T \mid T+1)) = 0 \tag{10}`
+
+_API docs:_ [`Estimation.GeneralSystem.exists_value_bound_C2`](api/#doc/Estimation.GeneralSystem.exists_value_bound_C2)
 
 :::
 
@@ -132,6 +150,8 @@ _From {bpref "lem:unibounded"}[Lemma 6]._
 
 The sequence $`\big(V_T^0\big)_{T \geq 0}` converges, $`V_\infty^0` exists
 
+_API docs:_ [`Estimation.GeneralSystem.tendsto_value`](api/#doc/Estimation.GeneralSystem.tendsto_value)
+
 :::
 
 :::proof "lem:unibounded:conv" (uses := "def:PT:cost, def:PT:feasible, lem:exist, lem:unibounded")
@@ -144,6 +164,8 @@ See the proof of {bpref "lem:unibounded"}[Lemma 6].
 _From {bpref "lem:unibounded"}[Lemma 6]._
 
 $$`\lim_{T \rightarrow \infty} \ell(\what(T \mid T+1), \vhat(T \mid T+1)) = 0 \tag{10}`
+
+_API docs:_ [`Estimation.GeneralSystem.tendsto_lastStage`](api/#doc/Estimation.GeneralSystem.tendsto_lastStage)
 
 :::
 

@@ -23,6 +23,8 @@ _Supporting: not stated in the paper._
 
 A function $`\mu : [0,\infty) \to [0,\infty)` is a $`\mc{K}_\infty`-function if it is continuous, strictly increasing, zero at zero and unbounded.
 
+_API docs:_ [`LinearSystems.KinfFun`](api/#doc/LinearSystems.KinfFun)
+
 :::
 
 :::definition "def:modQ" (lean := "Estimation.GeneralSystem.IsModQ") (uses := "def:Kinf, def:PT:cost, def:PT:feasible, lem:exist") (parent := "qfun") (tags := "paper")
@@ -32,12 +34,16 @@ A function $`Q(j~\mid~k)` is a modified $`Q`-function if there exist $`\mc{K}_\i
 
 for all $`x(0)`, $`\ox_0`, and $`k\in\bbI_{\geq0}`, with $`0\leq j\leq k` in (12) and $`0\leq j\leq k-1` in (13).
 
+_API docs:_ [`Estimation.GeneralSystem.IsModQ`](api/#doc/Estimation.GeneralSystem.IsModQ)
+
 :::
 
 :::proposition "prop:modQgas" (lean := "Estimation.GeneralSystem.isGAS_of_modQ_kinf") (uses := "def:C1, def:C2, def:GAS, def:Kinf, def:modQ") (parent := "qfun") (tags := "paper")
 *Proposition 8 (Modified $`Q`-function and GAS).*
 
 Suppose C1 and C2 hold. If the optimal linear time-varying state estimator admits a modified $`Q`-function for which the horizon limits $`Q(j\mid\infty)\eqbyd \lim_{k\tends\infty}Q(j\mid k)` exist for all $`j\ge0`, then it is GAS.
+
+_API docs:_ [`Estimation.GeneralSystem.isGAS_of_modQ_kinf`](api/#doc/Estimation.GeneralSystem.isGAS_of_modQ_kinf)
 
 :::
 
@@ -64,12 +70,16 @@ An estimator is GAS (classical) if
 1. For every $`\eps>0`, there exists $`\delta>0` such that for all $`x(0)` and $`\ox_0` satisfying $`\norm{x(0) - \ox_0} \leq \delta` the following holds for all $`k \geq 0` $$`\norm{x(k)-\xhat(k)} \leq \eps`
 2. For all $`x(0)` and $`\ox_0` $$`\lim_{k \tends \infty} \norm{x(k)-\xhat(k)} = 0`
 
+_API docs:_ [`Estimation.GeneralSystem.IsClassicalGAS`](api/#doc/Estimation.GeneralSystem.IsClassicalGAS)
+
 :::
 
 :::definition "def:GAS" (lean := "Estimation.GeneralSystem.IsGASPT, Estimation.GeneralSystem.IsGAS") (uses := "def:PT:cost, def:PT:feasible, lem:exist") (parent := "qfun") (tags := "paper")
 *Definition 10 (GAS estimation).*
 
 An estimator is GAS if there exists a $`\mc{KL}`-function $`\beta(\cdot)` such that $$`\norm{x(k)-\xhat(k)} \leq \beta(\norm{x(0) - \ox_0}, k)` for all $`x(0), \ox_0 \in \bbR^n` and all $`k \geq 0`.
+
+_API docs:_ [`Estimation.GeneralSystem.IsGASPT`](api/#doc/Estimation.GeneralSystem.IsGASPT), [`Estimation.GeneralSystem.IsGAS`](api/#doc/Estimation.GeneralSystem.IsGAS)
 
 :::
 
@@ -79,6 +89,8 @@ _Supporting: not stated in the paper._
 
 An estimator is GAS in $`\sigma`-form if there is a sequence $`\sigma(k) \tends 0` with $`\norm{x(k)-\xhat(k)} \leq \sigma(k)\norm{x(0)-\ox_0}` for all $`x(0)`, $`\ox_0` and $`k \geq 0`. For a linear estimator this is equivalent to {bpref "def:GAS"}[Definition 10].
 
+_API docs:_ [`Estimation.GeneralSystem.IsGASsigma`](api/#doc/Estimation.GeneralSystem.IsGASsigma)
+
 :::
 
 :::definition "def:GAS:kl" (lean := "Estimation.GeneralSystem.IsGASkl") (uses := "def:PT:cost, def:PT:feasible, lem:exist") (parent := "qfun") (tags := "supporting")
@@ -86,6 +98,8 @@ An estimator is GAS in $`\sigma`-form if there is a sequence $`\sigma(k) \tends 
 _Supporting: not stated in the paper._
 
 For a linear estimator, the $`\mc{KL}`-function of {bpref "def:GAS"}[Definition 10] can be taken as $`\beta(r,k) = \alpha(k)\,r` with $`\alpha` nonincreasing and $`\alpha(k) \tends 0`.
+
+_API docs:_ [`Estimation.GeneralSystem.IsGASkl`](api/#doc/Estimation.GeneralSystem.IsGASkl)
 
 :::
 
@@ -95,12 +109,16 @@ _Supporting: not stated in the paper._
 
 The time-varying Kalman filter is GAS if there is a sequence $`\sigma(k) \tends 0` with $`\norm{M(k)\ehat(0)} \leq \sigma(k)\norm{\ehat(0)}` for all $`k \geq 0` and every initial estimate error $`\ehat(0) = x(0)-\ox_0`, where $`M(k)` is the error transition (8). The formalization also states {bpref "prop:tvkf"}[Proposition 1] in this form, through {bpref "lem:semiPT"}[Lemma 4].
 
+_API docs:_ [`Estimation.GeneralSystem.IsGASkf`](api/#doc/Estimation.GeneralSystem.IsGASkf)
+
 :::
 
 :::proposition "prop:tvkfQuns" (lean := "Estimation.GeneralSystem.modQfun_isModQ") (uses := "def:C1, def:C2, def:Kinf, def:PT:cost, def:PT:feasible, def:PT:value, def:modQ, lem:exist") (parent := "qfun") (tags := "paper")
 *Proposition 11.*
 
 The time-varying Kalman filter admits a modified $`Q`-function if C1 and C2 hold. Moreover, the $`\mc{K}_\infty`-functions $`\mu_0(\cdot)`, $`\mu_1(\cdot)`, $`\mu_3(\cdot)` may be taken as quadratic functions.
+
+_API docs:_ [`Estimation.GeneralSystem.modQfun_isModQ`](api/#doc/Estimation.GeneralSystem.modQfun_isModQ)
 
 :::
 

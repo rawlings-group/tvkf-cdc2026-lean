@@ -23,6 +23,8 @@ _Supporting: not stated in the paper._
 
 The pair $`(A,C)` is detectable if every eigenvector $`v` of $`A` whose eigenvalue $`\mu` satisfies $`|\mu| \geq 1` has $`Cv \neq 0`: every mode on or outside the unit circle is observable.
 
+_API docs:_ [`LinearSystems.IsDetectable`](api/#doc/LinearSystems.IsDetectable)
+
 :::
 
 :::definition "def:isStabilizable" (lean := "LinearSystems.IsStabilizable") (uses := "def:isDetectable") (parent := "support") (tags := "supporting")
@@ -30,6 +32,8 @@ The pair $`(A,C)` is detectable if every eigenvector $`v` of $`A` whose eigenval
 _Supporting: not stated in the paper._
 
 The pair $`(A,B)` is stabilizable if $`(A',B')` is detectable: no left eigenvector $`w` of $`A` whose eigenvalue $`\mu` satisfies $`|\mu| \geq 1` has $`w'B = 0`.
+
+_API docs:_ [`LinearSystems.IsStabilizable`](api/#doc/LinearSystems.IsStabilizable)
 
 :::
 
@@ -39,6 +43,8 @@ _Supporting: not stated in the paper._
 
 A square matrix $`A` is Schur if every eigenvalue $`\mu` of $`A` satisfies $`|\mu| < 1`.
 
+_API docs:_ [`LinearSystems.IsSchurStable`](api/#doc/LinearSystems.IsSchurStable)
+
 :::
 
 :::theorem "lem:isSchurStable-iff-spectralRadius" (lean := "LinearSystems.isSchurStable_iff_spectralRadius_lt_one") (uses := "def:isSchurStable") (parent := "support") (tags := "supporting")
@@ -46,6 +52,8 @@ A square matrix $`A` is Schur if every eigenvalue $`\mu` of $`A` satisfies $`|\m
 _Supporting: not stated in the paper._
 
 A square matrix is Schur if and only if its spectral radius is less than one.
+
+_API docs:_ [`LinearSystems.isSchurStable_iff_spectralRadius_lt_one`](api/#doc/LinearSystems.isSchurStable_iff_spectralRadius_lt_one)
 
 :::
 
@@ -60,6 +68,8 @@ _Supporting: not stated in the paper._
 
 If $`A` is Schur, there are $`c > 0` and $`\rho \in (0,1)` with $`\norm{A^k} \leq c\,\rho^k` for all $`k \geq 0`.
 
+_API docs:_ [`LinearSystems.IsSchurStable.exists_norm_pow_le`](api/#doc/LinearSystems.IsSchurStable.exists_norm_pow_le)
+
 :::
 
 :::proof "thm:schur-pow-decay"
@@ -72,6 +82,8 @@ Pick $`\rho` with $`\rho(A) < \rho < 1`. By Gelfand's formula $`\norm{A^k}^{1/k}
 _Supporting: not stated in the paper._
 
 If $`(A,C)` is detectable, there is $`L` such that $`A - LC` is Schur.
+
+_API docs:_ [`LinearSystems.exists_isSchurStable_sub_mul`](api/#doc/LinearSystems.exists_isSchurStable_sub_mul)
 
 :::
 

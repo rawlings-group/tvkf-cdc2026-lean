@@ -31,6 +31,8 @@ arrow from one result to another means that the Lean statement or proof of
 the second uses the first. The paper's notation is collected on the next
 page.
 
+The [Lean API documentation](api/) has a page for every Lean declaration named here, with its type, its docstring and a link to its source; each node links to the pages of its own declarations.
+
 {include 0 CDCBlueprint.Chapters.Notation}
 {include 0 CDCBlueprint.Chapters.Main}
 {include 0 CDCBlueprint.Chapters.Optimization}
