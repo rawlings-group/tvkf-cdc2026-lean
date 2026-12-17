@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Lean API docs</title>
+<script>
+const docs = new URL("https://sites.engineering.ucsb.edu/~jbraw/software/lean/tvkf-cdc2026-lean/docs/", new URL("../", location.href));
+const target = location.hash.startsWith("#doc/") ? new URL("find/" + location.hash, docs) : docs;
+location.replace(target.href);
+</script></head>
+<body><noscript><p>The Lean API docs are at <a href="https://sites.engineering.ucsb.edu/~jbraw/software/lean/tvkf-cdc2026-lean/docs/">https://sites.engineering.ucsb.edu/~jbraw/software/lean/tvkf-cdc2026-lean/docs/</a>.</p></noscript></body></html>

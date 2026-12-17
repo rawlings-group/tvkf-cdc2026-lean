@@ -1,0 +1,617 @@
+{"99":
+ "<code>Matrix.eigMax.{u_1} {ι : Type u_1} [Fintype ι] [DecidableEq ι] {P : Matrix ι ι ℝ} (hP : P.IsHermitian) : ℝ</code><span class=\"sep\"></span><code class=\"docstring\">`λ̄(P)`: the largest eigenvalue (junk `0` for an empty index). </code>",
+ "98":
+ "<code>Matrix.IsHermitian.{u_1, u_4} {α : Type u_1} {n : Type u_4} [Star α] (A : Matrix n n α) : Prop</code><span class=\"sep\"></span><code class=\"docstring\">A matrix is Hermitian if it is equal to its conjugate transpose. On the reals, this definition\ncaptures symmetric matrices. </code>",
+ "97": "<code>P.IsHermitian</code>",
+ "96":
+ "<code>Matrix.quadForm_le_eigMax_dotProduct.{u_1} {ι : Type u_1} [Fintype ι] [DecidableEq ι] {P : Matrix ι ι ℝ}\n  (hP : P.IsHermitian) (x : ι → ℝ) : P.quadForm x ≤ Matrix.eigMax hP * x ⬝ᵥ x</code><span class=\"sep\"></span><code class=\"docstring\">**Rayleigh upper bound**: `x'Px ≤ λ̄(P)‖x‖₂²` for symmetric `P`. </code>",
+ "95":
+ "<code>HSub.hSub.{u, v, w} {α : Type u} {β : Type v} {γ : outParam (Type w)} [self : HSub α β γ] : α → β → γ</code><span class=\"sep\"></span><code class=\"docstring\">`a - b` computes the difference of `a` and `b`.\nThe meaning of this notation is type-dependent.\n* For natural numbers, this operator saturates at 0: `a - b = 0` when `a ≤ b`. \n\nConventions for notations in identifiers:\n\n * The recommended spelling of `-` in identifiers is `sub` (when used as a binary operator).</code>",
+ "94":
+ "<code>Matrix.PosDef.quadratic_eq_min_add.{u_1} {ι : Type u_1} [Fintype ι] [DecidableEq ι] {H : Matrix ι ι ℝ} (hH : H.PosDef)\n  (d : ι → ℝ) (f : ℝ) (x : ι → ℝ) :\n  H.quadForm x / 2 + d ⬝ᵥ x + f =\n    H.quadForm (-H⁻¹.mulVec d) / 2 + d ⬝ᵥ -H⁻¹.mulVec d + f + H.quadForm (x - -H⁻¹.mulVec d) / 2</code><span class=\"sep\"></span><code class=\"docstring\">Completion of squares: for `H &gt; 0` the quadratic `V(x) = ½x'Hx + d'x + f` satisfies\n`V(x) = V(x⁰) + ½‖x − x⁰‖²_H` at `x⁰ = −H⁻¹d`. </code>",
+ "93":
+ "<code>dotProduct.{v, u_2} {m : Type u_2} {α : Type v} [Fintype m] [Mul α] [AddCommMonoid α] (v w : m → α) : α</code><span class=\"sep\"></span><code class=\"docstring\">`dotProduct v w` is the sum of the entrywise products `v i * w i`.\n\nSee also `dotProductEquiv`. </code>",
+ "92":
+ "<code>HDiv.hDiv.{u, v, w} {α : Type u} {β : Type v} {γ : outParam (Type w)} [self : HDiv α β γ] : α → β → γ</code><span class=\"sep\"></span><code class=\"docstring\">`a / b` computes the result of dividing `a` by `b`.\nThe meaning of this notation is type-dependent.\n* For most types like `Nat`, `Int`, `Rat`, `Real`, `a / 0` is defined to be `0`.\n* For `Nat`, `a / b` rounds downwards.\n* For `Int`, `a / b` rounds downwards if `b` is positive or upwards if `b` is negative.\n  It is implemented as `Int.ediv`, the unique function satisfying\n  `a % b + b * (a / b) = a` and `0 ≤ a % b &lt; natAbs b` for `b ≠ 0`.\n  Other rounding conventions are available using the functions\n  `Int.fdiv` (floor rounding) and `Int.tdiv` (truncation rounding).\n* For `Float`, `a / 0` follows the IEEE 754 semantics for division,\n  usually resulting in `inf` or `nan`. \n\nConventions for notations in identifiers:\n\n * The recommended spelling of `/` in identifiers is `div`.</code>",
+ "91":
+ "<code>Inv.inv.{u} {α : Type u} [self : Inv α] : α → α</code><span class=\"sep\"></span><code class=\"docstring\">`a⁻¹` computes the inverse of `a`.\nThe meaning of this notation is type-dependent. \n\nConventions for notations in identifiers:\n\n * The recommended spelling of `⁻¹` in identifiers is `inv`.</code>",
+ "90":
+ "<code>Neg.neg.{u} {α : Type u} [self : Neg α] : α → α</code><span class=\"sep\"></span><code class=\"docstring\">`-a` computes the negative or opposite of `a`.\nThe meaning of this notation is type-dependent. \n\nConventions for notations in identifiers:\n\n * The recommended spelling of `-` in identifiers is `neg` (when used as a unary operator).</code>",
+ "9":
+ "<code>Iff (a b : Prop) : Prop</code><span class=\"sep\"></span><code class=\"docstring\">If and only if, or logical bi-implication. `a ↔ b` means that `a` implies `b` and vice versa.\nBy `propext`, this implies that `a` and `b` are equal and hence any expression involving `a`\nis equivalent to the corresponding expression with `b` instead.\n\n\nConventions for notations in identifiers:\n\n * The recommended spelling of `↔` in identifiers is `iff`.\n\n * The recommended spelling of `&lt;-&gt;` in identifiers is `iff` (prefer `↔` over `&lt;-&gt;`).</code>",
+ "89": "<code>ι → ℝ</code>",
+ "88":
+ "<code>Matrix.PosDef.{u_2, u_3} {n : Type u_2} {R : Type u_3} [Ring R] [PartialOrder R] [StarRing R] (M : Matrix n n R) : Prop</code><span class=\"sep\"></span><code class=\"docstring\">A matrix `M : Matrix n n R` is positive definite if it is Hermitian\nand `xᴴMx` is greater than zero for all nonzero `x`. </code>",
+ "87": "<code>H.PosDef</code>",
+ "86": "<code>Matrix ι ι ℝ</code>",
+ "85":
+ "<code>DecidableEq.{u} (α : Sort u) : Sort (max 1 u)</code><span class=\"sep\"></span><code class=\"docstring\">Propositional equality is `Decidable` for all elements of a type.\n\nIn other words, an instance of `DecidableEq α` is a means of deciding the proposition `a = b` is\nfor all `a b : α`.\n</code>",
+ "84":
+ "<code>Fintype.{u_4} (α : Type u_4) : Type u_4</code><span class=\"sep\"></span><code class=\"docstring\">`Fintype α` means that `α` is finite, i.e. there are only\nfinitely many distinct elements of type `α`. The evidence of this\nis a finset `elems` (a list up to permutation without duplicates),\ntogether with a proof that everything of type `α` is in the list. </code>",
+ "83": "<code>Type u_1</code>",
+ "82":
+ "<code>Matrix.PosDef.quadratic_min_le_and_eq_iff.{u_1} {ι : Type u_1} [Fintype ι] [DecidableEq ι] {H : Matrix ι ι ℝ}\n  (hH : H.PosDef) (d : ι → ℝ) (f : ℝ) (x : ι → ℝ) :\n  H.quadForm (-H⁻¹.mulVec d) / 2 + d ⬝ᵥ -H⁻¹.mulVec d + f ≤ H.quadForm x / 2 + d ⬝ᵥ x + f ∧\n    (H.quadForm x / 2 + d ⬝ᵥ x + f = H.quadForm (-H⁻¹.mulVec d) / 2 + d ⬝ᵥ -H⁻¹.mulVec d + f ↔ x = -H⁻¹.mulVec d)</code><span class=\"sep\"></span><code class=\"docstring\">**Minimum of a strictly convex quadratic**: for `H &gt; 0` the quadratic\n`V(x) = ½x'Hx + d'x + f` attains its minimum at the unique point `x⁰ = −H⁻¹d`. </code>",
+ "81":
+ "<code>LinearSystems.KinfFun.quadratic (c : ℝ) (hc : 0 &lt; c) : LinearSystems.KinfFun</code><span class=\"sep\"></span><code class=\"docstring\">The quadratic class-K∞ function `r ↦ c·r²` (`c &gt; 0`). </code>",
+ "80":
+ "<code>Estimation.GeneralSystem.modQfun {n m p : ℕ} (S : Estimation.GeneralSystem n m p) (P : Matrix (Fin n) (Fin n) ℝ) (ρ : ℝ)\n  (a : Fin n → ℝ) (j k : ℕ) : ℝ</code><span class=\"sep\"></span><code class=\"docstring\">**The paper's Q-function, named**: `Q(j|k) = Z(j|k) + V_io(x̂(j|k) − x(j))`\nwith `Z(j|k) = V⁰_∞ − V⁰(j|k)` and the IOSS-Lyapunov energy `V_io = ½x̃'Px̃`\nrescaled by `ρ` (the proof of `prop:tvkfQuns`), for a given matrix `P` and\nscale `ρ`. `modQfun_isModQ` chooses `P` (the IOSS matrix of C1) and `ρ`\n(the paper's two rescalings) and proves the three `def:modQ` bounds;\n`modQfun_conv` proves, for every `P` and `ρ`, that the horizon limits\n`Q(j|∞)` exist — the sentence the paper's proof of `prop:tvkf` carries. </code>",
+ "8":
+ "<code>Estimation.GeneralSystem.IsGASPT {n m p : ℕ} (S : Estimation.GeneralSystem n m p) : Prop</code><span class=\"sep\"></span><code class=\"docstring\">**`def:GAS` for the estimator of `ℙ_T`**: `ℙ_T` has a solution for all\n`x(0)`, `x̄₀`, `T`, and a class-`KL` function `β` bounds\n`‖x(T) − x̂(T|T)‖₂ ≤ β(‖x(0) − x̄₀‖₂, T)` for every solution, with\n`x(T) = A^T x(0)`. </code>",
+ "79": "<code>0 &lt; cd</code>",
+ "78": "<code>0 &lt; cl</code>",
+ "77":
+ "<code>LT.lt.{u} {α : Type u} [self : LT α] : α → α → Prop</code><span class=\"sep\"></span><code class=\"docstring\">The less-than relation: `x &lt; y` \n\nConventions for notations in identifiers:\n\n * The recommended spelling of `&lt;` in identifiers is `lt`.</code>",
+ "76": "<code>0 &lt; c₀</code>",
+ "75": "<code>Matrix (Fin n) (Fin n) ℝ</code>",
+ "74":
+ "<code>Estimation.GeneralSystem.modQfun_isModQ {n m p : ℕ} (S : Estimation.GeneralSystem n m p) (hC1 : S.IsDetectable)\n  (hC2 : S.PriorKerDisjointUUC) :\n  ∃ P ρ c₀ cl cd,\n    ∃ (hc₀ : 0 &lt; c₀) (hcl : 0 &lt; cl) (hcd : 0 &lt; cd),\n      S.IsModQ (S.modQfun P ρ) (LinearSystems.KinfFun.quadratic c₀ hc₀) (LinearSystems.KinfFun.quadratic cl hcl)\n        (LinearSystems.KinfFun.quadratic cd hcd)</code><span class=\"sep\"></span><code class=\"docstring\">**`prop:tvkfQuns`** (general coordinates): under C1 ∧ C2 the optimal\nestimator admits a modified Q-function (`def:modQ`, `IsModQ`) with\nquadratic `K∞`-functions. The Lean exhibits the paper's Q-function\n`modQfun P ρ` for the IOSS matrix `P` of C1 and the paper's rescaling\n`ρ = ρ₂ρ₁`, with `μ₀(r) = c₀r²`, `μ₁(r) = c_l r²`, `μ₃(r) = c_d r²`\n(`modQfun_bounds`). The existential corollary is the private\n`exists_modQ_tvkfQuns` (paper-statement fidelity; the proof path uses\nthis witness-exposing form directly). </code>",
+ "73":
+ "<code>Estimation.GeneralSystem.IsGASkf {n m p : ℕ} (S : Estimation.GeneralSystem n m p) : Prop</code><span class=\"sep\"></span><code class=\"docstring\">GAS of the time-varying Kalman filter: the σ-form for the recursive\nfilter error `ê(k) = M(k)ê(0)`. </code>",
+ "72":
+ "<code>Estimation.GeneralSystem.IsGASkl {n m p : ℕ} (S : Estimation.GeneralSystem n m p) : Prop</code><span class=\"sep\"></span><code class=\"docstring\">The `KL`-form of GAS with an antitone rate: `β(r,k) = α(k)·r` for an\n`L`-function `α`. </code>",
+ "71":
+ "<code>Estimation.GeneralSystem.IsGASsigma {n m p : ℕ} (S : Estimation.GeneralSystem n m p) : Prop</code><span class=\"sep\"></span><code class=\"docstring\">The σ-form of GAS: a rate `σ(k) → 0` with\n`‖x(k) − x̂(k)‖₂ ≤ σ(k)‖x(0) − x̄₀‖₂`. </code>",
+ "70":
+ "<code>Estimation.GeneralSystem.IsClassicalGAS {n m p : ℕ} (S : Estimation.GeneralSystem n m p) : Prop</code><span class=\"sep\"></span><code class=\"docstring\">**`def:classicalGAS`**: (1) for every `ε &gt; 0` there is `δ &gt; 0` with\n`‖x(k) − x̂(k)‖ ≤ ε` for all `k` whenever `‖x(0) − x̄₀‖ ≤ δ`; (2)\n`‖x(k) − x̂(k)‖ → 0` for all `x(0), x̄₀`. </code>",
+ "7":
+ "<code>Estimation.GeneralSystem.prop_tvkf_PT {n m p : ℕ} (S : Estimation.GeneralSystem n m p) :\n  S.IsGASPT ↔ S.IsDetectable ∧ S.PriorKerDisjointUUC</code><span class=\"sep\"></span><code class=\"docstring\">**`prop:tvkf`** (`def:GAS` on the estimator of `ℙ_T`): the time-varying\nlinear optimal estimator is asymptotically stable if and only if C1 and C2\nhold. </code>",
+ "69":
+ "<code>Estimation.GeneralSystem.IsGAS {n m p : ℕ} (S : Estimation.GeneralSystem n m p) : Prop</code><span class=\"sep\"></span><code class=\"docstring\">Global asymptotic stability of the optimal estimator: there is a\nclass-`KL` function `β` with `‖x(k) − x̂(k)‖₂ ≤ β(‖x(0) − x̄₀‖₂, k)`, in the\nEuclidean norm `norm₂`. </code>",
+ "68":
+ "<code>∀ (a : Fin n → ℝ) (j : ℕ), ∃ L, Filter.Tendsto (fun k =&gt; Q a j k) Filter.atTop (nhds L)</code>",
+ "67": "<code>S.IsModQ Q μ₀ μ₁ μ₃</code>",
+ "66": "<code>S.IsDetectable</code>",
+ "65":
+ "<code>Estimation.GeneralSystem.isGAS_of_modQ_kinf {n m p : ℕ} (S : Estimation.GeneralSystem n m p) (hC1 : S.IsDetectable)\n  (hC2 : S.PriorKerDisjointUUC) (Q : (Fin n → ℝ) → ℕ → ℕ → ℝ) (μ₀ μ₁ μ₃ : LinearSystems.KinfFun)\n  (hQ : S.IsModQ Q μ₀ μ₁ μ₃)\n  (hconv : ∀ (a : Fin n → ℝ) (j : ℕ), ∃ L, Filter.Tendsto (fun k =&gt; Q a j k) Filter.atTop (nhds L)) : S.IsGAS</code><span class=\"sep\"></span><code class=\"docstring\">**`prop:modQgas`** (`def:modQ` literal, general `K∞` functions;\n`def:GAS` conclusion) — **the paper's KL proof, on `M(k)`**: the\nconvergence core (`tendsto_optTerm_of_modQ`) gives `x̂(j|j) → x(j)`,\nread on the filter error `ê(k) = M(k)ê(0)` through `lem:semiPT`; the\nstandard-basis columns give `M(k) → 0`; the uniform bound `M̄` and\n`α(k) = sup_{j≥k}‖M(j)‖₂` give `‖ê(k)‖₂ ≤ α(k)‖ê(0)‖₂ = β(‖ê(0)‖₂, k)`\n— every norm the paper's Euclidean one.\nThe horizon limits `Q(j|∞)` (`hconv`) are the proposition's hypothesis;\nunder its standing hypotheses C1 ∧ C2 the rollout limits `x̂(j|k) → x̂(j|∞)`\n(`it:zlim`) and the diagonal transfer `x̂(T|T) − x̂(T|∞) → 0` (`it:xTT`)\nare `prop:infhor`, invoked inside the proof as the paper's proof does;\n`eq:QunsInitUB` is part of the `def:modQ` package and is used only by the\nclassical argument (`classicalGAS_of_modQ`). </code>",
+ "64": "<code>(Fin n → ℝ) → ℕ → ℕ → ℝ</code>",
+ "63":
+ "<code>Estimation.GeneralSystem.IsModQ {n m p : ℕ} (S : Estimation.GeneralSystem n m p) (Q : (Fin n → ℝ) → ℕ → ℕ → ℝ)\n  (μ₀ μ₁ μ₃ : LinearSystems.KinfFun) : Prop</code><span class=\"sep\"></span><code class=\"docstring\">**`def:modQ`**: `Q` is a modified Q-function with comparison functions\n`μ₀ μ₁ μ₃ ∈ K∞` if `eq:QunsInitUB` (`Q(0|k) ≤ μ₀(‖x(0) − x̄₀‖)`),\n`eq:QunsLBUB` (`μ₁(‖x(j) − x̂(j|k)‖) ≤ Q(j|k)` for `0 ≤ j ≤ k`) and\n`eq:QunsDecrease` (`Q(j+1|k) ≤ Q(j|k) − μ₃(‖x(j) − x̂(j|k)‖)` for\n`0 ≤ j ≤ k−1`) hold for all `x(0)`, `x̄₀` (`a = x(0) − x̄₀`) and `k`. </code>",
+ "62":
+ "<code class=\"docstring\">A type universe. `Type ≡ Type 0`, `Type u ≡ Sort (u + 1)`. </code>",
+ "61":
+ "<code>LinearSystems.KinfFun : Type</code><span class=\"sep\"></span><code class=\"docstring\">A class-K∞ function: class K and unbounded. </code>",
+ "60":
+ "<code>LinearSystems.ClassKFun : Type</code><span class=\"sep\"></span><code class=\"docstring\">A class-K function: continuous on `[0, ∞)`, strictly increasing\nthere, and zero at zero. (Values off `[0, ∞)` are junk.) </code>",
+ "6":
+ "<code>Estimation.GeneralSystem.PriorKerDisjointUUC {n m p : ℕ} (S : Estimation.GeneralSystem n m p) : Prop</code><span class=\"sep\"></span><code class=\"docstring\">The kernel of the prior `Σ₀` meets the unstable, uncontrollable\nsubspace of `(A, G)` only at the origin. </code>",
+ "59":
+ "<code>∀ (M : ℝ), ∃ r, 0 ≤ r ∧ M ≤ self.toFun r</code><span class=\"sep\"></span><code class=\"docstring\">Unbounded: every level `M` is reached at some `r ≥ 0`. </code>",
+ "58":
+ "<code>ContinuousOn.{u_1, u_2} {X : Type u_1} {Y : Type u_2} [TopologicalSpace X] [TopologicalSpace Y] (f : X → Y)\n  (s : Set X) : Prop</code><span class=\"sep\"></span><code class=\"docstring\">A function between topological spaces is continuous on a subset `s`\nwhen it's continuous at every point of `s` within `s`. </code>",
+ "57":
+ "<code>Set.Ici.{u_1} {α : Type u_1} [Preorder α] (b : α) : Set α</code><span class=\"sep\"></span><code class=\"docstring\">`Ici a` is the left-closed right-infinite interval $[a, ∞)$. </code>",
+ "56":
+ "<code>StrictMonoOn.{u, v} {α : Type u} {β : Type v} [Preorder α] [Preorder β] (f : α → β) (s : Set α) : Prop</code><span class=\"sep\"></span><code class=\"docstring\">A function `f` is strictly monotone on `s` if, for all `a, b ∈ s`, `a &lt; b` implies\n`f a &lt; f b`. </code>",
+ "55":
+ "<code>LinearSystems.ClassKFun.toFun (self : LinearSystems.ClassKFun) : ℝ → ℝ</code><span class=\"sep\"></span><code class=\"docstring\">The underlying real function. </code>",
+ "54": "<code>LinearSystems.KinfFun</code>",
+ "53":
+ "<code>Estimation.GeneralSystem.stageCost {n m p : ℕ} (S : Estimation.GeneralSystem n m p) (e₀ : Fin n → ℝ) (ω : ℕ → Fin m → ℝ)\n  (k : ℕ) : ℝ</code><span class=\"sep\"></span><code class=\"docstring\">One stage cost `½(‖ω(k)‖²_{Q⁻¹} + ‖C e(k)‖²_{R⁻¹})` of the error system. </code>",
+ "52":
+ "<code>Estimation.GeneralSystem.tendsto_lastStage {n m p : ℕ} (S : Estimation.GeneralSystem n m p)\n  (hC2 : S.PriorKerDisjointUUC) (a : Fin n → ℝ) :\n  Filter.Tendsto (fun T =&gt; S.stageCost (S.optInit a (T + 1)) (S.optNoise a (T + 1)) T) Filter.atTop (nhds 0)</code><span class=\"sep\"></span><code class=\"docstring\">**`eq:ellT`** under C2: the final optimal stage cost\n`ℓ(ŵ(T|T+1), v̂(T|T+1))` tends to zero. </code>",
+ "51":
+ "<code>Estimation.GeneralSystem.valueLim {n m p : ℕ} (S : Estimation.GeneralSystem n m p) (a : Fin n → ℝ) : ℝ</code><span class=\"sep\"></span><code class=\"docstring\">The limiting value `V∞⁰(a) = sup_T V⁰_T(a)` (the junk value `0` of\n`iSup` when the values are unbounded). </code>",
+ "50":
+ "<code>nhds.{u_3} {X : Type u_3} [TopologicalSpace X] (x : X) : Filter X</code><span class=\"sep\"></span><code class=\"docstring\">A set is called a neighborhood of `x` if it contains an open set around `x`. The set of all\nneighborhoods of `x` forms a filter, the neighborhood filter at `x`, is here defined as the\ninfimum over the principal filters of all open sets containing `x`. </code>",
+ "5":
+ "<code class=\"docstring\">The universe of propositions. `Prop ≡ Sort 0`.\n\nEvery proposition is propositionally equal to either `True` or `False`. </code>",
+ "49":
+ "<code>Filter.atTop.{u_3} {α : Type u_3} [Preorder α] : Filter α</code><span class=\"sep\"></span><code class=\"docstring\">`atTop` is the filter representing the limit `→ ∞` on an ordered set.\nIt is generated by the collection of up-sets `{b | a ≤ b}`.\n(The preorder need not have a top element for this to be well defined,\nand indeed is trivial when a top element `x` exists, i.e., it coincides with `pure x`.) </code>",
+ "48":
+ "<code>Filter.Tendsto.{u_1, u_2} {α : Type u_1} {β : Type u_2} (f : α → β) (l₁ : Filter α) (l₂ : Filter β) : Prop</code><span class=\"sep\"></span><code class=\"docstring\">`Filter.Tendsto` is the generic \"limit of a function\" predicate.\n`Tendsto f l₁ l₂` asserts that for every `l₂` neighborhood `a`,\nthe `f`-preimage of `a` is an `l₁` neighborhood. </code>",
+ "47":
+ "<code>Estimation.GeneralSystem.tendsto_value {n m p : ℕ} (S : Estimation.GeneralSystem n m p) (hC2 : S.PriorKerDisjointUUC)\n  (a : Fin n → ℝ) : Filter.Tendsto (fun T =&gt; S.value a T) Filter.atTop (nhds (S.valueLim a))</code><span class=\"sep\"></span><code class=\"docstring\">Under C2 the values converge to `valueLim` from below. </code>",
+ "46":
+ "<code>HPow.hPow.{u, v, w} {α : Type u} {β : Type v} {γ : outParam (Type w)} [self : HPow α β γ] : α → β → γ</code><span class=\"sep\"></span><code class=\"docstring\">`a ^ b` computes `a` to the power of `b`.\nThe meaning of this notation is type-dependent. \n\nConventions for notations in identifiers:\n\n * The recommended spelling of `^` in identifiers is `pow`.</code>",
+ "45":
+ "<code>Matrix.norm₂.{u_1} {ι : Type u_1} [Fintype ι] (x : ι → ℝ) : ℝ</code><span class=\"sep\"></span><code class=\"docstring\">The Euclidean norm `‖x‖₂ = √(x ⬝ᵥ x)` of a real vector. </code>",
+ "44": "<code>ℝ</code>",
+ "43": "<code>S.PriorKerDisjointUUC</code>",
+ "42":
+ "<code>Estimation.GeneralSystem.exists_value_bound_C2 {n m p : ℕ} (S : Estimation.GeneralSystem n m p)\n  (hC2 : S.PriorKerDisjointUUC) : ∃ c, 0 ≤ c ∧ ∀ (a : Fin n → ℝ) (T : ℕ), S.value a T ≤ c * Matrix.norm₂ a ^ 2</code><span class=\"sep\"></span><code class=\"docstring\">The C2-only uniform value bound, general coordinates\n(`lem:unibounded`), by the paper's route on the paper's canonical form:\nthe antistable coordinates are fully feasible under C2 (the `U₂/E₂`\nindependence argument), the candidate kills them, and a stabilizing\nfeedback on the paper's `(A₁, G₁, C₁)` bounds the remaining rollout\n(read off the orthonormal staircase, no decoupling congruence).\nThe bound is proved with the paper's constants exactly:\n`c_d = c_c‖[I  (U₁₂')†U₂₂']‖₂²`, `c_e = ‖[(U₁₂')†U₂₂' ; I]‖₂²/(2λ̲(Σ̃₀))`,\n`c_v = c_d + c_e`, exported as such with `c_v ≥ 0` — the paper's `c_v`\ncan vanish (`Σ₀ = 0` and a zero-cost stabilizable block), and since the\nthe lemma states `c_v ≥ 0`. </code>",
+ "41":
+ "<code>Matrix.{u, u', v} (m : Type u) (n : Type u') (α : Type v) : Type (max u u' v)</code><span class=\"sep\"></span><code class=\"docstring\">`Matrix m n R` is the type of matrices with entries in `R`, whose rows are indexed by `m`\nand whose columns are indexed by `n`. </code>",
+ "40":
+ "<code>Estimation.GeneralSystem.optNoise {n m p : ℕ} (S : Estimation.GeneralSystem n m p) (a : Fin n → ℝ) (T : ℕ) :\n  ℕ → Fin m → ℝ</code><span class=\"sep\"></span><code class=\"docstring\">The optimal noise `ŵ(·|T)`, normalized to `0` beyond the\nhorizon. </code>",
+ "4":
+ "<code>Estimation.GeneralSystem (n m p : ℕ) : Type</code><span class=\"sep\"></span><code class=\"docstring\">The general estimation data: dynamics, noise input, output, prior,\nand noise penalties. </code>",
+ "39":
+ "<code>Estimation.GeneralSystem.optInit {n m p : ℕ} (S : Estimation.GeneralSystem n m p) (a : Fin n → ℝ) (T : ℕ) : Fin n → ℝ</code><span class=\"sep\"></span><code class=\"docstring\">The optimal initial error `x(0) − x̂(0|T)`. </code>",
+ "38": "<code>S.cost a e₀ ω T = S.value a T</code>",
+ "37": "<code>S.Feasible a e₀</code>",
+ "36":
+ "<code>Estimation.GeneralSystem.eq_opt_of_cost_eq_value {n m p : ℕ} (S : Estimation.GeneralSystem n m p) {a e₀ : Fin n → ℝ}\n  {ω : ℕ → Fin m → ℝ} {T : ℕ} (hfeas : S.Feasible a e₀) (hmin : S.cost a e₀ ω T = S.value a T) :\n  e₀ = S.optInit a T ∧ ∀ k &lt; T, ω k = S.optNoise a T k</code><span class=\"sep\"></span><code class=\"docstring\">A feasible pair attaining the value agrees with the optimizer in\nboth components (noise on the horizon) — its stacked coordinates are the\nunique minimizer `ẑ_T`. </code>",
+ "35":
+ "<code>LE.le.{u} {α : Type u} [self : LE α] : α → α → Prop</code><span class=\"sep\"></span><code class=\"docstring\">The less-equal relation: `x ≤ y` \n\nConventions for notations in identifiers:\n\n * The recommended spelling of `≤` in identifiers is `le`.</code>",
+ "34": "<code>(Fin n → ℝ) × (ℕ → Fin m → ℝ)</code>",
+ "33":
+ "<code>Estimation.GeneralSystem.exists_isMinOn_cost {n m p : ℕ} (S : Estimation.GeneralSystem n m p) (a : Fin n → ℝ) (T : ℕ) :\n  ∃ q, S.Feasible a q.1 ∧ ∀ (e₀ : Fin n → ℝ) (ω : ℕ → Fin m → ℝ), S.Feasible a e₀ → S.cost a q.1 q.2 T ≤ S.cost a e₀ ω T</code><span class=\"sep\"></span><code class=\"docstring\">**Existence of the joint minimum**: the cost is continuous and\nradially unbounded in the `(α₁, ω̄_T)` coordinates, so Weierstrass\napplies. </code>",
+ "32":
+ "<code>Set.Nonempty.{u} {α : Type u} (s : Set α) : Prop</code><span class=\"sep\"></span><code class=\"docstring\">The property `s.Nonempty` expresses the fact that the set `s` is not empty. It should be used\nin theorem assumptions instead of `∃ x, x ∈ s` or `s ≠ ∅` as it gives access to a nice API thanks\nto the dot notation. </code>",
+ "31":
+ "<code>Matrix.quadForm.{u_1} {ι : Type u_1} [Fintype ι] (M : Matrix ι ι ℝ) (x : ι → ℝ) : ℝ</code><span class=\"sep\"></span><code class=\"docstring\">The quadratic form of a real matrix: `quadForm M x = x ⬝ᵥ (M *ᵥ x)`. </code>",
+ "30":
+ "<code>HMul.hMul.{u, v, w} {α : Type u} {β : Type v} {γ : outParam (Type w)} [self : HMul α β γ] : α → β → γ</code><span class=\"sep\"></span><code class=\"docstring\">`a * b` computes the product of `a` and `b`.\nThe meaning of this notation is type-dependent. \n\nConventions for notations in identifiers:\n\n * The recommended spelling of `*` in identifiers is `mul`.</code>",
+ "3": "<code>Estimation.GeneralSystem n m p</code>",
+ "29":
+ "<code>Estimation.GeneralSystem.arrivalValue {n m p : ℕ} (S : Estimation.GeneralSystem n m p) (a : Fin n → ℝ) : ℕ → ℝ</code><span class=\"sep\"></span><code class=\"docstring\">The accumulated innovation cost `½ Σ_{k&lt;T} ‖C·center(k)‖²_{S(k)⁻¹}`. </code>",
+ "28":
+ "<code>Estimation.GeneralSystem.dre {n m p : ℕ} (S : Estimation.GeneralSystem n m p) : ℕ → Matrix (Fin n) (Fin n) ℝ</code><span class=\"sep\"></span><code class=\"docstring\">The iterates of the Riccati difference equation from `Σ₀`: the filter Riccati iterates\nat the system's data, seeded at the prior covariance. </code>",
+ "27":
+ "<code>Estimation.GeneralSystem.arrivalCenter {n m p : ℕ} (S : Estimation.GeneralSystem n m p) (a : Fin n → ℝ) : ℕ → Fin n → ℝ</code><span class=\"sep\"></span><code class=\"docstring\">The arrival center: the Kalman-filter error iterate. </code>",
+ "26":
+ "<code>HAdd.hAdd.{u, v, w} {α : Type u} {β : Type v} {γ : outParam (Type w)} [self : HAdd α β γ] : α → β → γ</code><span class=\"sep\"></span><code class=\"docstring\">`a + b` computes the sum of `a` and `b`.\nThe meaning of this notation is type-dependent. \n\nConventions for notations in identifiers:\n\n * The recommended spelling of `+` in identifiers is `add`.</code>",
+ "25":
+ "<code>Estimation.GeneralSystem.arrivalCosts {n m p : ℕ} (S : Estimation.GeneralSystem n m p) (a : Fin n → ℝ) (T : ℕ)\n  (ξ : Fin n → ℝ) : Set ℝ</code><span class=\"sep\"></span><code class=\"docstring\">Costs of feasible decisions steering the error to `ξ` at `T`. </code>",
+ "24":
+ "<code>IsLeast.{u_1} {α : Type u_1} [LE α] (s : Set α) (a : α) : Prop</code><span class=\"sep\"></span><code class=\"docstring\">`a` is a least element of a set `s`; for a partial order, it is unique if exists. </code>",
+ "23":
+ "<code>Estimation.GeneralSystem.isLeast_arrivalCosts {n m p : ℕ} (S : Estimation.GeneralSystem n m p) (a : Fin n → ℝ) (T : ℕ) :\n  (∀ (z : Fin n → ℝ),\n      IsLeast (S.arrivalCosts a T (S.arrivalCenter a T + (S.dre T).mulVec z))\n        (S.arrivalValue a T + 1 / 2 * (S.dre T).quadForm z)) ∧\n    ∀ (ξ : Fin n → ℝ), (S.arrivalCosts a T ξ).Nonempty → ∃ z, ξ = S.arrivalCenter a T + (S.dre T).mulVec z</code><span class=\"sep\"></span><code class=\"docstring\">**The arrival-cost recursion**: at every horizon, the terminally constrained\nfull-information problem is feasible exactly on the affine set\n`arrivalCenter + im(dre T)`, and on it the least cost is the accumulated\ninnovation cost plus the covariance-weighted displacement — the\nsupport-constrained arrival recursion whose center update is the\nKalman filter. </code>",
+ "22":
+ "<code>Matrix.mulVec.{v, u_2, u_3} {m : Type u_2} {n : Type u_3} {α : Type v} [NonUnitalNonAssocSemiring α] [Fintype n]\n  (M : Matrix m n α) (v : n → α) : m → α</code><span class=\"sep\"></span><code class=\"docstring\">`M *ᵥ v` (notation for `mulVec M v`) is the matrix-vector product of matrix `M` and vector `v`,\nwhere `v` is seen as a column vector.\n\nThe notation has precedence 73, which comes immediately before ` ⬝ᵥ ` for `dotProduct`,\nso that `A *ᵥ v ⬝ᵥ B *ᵥ w` is parsed as `(A *ᵥ v) ⬝ᵥ (B *ᵥ w)`.\n</code>",
+ "21":
+ "<code>Estimation.GeneralSystem.kfErrTrans {n m p : ℕ} (S : Estimation.GeneralSystem n m p) : ℕ → Matrix (Fin n) (Fin n) ℝ</code><span class=\"sep\"></span><code class=\"docstring\">The filter-error transition products `M(k)`:\n\n`M(k) = (A − L(k−1)C)···(A − L(0)C)`. </code>",
+ "20":
+ "<code>Eq.{u_1} {α : Sort u_1} : α → α → Prop</code><span class=\"sep\"></span><code class=\"docstring\">The equality relation. It has one introduction rule, `Eq.refl`.\nWe use `a = b` as notation for `Eq a b`.\nA fundamental property of equality is that it is an equivalence relation.\n```\nvariable (α : Type) (a b c d : α)\nvariable (hab : a = b) (hcb : c = b) (hcd : c = d)\n\nexample : a = d :=\n  Eq.trans (Eq.trans hab (Eq.symm hcb)) hcd\n```\nEquality is much more than an equivalence relation, however. It has the important property that every assertion\nrespects the equivalence, in the sense that we can substitute equal expressions without changing the truth value.\nThat is, given `h1 : a = b` and `h2 : p a`, we can construct a proof for `p b` using substitution: `Eq.subst h1 h2`.\nExample:\n```\nexample (α : Type) (a b : α) (p : α → Prop)\n        (h1 : a = b) (h2 : p a) : p b :=\n  Eq.subst h1 h2\n\nexample (α : Type) (a b : α) (p : α → Prop)\n    (h1 : a = b) (h2 : p a) : p b :=\n  h1 ▸ h2\n```\nThe triangle in the second presentation is a macro built on top of `Eq.subst` and `Eq.symm`, and you can enter it by typing `\\t`.\nFor more information: [Equality](https://lean-lang.org/theorem_proving_in_lean4/quantifiers_and_equality.html#equality)\n\n\nConventions for notations in identifiers:\n\n * The recommended spelling of `=` in identifiers is `eq`.</code>",
+ "2":
+ "<code>Nat : Type</code><span class=\"sep\"></span><code class=\"docstring\">The natural numbers, starting at zero.\n\nThis type is special-cased by both the kernel and the compiler, and overridden with an efficient\nimplementation. Both use a fast arbitrary-precision arithmetic library (usually\n[GMP](https://gmplib.org/)); at runtime, `Nat` values that are sufficiently small are unboxed.\n</code>",
+ "19":
+ "<code>Estimation.GeneralSystem.optTerm {n m p : ℕ} (S : Estimation.GeneralSystem n m p) (a : Fin n → ℝ) (T : ℕ) : Fin n → ℝ</code><span class=\"sep\"></span><code class=\"docstring\">The optimal terminal error `x(T) − x̂(T|T)`: the trajectory of the\noptimal pair. </code>",
+ "18":
+ "<code>Estimation.GeneralSystem.optTerm_eq_kfErrTrans_mulVec {n m p : ℕ} (S : Estimation.GeneralSystem n m p) (a : Fin n → ℝ)\n  (T : ℕ) : S.optTerm a T = (S.kfErrTrans T).mulVec a</code><span class=\"sep\"></span><code class=\"docstring\">**The full-information estimator is the Kalman filter**: the\nhorizon-`T` optimal terminal error of the full-information problem is\nthe time-varying Kalman filter error `M(T)a`. </code>",
+ "176":
+ "<code>LinearSystems.exists_isSchurStable_sub_mul.{u_1, u_2} {ι : Type u_1} {κ : Type u_2} [Fintype ι] [DecidableEq ι]\n  [Fintype κ] (A : Matrix ι ι ℝ) (C : Matrix κ ι ℝ) (hdet : LinearSystems.IsDetectable A.complexify C.complexify) :\n  ∃ L, LinearSystems.IsSchurStable (A - L * C)</code><span class=\"sep\"></span><code class=\"docstring\">**A stabilizing output injection exists** (the dual statement): if\n`(A, C)` is detectable, some `L` makes `A − LC` Schur.  From\n`exists_isSchurStable_add_mul` applied to `(Aᵀ, Cᵀ)`. </code>",
+ "175": "<code>LinearSystems.IsSchurStable A</code>",
+ "174":
+ "<code>LinearSystems.IsSchurStable.exists_norm_pow_le.{u_1} {ι : Type u_1} [Fintype ι] [DecidableEq ι] {A : Matrix ι ι ℝ}\n  (hA : LinearSystems.IsSchurStable A) : ∃ c ρ, 0 &lt; c ∧ 0 &lt; ρ ∧ ρ &lt; 1 ∧ ∀ (k : ℕ), ‖A ^ k‖ ≤ c * ρ ^ k</code><span class=\"sep\"></span><code class=\"docstring\">**Schur stability implies geometric decay of powers.** If every eigenvalue\nof `A` lies strictly inside the unit disc, then `‖A ^ k‖ ≤ c * ρ ^ k` for some\n`c &gt; 0` and `ρ ∈ (0, 1)`, in the `L∞` operator norm. Delegates to the complex\nGelfand argument (`exists_norm_pow_le_of_spectrum_lt_one`) applied to\n`complexify A`, transferring the operator norm via `linfty_opNorm_complexify`. </code>",
+ "173":
+ "<code>spectralRadius.{u_1, u_2} (𝕜 : Type u_1) {A : Type u_2} [NormedField 𝕜] [Ring A] [Algebra 𝕜 A] (a : A) : ENNReal</code><span class=\"sep\"></span><code class=\"docstring\">The *spectral radius* is the supremum of the `nnnorm` (`‖·‖₊`) of elements in the spectrum,\ncoerced into an element of `ℝ≥0∞`. Note that it is possible for `spectrum 𝕜 a = ∅`. In this\ncase, `spectralRadius a = 0`. It is also possible that `spectrum 𝕜 a` be unbounded (though\nnot for Banach algebras, see `spectrum.isBounded`, below).  In this case,\n`spectralRadius a = ∞`. </code>",
+ "172":
+ "<code>LinearSystems.isSchurStable_iff_spectralRadius_lt_one.{u_1} {ι : Type u_1} [Fintype ι] [DecidableEq ι]\n  (A : Matrix ι ι ℝ) : LinearSystems.IsSchurStable A ↔ spectralRadius ℂ A.complexify &lt; 1</code><span class=\"sep\"></span><code class=\"docstring\">Schur stability is equivalent to `spectralRadius ℂ A &lt; 1`. </code>",
+ "171": "<code>Matrix ι κ ℂ</code>",
+ "170": "<code>Matrix κ ι ℂ</code>",
+ "17":
+ "<code>Estimation.GeneralSystem.value {n m p : ℕ} (S : Estimation.GeneralSystem n m p) (a : Fin n → ℝ) (T : ℕ) : ℝ</code><span class=\"sep\"></span><code class=\"docstring\">**The value `V⁰_T`**: the minimum of the problem. </code>",
+ "169": "<code>Matrix ι ι ℂ</code>",
+ "168":
+ "<code>Estimation.GeneralSystem.chiInfCost {n m p : ℕ} (S : Estimation.GeneralSystem n m p) (x₀ xbar χ₀ : Fin n → ℝ)\n  (ω : ℕ → Fin m → ℝ) : ℝ</code><span class=\"sep\"></span><code class=\"docstring\">The `ℙ_T` infinite-horizon cost `V_∞` (`paper.tex:1122`):\n`½‖χ(0) − x̄₀‖²_{Σ₀†} + ½Σ(‖ω(j)‖²_{Q⁻¹} + ‖ν(j)‖²_{R⁻¹})`. </code>",
+ "167":
+ "<code>Estimation.GeneralSystem.chiOptCtrlLim {n m p : ℕ} (S : Estimation.GeneralSystem n m p) (x₀ xbar : Fin n → ℝ) (k : ℕ) :\n  Fin m → ℝ</code><span class=\"sep\"></span><code class=\"docstring\">The limiting noise sequence `ŵ(·|∞)`. </code>",
+ "166":
+ "<code>Estimation.GeneralSystem.chiStage {n m p : ℕ} (S : Estimation.GeneralSystem n m p) (x₀ χ₀ : Fin n → ℝ)\n  (ω : ℕ → Fin m → ℝ) (k : ℕ) : ℝ</code><span class=\"sep\"></span><code class=\"docstring\">The `k`th stage of `V_∞` in the paper's variables,\n`ℓ(ω(k), ν(k)) = ½(‖ω(k)‖²_{Q⁻¹} + ‖ν(k)‖²_{R⁻¹})`. </code>",
+ "165":
+ "<code>Summable.{u_1, u_2} {α : Type u_1} {β : Type u_2} [AddCommMonoid α] [TopologicalSpace α] (f : β → α)\n  (L : SummationFilter β := SummationFilter.unconditional β) : Prop</code><span class=\"sep\"></span><code class=\"docstring\">`Summable f` means that `f` has some (infinite) sum with respect to `L`. Use `tsum` to get the\nvalue. </code>",
+ "164":
+ "<code>Estimation.GeneralSystem.chiOptLim {n m p : ℕ} (S : Estimation.GeneralSystem n m p) (x₀ xbar : Fin n → ℝ) : Fin n → ℝ</code><span class=\"sep\"></span><code class=\"docstring\">The limiting initial estimate `x̂(0|∞)`. </code>",
+ "163":
+ "<code>Estimation.GeneralSystem.ChiFeasible {n m p : ℕ} (S : Estimation.GeneralSystem n m p) (xbar χ₀ : Fin n → ℝ) : Prop</code><span class=\"sep\"></span><code class=\"docstring\">The support constraint `χ(0) − x̄₀ ∈ range Σ₀`. </code>",
+ "162":
+ "<code>Estimation.GeneralSystem.prop_infhor_Vlim {n m p : ℕ} (S : Estimation.GeneralSystem n m p) (hC2 : S.PriorKerDisjointUUC)\n  (x₀ xbar : Fin n → ℝ) :\n  (S.ChiFeasible xbar (S.chiOptLim x₀ xbar) ∧\n      Summable (S.chiStage x₀ (S.chiOptLim x₀ xbar) (S.chiOptCtrlLim x₀ xbar))) ∧\n    (∀ (χ₀ : Fin n → ℝ) (ω : ℕ → Fin m → ℝ),\n        S.ChiFeasible xbar χ₀ →\n          Summable (S.chiStage x₀ χ₀ ω) →\n            S.chiInfCost x₀ xbar (S.chiOptLim x₀ xbar) (S.chiOptCtrlLim x₀ xbar) ≤ S.chiInfCost x₀ xbar χ₀ ω ∧\n              (S.chiInfCost x₀ xbar χ₀ ω = S.chiInfCost x₀ xbar (S.chiOptLim x₀ xbar) (S.chiOptCtrlLim x₀ xbar) →\n                χ₀ = S.chiOptLim x₀ xbar ∧ ω = S.chiOptCtrlLim x₀ xbar)) ∧\n      S.chiInfCost x₀ xbar (S.chiOptLim x₀ xbar) (S.chiOptCtrlLim x₀ xbar) = S.valueLim (x₀ - xbar)</code><span class=\"sep\"></span><code class=\"docstring\">**`prop:infhor`, `it:Vlim`** (C2 alone): `V_∞` has the unique minimizer\n`(x̂(0|∞), ŵ_∞)` subject to its constraints, and\n`min V_∞ = V_∞(x̂(0|∞), ŵ_∞) = V⁰_∞`.\n\nThe constraints are the dynamics, built into `chiResid`, and the prior\nconstraint `U₂'(χ(0) − x̄₀) = 0` (`ChiFeasible`).  `V_∞` is a series of\nnonnegative stages; where it diverges the paper's `V_∞` is `+∞`, so the\ncandidates are the pairs whose stages are summable.  The proof is the\npaper's: the limit pair attains `V⁰_∞` (`gInfCost_optLim`); the truncation\nargument gives `V_∞ ≥ V⁰_∞` on the feasible set (`valueLim_le_infCost`); and\nstrict convexity in `(α₁, ω_∞)` gives uniqueness (`eq_optLim_of_infCost_eq`). </code>",
+ "161":
+ "<code>LinearSystems.LQSystem.traj.{u_1, u_2} {ι : Type u_1} {κ : Type u_2} [Fintype ι] [Fintype κ]\n  (S : LinearSystems.LQSystem ι κ) (x₀ : ι → ℝ) (u : ℕ → κ → ℝ) : ℕ → ι → ℝ</code><span class=\"sep\"></span><code class=\"docstring\">The controlled trajectory of `x⁺ = A x + B u` from `x₀`. </code>",
+ "160":
+ "<code>Estimation.GeneralSystem.errLQ {n m p : ℕ} (S : Estimation.GeneralSystem n m p) : LinearSystems.LQSystem (Fin n) (Fin m)</code><span class=\"sep\"></span><code class=\"docstring\">The LQ problem of the error system: dynamics `e⁺ = A e − G ω`, state\nweight `CᵀR⁻¹C` and input weight `Q⁻¹`. The prior does not enter. </code>",
+ "16":
+ "<code>Estimation.GeneralSystem.Feasible {n m p : ℕ} (S : Estimation.GeneralSystem n m p) (a e₀ : Fin n → ℝ) : Prop</code><span class=\"sep\"></span><code class=\"docstring\">Feasibility of an initial error: `e(0) − a` is orthogonal to the kernel\nof `Σ₀`, that is, it lies in the range of `Σ₀` (`feasible_iff_range`). </code>",
+ "159":
+ "<code>Estimation.GeneralSystem.tendsto_optTerm_sub_limTraj {n m p : ℕ} (S : Estimation.GeneralSystem n m p)\n  (hC1 : S.IsDetectable) (hC2 : S.PriorKerDisjointUUC) (a : Fin n → ℝ) :\n  Filter.Tendsto (fun T =&gt; S.optTerm a T - S.errLQ.traj (S.optInitLim a) (S.optCtrlLim a) T) Filter.atTop (nhds 0)</code><span class=\"sep\"></span><code class=\"docstring\">**`it:xTT`**: under C1 ∧ C2 the horizon-`T` terminal error tracks\nthe endpoint of the limit rollout. </code>",
+ "158":
+ "<code>Estimation.GeneralSystem.optCtrlLim {n m p : ℕ} (S : Estimation.GeneralSystem n m p) (a : Fin n → ℝ) (k : ℕ) : Fin m → ℝ</code><span class=\"sep\"></span><code class=\"docstring\">The limiting optimal noise sequence. </code>",
+ "157":
+ "<code>Estimation.GeneralSystem.tendsto_optCtrl {n m p : ℕ} (S : Estimation.GeneralSystem n m p) (hC2 : S.PriorKerDisjointUUC)\n  (a : Fin n → ℝ) (k : ℕ) : Filter.Tendsto (fun T =&gt; S.optNoise a T k) Filter.atTop (nhds (S.optCtrlLim a k))</code><span class=\"sep\"></span><code class=\"docstring\">**`it:zlim` (noise)**: the optimal noises converge stagewise, under\nC2 alone — direct proof (same Cauchy-from-gap template as\n`tendsto_optInit`; the only difference is extracting the single stage\n`k &lt; N` from the noise-energy sum instead of the initial-error dot\nproduct). </code>",
+ "156":
+ "<code>Estimation.GeneralSystem.optInitLim {n m p : ℕ} (S : Estimation.GeneralSystem n m p) (a : Fin n → ℝ) : Fin n → ℝ</code><span class=\"sep\"></span><code class=\"docstring\">The limiting optimal initial error. </code>",
+ "155":
+ "<code>Estimation.GeneralSystem.tendsto_optInit {n m p : ℕ} (S : Estimation.GeneralSystem n m p) (hC2 : S.PriorKerDisjointUUC)\n  (a : Fin n → ℝ) : Filter.Tendsto (fun T =&gt; S.optInit a T) Filter.atTop (nhds (S.optInitLim a))</code><span class=\"sep\"></span><code class=\"docstring\">**`it:zlim` (initial error)**: the optimal initial errors converge,\nunder C2 alone — direct proof by the truncation gap and the energy\ncorollary. </code>",
+ "154":
+ "<code>Finset.range (n : ℕ) : Finset ℕ</code><span class=\"sep\"></span><code class=\"docstring\">`range n` is the set of natural numbers less than `n`. </code>",
+ "153":
+ "<code>Matrix.cnorm₂.{u_3} {ι : Type u_3} [Fintype ι] (x : ι → ℂ) : ℝ</code><span class=\"sep\"></span><code class=\"docstring\">The Euclidean norm `‖x‖₂ = √Σ|xᵢ|²` of a complex vector. </code>",
+ "152":
+ "<code>LinearSystems.gramianConst (n : ℕ) : ℝ</code><span class=\"sep\"></span><code class=\"docstring\">The constant `(2ⁿn)⁻²` of the Cayley–Hamilton Gramian bound. </code>",
+ "151": "<code>1 ≤ T</code>",
+ "150": "<code>Fin n → ℂ</code>",
+ "15": "<code>ℕ → Fin m → ℝ</code>",
+ "149":
+ "<code>Norm.norm.{u_8} {E : Type u_8} [self : Norm E] : E → ℝ</code><span class=\"sep\"></span><code class=\"docstring\">the `ℝ`-valued norm function. </code>",
+ "148":
+ "<code>spectrum.{u, v} (R : Type u) {A : Type v} [CommSemiring R] [Ring A] [Algebra R A] (a : A) : Set R</code><span class=\"sep\"></span><code class=\"docstring\">Given a commutative ring `R` and an `R`-algebra `A`, the *spectrum* of `a : A`\nis the `Set R` consisting of those `r : R` for which `r•1 - a` is not a unit of the\nalgebra `A`.\n\nThe spectrum is simply the complement of the resolvent set. </code>",
+ "147": "<code>∀ μ ∈ spectrum ℂ B, 1 ≤ ‖μ‖</code>",
+ "146":
+ "<code>LinearSystems.gramian_growth_complex {n : ℕ} (B : Matrix (Fin n) (Fin n) ℂ) (hB : ∀ μ ∈ spectrum ℂ B, 1 ≤ ‖μ‖)\n  (v : Fin n → ℂ) (T : ℕ) (hT : 1 ≤ T) :\n  LinearSystems.gramianConst n * ↑T * Matrix.cnorm₂ v ^ 2 ≤ ∑ k ∈ Finset.range T, Matrix.cnorm₂ ((B ^ k).mulVec v) ^ 2</code><span class=\"sep\"></span><code class=\"docstring\">**Gramian growth for a complex matrix**: if every eigenvalue of `B` has\n`|λ| ≥ 1`, then `(2ⁿn)⁻² · T · ‖v‖² ≤ Σ_{k&lt;T} ‖Bᵏv‖²` for `T ≥ 1`. </code>",
+ "145":
+ "<code>List.prod.{u_1} {α : Type u_1} [Mul α] [One α] : List α → α</code><span class=\"sep\"></span><code class=\"docstring\">Computes the product of the elements of a list.\n\nExamples:\n* `[a, b, c].prod = a * (b * (c * 1))`\n* `[1, 2, 5].prod = 10`\n</code>",
+ "144":
+ "<code>LinearSystems.CayleyHamilton.eigList {n : ℕ} (B : Matrix (Fin n) (Fin n) ℂ) : List ℂ</code><span class=\"sep\"></span><code class=\"docstring\">The eigenvalues of `B`, listed with multiplicity. </code>",
+ "143":
+ "<code>Polynomial.C.{u} {R : Type u} [Semiring R] : R →+* Polynomial R</code><span class=\"sep\"></span><code class=\"docstring\">`C a` is the constant polynomial `a`.\n`C` is provided as a ring homomorphism.\n</code>",
+ "142":
+ "<code>Polynomial.X.{u} {R : Type u} [Semiring R] : Polynomial R</code><span class=\"sep\"></span><code class=\"docstring\">`X` is the polynomial variable (aka indeterminate). </code>",
+ "141": "<code>ℂ</code>",
+ "140":
+ "<code>List.map.{u_1, u_2} {α : Type u_1} {β : Type u_2} (f : α → β) (l : List α) : List β</code><span class=\"sep\"></span><code class=\"docstring\">Applies a function to each element of the list, returning the resulting list of values.\n\n`O(|l|)`.\n\nExamples:\n* `[a, b, c].map f = [f a, f b, f c]`\n* `[].map Nat.succ = []`\n* `[\"one\", \"two\", \"three\"].map (·.length) = [3, 3, 5]`\n* `[\"one\", \"two\", \"three\"].map (·.reverse) = [\"eno\", \"owt\", \"eerht\"]`\n</code>",
+ "14":
+ "<code>Real : Type</code><span class=\"sep\"></span><code class=\"docstring\">The type `ℝ` of real numbers constructed as equivalence classes of Cauchy sequences of rational\nnumbers. </code>",
+ "139":
+ "<code>Polynomial.aeval.{u, z} {R : Type u} {A : Type z} [CommSemiring R] [Semiring A] [Algebra R A] (x : A) :\n  Polynomial R →ₐ[R] A</code><span class=\"sep\"></span><code class=\"docstring\">Given a valuation `x` of the variable in an `R`-algebra `A`, `aeval R A x` is\nthe unique `R`-algebra homomorphism from `R[X]` to `A` sending `X` to `x`.\n\nThis is a stronger variant of the linear map `Polynomial.leval`. </code>",
+ "138":
+ "<code>Complex : Type</code><span class=\"sep\"></span><code class=\"docstring\">Complex numbers consist of two `Real`s: a real part `re` and an imaginary part `im`. </code>",
+ "137": "<code>Matrix (Fin n) (Fin n) ℂ</code>",
+ "136":
+ "<code>LinearSystems.CayleyHamilton.cayley_hamilton {n : ℕ} (B : Matrix (Fin n) (Fin n) ℂ) :\n  (Polynomial.aeval B)\n      (List.map (fun μ =&gt; Polynomial.X - Polynomial.C μ) (LinearSystems.CayleyHamilton.eigList B)).prod =\n    0</code><span class=\"sep\"></span><code class=\"docstring\">**Cayley–Hamilton** in product form: with the eigenvalues `λ_1, …, λ_n` of\n`B` listed with multiplicity and `χ(s) = Π_i (s − λ_i)`, `χ(B) = 0`\n(Mathlib's `Matrix.aeval_self_charpoly`). </code>",
+ "135": "<code>σ → ℝ</code>",
+ "134":
+ "<code>LinearSystems.IsDetectable.{u_1, u_2} {ι : Type u_1} {κ : Type u_2} [Fintype ι] (A : Matrix ι ι ℂ) (C : Matrix κ ι ℂ) :\n  Prop</code><span class=\"sep\"></span><code class=\"docstring\">**Detectability**: every\neigenvector of `A` whose eigenvalue satisfies `1 ≤ ‖μ‖` is detected by `C`.\nEquivalently, all unobservable modes are strictly stable. </code>",
+ "133": "<code>LinearSystems.IsDetectable A.complexify C.complexify</code>",
+ "132": "<code>Matrix ι σ ℝ</code>",
+ "131": "<code>Type u_3</code>",
+ "130":
+ "<code>LinearSystems.exists_ioss_lyapunov_euclid.{u_1, u_2, u_3} {ι : Type u_1} {κ : Type u_2} {σ : Type u_3} [Fintype ι]\n  [Fintype κ] [Fintype σ] (A : Matrix ι ι ℝ) (C : Matrix κ ι ℝ) (G : Matrix ι σ ℝ)\n  (hdet : LinearSystems.IsDetectable A.complexify C.complexify) :\n  ∃ P a₁ a₂ a₃ c₁ c₂,\n    P.PosDef ∧\n      0 &lt; a₁ ∧\n        0 &lt; a₂ ∧\n          0 &lt; a₃ ∧\n            0 &lt; c₁ ∧\n              0 &lt; c₂ ∧\n                (∀ (x : ι → ℝ), a₁ * x ⬝ᵥ x ≤ 1 / 2 * P.quadForm x ∧ 1 / 2 * P.quadForm x ≤ a₂ * x ⬝ᵥ x) ∧\n                  ∀ (x : ι → ℝ) (w : σ → ℝ),\n                    1 / 2 * P.quadForm (A.mulVec x + G.mulVec w) - 1 / 2 * P.quadForm x ≤\n                      -a₃ * x ⬝ᵥ x + c₁ * w ⬝ᵥ w + c₂ * C.mulVec x ⬝ᵥ C.mulVec x</code><span class=\"sep\"></span><code class=\"docstring\">**The quadratic IOSS-Lyapunov function, Euclidean form**, with\n`V_io(x̃) = ½x̃'Px̃` and `‖·‖₂² = ⬝ᵥ`: detectability yields `P &gt; 0` and\nconstants `a₁, a₂, a₃, c₁, c₂ &gt; 0` with `a₁‖x‖² ≤ V_io(x) ≤ a₂‖x‖²` and\n`V_io(Ax+Gw) − V_io(x) ≤ −a₃‖x‖² + c₁‖w‖² + c₂‖Cx‖²`. </code>",
+ "13":
+ "<code>Fin (n : ℕ) : Type</code><span class=\"sep\"></span><code class=\"docstring\">Natural numbers less than some upper bound.\n\nIn particular, a `Fin n` is a natural number `i` with the constraint that `i &lt; n`. It is the\ncanonical type with `n` elements.\n</code>",
+ "129": "<code>Matrix κ ι ℝ</code>",
+ "128": "<code>LinearSystems.IsStabilizable A.complexify B.complexify</code>",
+ "127": "<code>Matrix ι κ ℝ</code>",
+ "126": "<code>Type u_2</code>",
+ "125":
+ "<code>LinearSystems.exists_isSchurStable_add_mul.{u_1, u_2} {ι : Type u_1} {κ : Type u_2} [Fintype ι] [DecidableEq ι]\n  [Fintype κ] (A : Matrix ι ι ℝ) (B : Matrix ι κ ℝ) (hstab : LinearSystems.IsStabilizable A.complexify B.complexify) :\n  ∃ K, LinearSystems.IsSchurStable (A + B * K)</code><span class=\"sep\"></span><code class=\"docstring\">**A stabilizing feedback exists** (the classical fact, without the\nRiccati equation): if `(A, B)` is stabilizable, some `K` makes `A + BK`\nSchur.  The deadbeat gain of `exists_deadbeat_gain` does it: a left\neigenvector `w` of `A + BK` at `|μ| ≥ 1` has `μⁿ wᵀB = wᵀ(A + BK)ⁿB = 0`,\nso `wᵀB = 0` and `wᵀA = μwᵀ`, which stabilizability forbids. </code>",
+ "124":
+ "<code>LinearSystems.LQSystem.cost.{u_1, u_2} {ι : Type u_1} {κ : Type u_2} [Fintype ι] [Fintype κ]\n  (S : LinearSystems.LQSystem ι κ) (x₀ : ι → ℝ) (u : ℕ → κ → ℝ) (T : ℕ) : ℝ</code><span class=\"sep\"></span><code class=\"docstring\">The horizon-`T` cost of a control sequence. </code>",
+ "123":
+ "<code>tsum.{u_4, u_5} {α : Type u_4} {β : Type u_5} [AddCommMonoid α] [TopologicalSpace α] (f : β → α)\n  (L : SummationFilter β := SummationFilter.unconditional β) : α</code><span class=\"sep\"></span><code class=\"docstring\">`∑' i, f i` is the unconditional sum of `f` if it exists, or 0 otherwise.\n\nMore generally, if `L` is a `SummationFilter`, `∑'[L] i, f i` is the sum of `f` with respect to\n`L` if it exists, and `0` otherwise.\n\n(Note that even if the unconditional sum exists, it might not be unique if the topology is not\nseparated. When the support of `f` is finite, we make the most reasonable choice, to use the sum\nover the support. Otherwise, we choose arbitrarily an `a` satisfying `HasSum f a`. Similar remarks\napply to more general summation filters.)\n</code>",
+ "122": "<code>Fin d → ℝ</code>",
+ "121":
+ "<code>LinearSystems.LQSystem.Ru.{u_3, u_4} {ι : Type u_3} {κ : Type u_4} [Fintype ι] [Fintype κ]\n  (self : LinearSystems.LQSystem ι κ) : Matrix κ κ ℝ</code><span class=\"sep\"></span><code class=\"docstring\">Input penalty (positive definite). </code>",
+ "120":
+ "<code>LinearSystems.LQSystem.Qs.{u_3, u_4} {ι : Type u_3} {κ : Type u_4} [Fintype ι] [Fintype κ]\n  (self : LinearSystems.LQSystem ι κ) : Matrix ι ι ℝ</code><span class=\"sep\"></span><code class=\"docstring\">State penalty (positive semidefinite). </code>",
+ "12": "<code>Fin n → ℝ</code>",
+ "119":
+ "<code>Matrix.transpose.{v, u_2, u_3} {m : Type u_2} {n : Type u_3} {α : Type v} (M : Matrix m n α) : Matrix n m α</code><span class=\"sep\"></span><code class=\"docstring\">The transpose of a matrix.\n\nThis is available in bundled forms as:\n* `Matrix.transposeAddEquiv`\n* `Matrix.transposeLinearEquiv`\n* `Matrix.transposeRingEquiv`\n* `Matrix.transposeAlgEquiv`\n* `RingEquiv.mopMatrix`\n* `AlgEquiv.mopMatrix`\n</code>",
+ "118": "<code>S.PosSemidef</code>",
+ "117": "<code>Matrix (Fin d) (Fin d) ℝ</code>",
+ "116":
+ "<code>LinearSystems.IsSchurStable.{u_1} {ι : Type u_1} [Fintype ι] [DecidableEq ι] (A : Matrix ι ι ℝ) : Prop</code><span class=\"sep\"></span><code class=\"docstring\">A real square matrix is **Schur stable** if every eigenvalue of its\ncomplexification lies strictly inside the unit disc of `ℂ`. </code>",
+ "115": "<code>Matrix (Fin k) (Fin d) ℝ</code>",
+ "114":
+ "<code>LinearSystems.LQSystem.B.{u_3, u_4} {ι : Type u_3} {κ : Type u_4} [Fintype ι] [Fintype κ]\n  (self : LinearSystems.LQSystem ι κ) : Matrix ι κ ℝ</code><span class=\"sep\"></span><code class=\"docstring\">Input matrix. </code>",
+ "113":
+ "<code>Matrix.complexify.{u_1, u_2} {ι : Type u_1} {κ : Type u_2} (A : Matrix ι κ ℝ) : Matrix ι κ ℂ</code><span class=\"sep\"></span><code class=\"docstring\">Entrywise complexification of a real matrix. </code>",
+ "112":
+ "<code>LinearSystems.LQSystem.A.{u_3, u_4} {ι : Type u_3} {κ : Type u_4} [Fintype ι] [Fintype κ]\n  (self : LinearSystems.LQSystem ι κ) : Matrix ι ι ℝ</code><span class=\"sep\"></span><code class=\"docstring\">State matrix. </code>",
+ "111":
+ "<code>LinearSystems.IsStabilizable.{u_1, u_2} {ι : Type u_1} {κ : Type u_2} [Fintype ι] (A : Matrix ι ι ℂ)\n  (B : Matrix ι κ ℂ) : Prop</code><span class=\"sep\"></span><code class=\"docstring\">**Stabilizability**: the dual of detectability. `(A, B)` is stabilizable\nwhen `(Aᵀ, Bᵀ)` is detectable, i.e. every left eigenvector of `A` attached to\nan eigenvalue with `1 ≤ ‖μ‖` is excited by the input map `B`. </code>",
+ "110":
+ "<code>LinearSystems.IsStabilizable Sys.A.complexify Sys.B.complexify</code>",
+ "11":
+ "<code>Estimation.GeneralSystem.cost {n m p : ℕ} (S : Estimation.GeneralSystem n m p) (a e₀ : Fin n → ℝ) (ω : ℕ → Fin m → ℝ)\n  (T : ℕ) : ℝ</code><span class=\"sep\"></span><code class=\"docstring\">The horizon-`T` cost of a decision pair: the prior penalty plus\n`½ Σ_{k&lt;T} (‖ω(k)‖²_{Q⁻¹} + ‖C e(k)‖²_{R⁻¹})`; the LQ layer's `cost` carries\nthe stage sums without the `½`. </code>",
+ "109":
+ "<code>LinearSystems.LQSystem.{u_3, u_4} (ι : Type u_3) (κ : Type u_4) [Fintype ι] [Fintype κ] : Type (max u_3 u_4)</code><span class=\"sep\"></span><code class=\"docstring\">A finite-horizon linear-quadratic problem: dynamics `x⁺ = A x + B u`,\nstage cost `x'Qs x + u'Ru u` with `Qs ≥ 0` and `Ru &gt; 0`. </code>",
+ "108": "<code>LinearSystems.LQSystem (Fin d) (Fin k)</code>",
+ "107":
+ "<code>LinearSystems.LQSystem.eq_cc {d k : ℕ} (Sys : LinearSystems.LQSystem (Fin d) (Fin k))\n  (hstab : LinearSystems.IsStabilizable Sys.A.complexify Sys.B.complexify) :\n  ∃ K,\n    LinearSystems.IsSchurStable (Sys.A + Sys.B * K) ∧\n      ∃ S,\n        ∃ (hS : S.PosSemidef),\n          S - (Sys.A + Sys.B * K).transpose * S * (Sys.A + Sys.B * K) = Sys.Qs + K.transpose * Sys.Ru * K ∧\n            (∀ (S' : Matrix (Fin d) (Fin d) ℝ),\n                S' - (Sys.A + Sys.B * K).transpose * S' * (Sys.A + Sys.B * K) = Sys.Qs + K.transpose * Sys.Ru * K →\n                  S' = S) ∧\n              (∀ (x₀ : Fin d → ℝ),\n                  ∑' (j : ℕ),\n                      1 / 2 *\n                        (Sys.Qs.quadForm (((Sys.A + Sys.B * K) ^ j).mulVec x₀) +\n                          Sys.Ru.quadForm (K.mulVec (((Sys.A + Sys.B * K) ^ j).mulVec x₀))) =\n                    1 / 2 * S.quadForm x₀) ∧\n                ∀ (x₀ : Fin d → ℝ) (T : ℕ),\n                  1 / 2 * Sys.cost x₀ (fun j =&gt; K.mulVec (((Sys.A + Sys.B * K) ^ j).mulVec x₀)) T ≤\n                      1 / 2 * S.quadForm x₀ ∧\n                    1 / 2 * S.quadForm x₀ ≤ 1 / 2 * Matrix.eigMax ⋯ * x₀ ⬝ᵥ x₀</code><span class=\"sep\"></span><code class=\"docstring\">**`eq:cc`**: for `(A, B)` stabilizable there is a stabilizing\nfeedback `u = Kx` whose infinite-horizon cost, with the paper's\n`ℓ_R = ½(‖x‖²_Q̃ + ‖u‖²_R̃)`, is `V_{R,∞} = ½x₀'Sx₀ ≤ c_c‖x₀‖²` (every\nhorizon-`T` partial cost is at most `½x₀'Sx₀`) with `c_c = ½λ̄(S)`,\nwhere `S ≥ 0` is the unique solution of the Lyapunov equation\n`S − (A+BK)'S(A+BK) = Q̃ + K'R̃K`. </code>",
+ "106":
+ "<code>Matrix.symmPinv.{u_3} {ι : Type u_3} [Fintype ι] [DecidableEq ι] {P : Matrix ι ι ℝ} (hP : P.IsHermitian) : Matrix ι ι ℝ</code><span class=\"sep\"></span><code class=\"docstring\">The Moore–Penrose pseudoinverse of a real symmetric matrix, via the\nspectral theorem: invert the nonzero eigenvalues in the eigenbasis. </code>",
+ "105": "<code>∃ z, x = P.mulVec z</code>",
+ "104":
+ "<code>Matrix.PosSemidef.{u_2, u_3} {n : Type u_2} {R : Type u_3} [Ring R] [PartialOrder R] [StarRing R] (M : Matrix n n R) :\n  Prop</code><span class=\"sep\"></span><code class=\"docstring\">A matrix `M : Matrix n n R` is positive semidefinite if it is Hermitian and `xᴴ * M * x` is\nnonnegative for all `x` of finite support. </code>",
+ "103": "<code>P.PosSemidef</code>",
+ "102":
+ "<code>Matrix.PosSemidef.dotProduct_le_eigMax_mul_quadForm_symmPinv.{u_1} {ι : Type u_1} [Fintype ι] [DecidableEq ι]\n  {P : Matrix ι ι ℝ} (hP : P.PosSemidef) {x : ι → ℝ} (hx : ∃ z, x = P.mulVec z) :\n  x ⬝ᵥ x ≤ Matrix.eigMax ⋯ * (Matrix.symmPinv ⋯).quadForm x</code><span class=\"sep\"></span><code class=\"docstring\">For symmetric psd `P` and `x ∈ ran(P)`, `x ⬝ᵥ x ≤ λ̄(P)·x'P†x`, with `P†`\nthe spectral pseudoinverse `symmPinv`. </code>",
+ "101":
+ "<code>Matrix.eigMin.{u_1} {ι : Type u_1} [Fintype ι] [DecidableEq ι] {P : Matrix ι ι ℝ} (hP : P.IsHermitian) : ℝ</code><span class=\"sep\"></span><code class=\"docstring\">`λ̲(P)`: the smallest eigenvalue (junk `0` for an empty index). </code>",
+ "1000176":
+ "<code>Matrix.quadForm_le_eigMax_dotProduct.{u_1} {ι : Type u_1} [Fintype ι] [DecidableEq ι] {P : Matrix ι ι ℝ}\n  (hP : P.IsHermitian) (x : ι → ℝ) : P.quadForm x ≤ Matrix.eigMax hP * x ⬝ᵥ x</code><span class=\"sep\"></span><code class=\"docstring\">**Rayleigh upper bound**: `x'Px ≤ λ̄(P)‖x‖₂²` for symmetric `P`. </code>",
+ "1000175":
+ "<code>Matrix.eigMin.{u_1} {ι : Type u_1} [Fintype ι] [DecidableEq ι] {P : Matrix ι ι ℝ} (hP : P.IsHermitian) : ℝ</code><span class=\"sep\"></span><code class=\"docstring\">`λ̲(P)`: the smallest eigenvalue (junk `0` for an empty index). </code>",
+ "1000174":
+ "<code>Matrix.IsHermitian.{u_1, u_4} {α : Type u_1} {n : Type u_4} [Star α] (A : Matrix n n α) : Prop</code><span class=\"sep\"></span><code class=\"docstring\">A matrix is Hermitian if it is equal to its conjugate transpose. On the reals, this definition\ncaptures symmetric matrices. </code>",
+ "1000173": "<code>P.IsHermitian</code>",
+ "1000172":
+ "<code>Matrix.eigMin_dotProduct_le_quadForm.{u_1} {ι : Type u_1} [Fintype ι] [DecidableEq ι] {P : Matrix ι ι ℝ}\n  (hP : P.IsHermitian) (x : ι → ℝ) : Matrix.eigMin hP * x ⬝ᵥ x ≤ P.quadForm x</code><span class=\"sep\"></span><code class=\"docstring\">**Rayleigh lower bound**: `λ̲(P)‖x‖₂² ≤ x'Px` for symmetric `P`, with\n`‖x‖₂² = x ⬝ᵥ x`. </code>",
+ "1000171":
+ "<code>Matrix.symmPinv.{u_3} {ι : Type u_3} [Fintype ι] [DecidableEq ι] {P : Matrix ι ι ℝ} (hP : P.IsHermitian) : Matrix ι ι ℝ</code><span class=\"sep\"></span><code class=\"docstring\">The Moore–Penrose pseudoinverse of a real symmetric matrix, via the\nspectral theorem: invert the nonzero eigenvalues in the eigenbasis. </code>",
+ "1000170": "<code>∃ z, x = P.mulVec z</code>",
+ "1000169": "<code>P.PosSemidef</code>",
+ "1000168":
+ "<code>Matrix.PosSemidef.dotProduct_le_eigMax_mul_quadForm_symmPinv.{u_1} {ι : Type u_1} [Fintype ι] [DecidableEq ι]\n  {P : Matrix ι ι ℝ} (hP : P.PosSemidef) {x : ι → ℝ} (hx : ∃ z, x = P.mulVec z) :\n  x ⬝ᵥ x ≤ Matrix.eigMax ⋯ * (Matrix.symmPinv ⋯).quadForm x</code><span class=\"sep\"></span><code class=\"docstring\">For symmetric psd `P` and `x ∈ ran(P)`, `x ⬝ᵥ x ≤ λ̄(P)·x'P†x`, with `P†`\nthe spectral pseudoinverse `symmPinv`. </code>",
+ "1000167":
+ "<code>Matrix.PosDef.quadratic_min_le_and_eq_iff.{u_1} {ι : Type u_1} [Fintype ι] [DecidableEq ι] {H : Matrix ι ι ℝ}\n  (hH : H.PosDef) (d : ι → ℝ) (f : ℝ) (x : ι → ℝ) :\n  H.quadForm (-H⁻¹.mulVec d) / 2 + d ⬝ᵥ -H⁻¹.mulVec d + f ≤ H.quadForm x / 2 + d ⬝ᵥ x + f ∧\n    (H.quadForm x / 2 + d ⬝ᵥ x + f = H.quadForm (-H⁻¹.mulVec d) / 2 + d ⬝ᵥ -H⁻¹.mulVec d + f ↔ x = -H⁻¹.mulVec d)</code><span class=\"sep\"></span><code class=\"docstring\">**Minimum of a strictly convex quadratic**: for `H &gt; 0` the quadratic\n`V(x) = ½x'Hx + d'x + f` attains its minimum at the unique point `x⁰ = −H⁻¹d`. </code>",
+ "1000166":
+ "<code>Inv.inv.{u} {α : Type u} [self : Inv α] : α → α</code><span class=\"sep\"></span><code class=\"docstring\">`a⁻¹` computes the inverse of `a`.\nThe meaning of this notation is type-dependent. \n\nConventions for notations in identifiers:\n\n * The recommended spelling of `⁻¹` in identifiers is `inv`.</code>",
+ "1000165":
+ "<code>HDiv.hDiv.{u, v, w} {α : Type u} {β : Type v} {γ : outParam (Type w)} [self : HDiv α β γ] : α → β → γ</code><span class=\"sep\"></span><code class=\"docstring\">`a / b` computes the result of dividing `a` by `b`.\nThe meaning of this notation is type-dependent.\n* For most types like `Nat`, `Int`, `Rat`, `Real`, `a / 0` is defined to be `0`.\n* For `Nat`, `a / b` rounds downwards.\n* For `Int`, `a / b` rounds downwards if `b` is positive or upwards if `b` is negative.\n  It is implemented as `Int.ediv`, the unique function satisfying\n  `a % b + b * (a / b) = a` and `0 ≤ a % b &lt; natAbs b` for `b ≠ 0`.\n  Other rounding conventions are available using the functions\n  `Int.fdiv` (floor rounding) and `Int.tdiv` (truncation rounding).\n* For `Float`, `a / 0` follows the IEEE 754 semantics for division,\n  usually resulting in `inf` or `nan`. \n\nConventions for notations in identifiers:\n\n * The recommended spelling of `/` in identifiers is `div`.</code>",
+ "1000164": "<code>H.PosDef</code>",
+ "1000163":
+ "<code>Matrix.PosDef.quadratic_eq_min_add.{u_1} {ι : Type u_1} [Fintype ι] [DecidableEq ι] {H : Matrix ι ι ℝ} (hH : H.PosDef)\n  (d : ι → ℝ) (f : ℝ) (x : ι → ℝ) :\n  H.quadForm x / 2 + d ⬝ᵥ x + f =\n    H.quadForm (-H⁻¹.mulVec d) / 2 + d ⬝ᵥ -H⁻¹.mulVec d + f + H.quadForm (x - -H⁻¹.mulVec d) / 2</code><span class=\"sep\"></span><code class=\"docstring\">Completion of squares: for `H &gt; 0` the quadratic `V(x) = ½x'Hx + d'x + f` satisfies\n`V(x) = V(x⁰) + ½‖x − x⁰‖²_H` at `x⁰ = −H⁻¹d`. </code>",
+ "1000162":
+ "<code>spectralRadius.{u_1, u_2} (𝕜 : Type u_1) {A : Type u_2} [NormedField 𝕜] [Ring A] [Algebra 𝕜 A] (a : A) : ENNReal</code><span class=\"sep\"></span><code class=\"docstring\">The *spectral radius* is the supremum of the `nnnorm` (`‖·‖₊`) of elements in the spectrum,\ncoerced into an element of `ℝ≥0∞`. Note that it is possible for `spectrum 𝕜 a = ∅`. In this\ncase, `spectralRadius a = 0`. It is also possible that `spectrum 𝕜 a` be unbounded (though\nnot for Banach algebras, see `spectrum.isBounded`, below).  In this case,\n`spectralRadius a = ∞`. </code>",
+ "1000161":
+ "<code>LinearSystems.isSchurStable_iff_spectralRadius_lt_one.{u_1} {ι : Type u_1} [Fintype ι] [DecidableEq ι]\n  (A : Matrix ι ι ℝ) : LinearSystems.IsSchurStable A ↔ spectralRadius ℂ A.complexify &lt; 1</code><span class=\"sep\"></span><code class=\"docstring\">Schur stability is equivalent to `spectralRadius ℂ A &lt; 1`. </code>",
+ "1000160":
+ "<code>Finset.range (n : ℕ) : Finset ℕ</code><span class=\"sep\"></span><code class=\"docstring\">`range n` is the set of natural numbers less than `n`. </code>",
+ "1000159":
+ "<code>Matrix.cnorm₂.{u_3} {ι : Type u_3} [Fintype ι] (x : ι → ℂ) : ℝ</code><span class=\"sep\"></span><code class=\"docstring\">The Euclidean norm `‖x‖₂ = √Σ|xᵢ|²` of a complex vector. </code>",
+ "1000158":
+ "<code>LinearSystems.gramianConst (n : ℕ) : ℝ</code><span class=\"sep\"></span><code class=\"docstring\">The constant `(2ⁿn)⁻²` of the Cayley–Hamilton Gramian bound. </code>",
+ "1000157": "<code>1 ≤ T</code>",
+ "1000156": "<code>Fin n → ℂ</code>",
+ "1000155":
+ "<code>spectrum.{u, v} (R : Type u) {A : Type v} [CommSemiring R] [Ring A] [Algebra R A] (a : A) : Set R</code><span class=\"sep\"></span><code class=\"docstring\">Given a commutative ring `R` and an `R`-algebra `A`, the *spectrum* of `a : A`\nis the `Set R` consisting of those `r : R` for which `r•1 - a` is not a unit of the\nalgebra `A`.\n\nThe spectrum is simply the complement of the resolvent set. </code>",
+ "1000154": "<code>∀ μ ∈ spectrum ℂ B, 1 ≤ ‖μ‖</code>",
+ "1000153":
+ "<code>LinearSystems.gramian_growth_complex {n : ℕ} (B : Matrix (Fin n) (Fin n) ℂ) (hB : ∀ μ ∈ spectrum ℂ B, 1 ≤ ‖μ‖)\n  (v : Fin n → ℂ) (T : ℕ) (hT : 1 ≤ T) :\n  LinearSystems.gramianConst n * ↑T * Matrix.cnorm₂ v ^ 2 ≤ ∑ k ∈ Finset.range T, Matrix.cnorm₂ ((B ^ k).mulVec v) ^ 2</code><span class=\"sep\"></span><code class=\"docstring\">**Gramian growth for a complex matrix**: if every eigenvalue of `B` has\n`|λ| ≥ 1`, then `(2ⁿn)⁻² · T · ‖v‖² ≤ Σ_{k&lt;T} ‖Bᵏv‖²` for `T ≥ 1`. </code>",
+ "1000152":
+ "<code>LinearSystems.exists_isSchurStable_sub_mul.{u_1, u_2} {ι : Type u_1} {κ : Type u_2} [Fintype ι] [DecidableEq ι]\n  [Fintype κ] (A : Matrix ι ι ℝ) (C : Matrix κ ι ℝ) (hdet : LinearSystems.IsDetectable A.complexify C.complexify) :\n  ∃ L, LinearSystems.IsSchurStable (A - L * C)</code><span class=\"sep\"></span><code class=\"docstring\">**A stabilizing output injection exists** (the dual statement): if\n`(A, C)` is detectable, some `L` makes `A − LC` Schur.  From\n`exists_isSchurStable_add_mul` applied to `(Aᵀ, Cᵀ)`. </code>",
+ "1000151":
+ "<code>LinearSystems.IsStabilizable A.complexify B.complexify</code>",
+ "1000150": "<code>Matrix ι κ ℝ</code>",
+ "1000149":
+ "<code>LinearSystems.exists_isSchurStable_add_mul.{u_1, u_2} {ι : Type u_1} {κ : Type u_2} [Fintype ι] [DecidableEq ι]\n  [Fintype κ] (A : Matrix ι ι ℝ) (B : Matrix ι κ ℝ) (hstab : LinearSystems.IsStabilizable A.complexify B.complexify) :\n  ∃ K, LinearSystems.IsSchurStable (A + B * K)</code><span class=\"sep\"></span><code class=\"docstring\">**A stabilizing feedback exists** (the classical fact, without the\nRiccati equation): if `(A, B)` is stabilizable, some `K` makes `A + BK`\nSchur.  The deadbeat gain of `exists_deadbeat_gain` does it: a left\neigenvector `w` of `A + BK` at `|μ| ≥ 1` has `μⁿ wᵀB = wᵀ(A + BK)ⁿB = 0`,\nso `wᵀB = 0` and `wᵀA = μwᵀ`, which stabilizability forbids. </code>",
+ "1000148":
+ "<code>Neg.neg.{u} {α : Type u} [self : Neg α] : α → α</code><span class=\"sep\"></span><code class=\"docstring\">`-a` computes the negative or opposite of `a`.\nThe meaning of this notation is type-dependent. \n\nConventions for notations in identifiers:\n\n * The recommended spelling of `-` in identifiers is `neg` (when used as a unary operator).</code>",
+ "1000147": "<code>σ → ℝ</code>",
+ "1000146": "<code>ι → ℝ</code>",
+ "1000145":
+ "<code>Matrix.PosDef.{u_2, u_3} {n : Type u_2} {R : Type u_3} [Ring R] [PartialOrder R] [StarRing R] (M : Matrix n n R) : Prop</code><span class=\"sep\"></span><code class=\"docstring\">A matrix `M : Matrix n n R` is positive definite if it is Hermitian\nand `xᴴMx` is greater than zero for all nonzero `x`. </code>",
+ "1000144": "<code>LinearSystems.IsDetectable A.complexify C.complexify</code>",
+ "1000143": "<code>Matrix ι σ ℝ</code>",
+ "1000142": "<code>Matrix κ ι ℝ</code>",
+ "1000141": "<code>Type u_3</code>",
+ "1000140":
+ "<code>LinearSystems.exists_ioss_lyapunov_euclid.{u_1, u_2, u_3} {ι : Type u_1} {κ : Type u_2} {σ : Type u_3} [Fintype ι]\n  [Fintype κ] [Fintype σ] (A : Matrix ι ι ℝ) (C : Matrix κ ι ℝ) (G : Matrix ι σ ℝ)\n  (hdet : LinearSystems.IsDetectable A.complexify C.complexify) :\n  ∃ P a₁ a₂ a₃ c₁ c₂,\n    P.PosDef ∧\n      0 &lt; a₁ ∧\n        0 &lt; a₂ ∧\n          0 &lt; a₃ ∧\n            0 &lt; c₁ ∧\n              0 &lt; c₂ ∧\n                (∀ (x : ι → ℝ), a₁ * x ⬝ᵥ x ≤ 1 / 2 * P.quadForm x ∧ 1 / 2 * P.quadForm x ≤ a₂ * x ⬝ᵥ x) ∧\n                  ∀ (x : ι → ℝ) (w : σ → ℝ),\n                    1 / 2 * P.quadForm (A.mulVec x + G.mulVec w) - 1 / 2 * P.quadForm x ≤\n                      -a₃ * x ⬝ᵥ x + c₁ * w ⬝ᵥ w + c₂ * C.mulVec x ⬝ᵥ C.mulVec x</code><span class=\"sep\"></span><code class=\"docstring\">**The quadratic IOSS-Lyapunov function, Euclidean form**, with\n`V_io(x̃) = ½x̃'Px̃` and `‖·‖₂² = ⬝ᵥ`: detectability yields `P &gt; 0` and\nconstants `a₁, a₂, a₃, c₁, c₂ &gt; 0` with `a₁‖x‖² ≤ V_io(x) ≤ a₂‖x‖²` and\n`V_io(Ax+Gw) − V_io(x) ≤ −a₃‖x‖² + c₁‖w‖² + c₂‖Cx‖²`. </code>",
+ "1000139":
+ "<code>dotProduct.{v, u_2} {m : Type u_2} {α : Type v} [Fintype m] [Mul α] [AddCommMonoid α] (v w : m → α) : α</code><span class=\"sep\"></span><code class=\"docstring\">`dotProduct v w` is the sum of the entrywise products `v i * w i`.\n\nSee also `dotProductEquiv`. </code>",
+ "1000138":
+ "<code>Matrix.eigMax.{u_1} {ι : Type u_1} [Fintype ι] [DecidableEq ι] {P : Matrix ι ι ℝ} (hP : P.IsHermitian) : ℝ</code><span class=\"sep\"></span><code class=\"docstring\">`λ̄(P)`: the largest eigenvalue (junk `0` for an empty index). </code>",
+ "1000137":
+ "<code>LinearSystems.LQSystem.cost.{u_1, u_2} {ι : Type u_1} {κ : Type u_2} [Fintype ι] [Fintype κ]\n  (S : LinearSystems.LQSystem ι κ) (x₀ : ι → ℝ) (u : ℕ → κ → ℝ) (T : ℕ) : ℝ</code><span class=\"sep\"></span><code class=\"docstring\">The horizon-`T` cost of a control sequence. </code>",
+ "1000136":
+ "<code>tsum.{u_4, u_5} {α : Type u_4} {β : Type u_5} [AddCommMonoid α] [TopologicalSpace α] (f : β → α)\n  (L : SummationFilter β := SummationFilter.unconditional β) : α</code><span class=\"sep\"></span><code class=\"docstring\">`∑' i, f i` is the unconditional sum of `f` if it exists, or 0 otherwise.\n\nMore generally, if `L` is a `SummationFilter`, `∑'[L] i, f i` is the sum of `f` with respect to\n`L` if it exists, and `0` otherwise.\n\n(Note that even if the unconditional sum exists, it might not be unique if the topology is not\nseparated. When the support of `f` is finite, we make the most reasonable choice, to use the sum\nover the support. Otherwise, we choose arbitrarily an `a` satisfying `HasSum f a`. Similar remarks\napply to more general summation filters.)\n</code>",
+ "1000135": "<code>Fin d → ℝ</code>",
+ "1000134":
+ "<code>LinearSystems.LQSystem.Ru.{u_3, u_4} {ι : Type u_3} {κ : Type u_4} [Fintype ι] [Fintype κ]\n  (self : LinearSystems.LQSystem ι κ) : Matrix κ κ ℝ</code><span class=\"sep\"></span><code class=\"docstring\">Input penalty (positive definite). </code>",
+ "1000133":
+ "<code>LinearSystems.LQSystem.Qs.{u_3, u_4} {ι : Type u_3} {κ : Type u_4} [Fintype ι] [Fintype κ]\n  (self : LinearSystems.LQSystem ι κ) : Matrix ι ι ℝ</code><span class=\"sep\"></span><code class=\"docstring\">State penalty (positive semidefinite). </code>",
+ "1000132":
+ "<code>Matrix.transpose.{v, u_2, u_3} {m : Type u_2} {n : Type u_3} {α : Type v} (M : Matrix m n α) : Matrix n m α</code><span class=\"sep\"></span><code class=\"docstring\">The transpose of a matrix.\n\nThis is available in bundled forms as:\n* `Matrix.transposeAddEquiv`\n* `Matrix.transposeLinearEquiv`\n* `Matrix.transposeRingEquiv`\n* `Matrix.transposeAlgEquiv`\n* `RingEquiv.mopMatrix`\n* `AlgEquiv.mopMatrix`\n</code>",
+ "1000131":
+ "<code>Matrix.PosSemidef.{u_2, u_3} {n : Type u_2} {R : Type u_3} [Ring R] [PartialOrder R] [StarRing R] (M : Matrix n n R) :\n  Prop</code><span class=\"sep\"></span><code class=\"docstring\">A matrix `M : Matrix n n R` is positive semidefinite if it is Hermitian and `xᴴ * M * x` is\nnonnegative for all `x` of finite support. </code>",
+ "1000130": "<code>S.PosSemidef</code>",
+ "1000129": "<code>Matrix (Fin d) (Fin d) ℝ</code>",
+ "1000128": "<code>Matrix (Fin k) (Fin d) ℝ</code>",
+ "1000127":
+ "<code>LinearSystems.LQSystem.B.{u_3, u_4} {ι : Type u_3} {κ : Type u_4} [Fintype ι] [Fintype κ]\n  (self : LinearSystems.LQSystem ι κ) : Matrix ι κ ℝ</code><span class=\"sep\"></span><code class=\"docstring\">Input matrix. </code>",
+ "1000126":
+ "<code>Matrix.complexify.{u_1, u_2} {ι : Type u_1} {κ : Type u_2} (A : Matrix ι κ ℝ) : Matrix ι κ ℂ</code><span class=\"sep\"></span><code class=\"docstring\">Entrywise complexification of a real matrix. </code>",
+ "1000125":
+ "<code>LinearSystems.LQSystem.A.{u_3, u_4} {ι : Type u_3} {κ : Type u_4} [Fintype ι] [Fintype κ]\n  (self : LinearSystems.LQSystem ι κ) : Matrix ι ι ℝ</code><span class=\"sep\"></span><code class=\"docstring\">State matrix. </code>",
+ "1000124":
+ "<code>LinearSystems.IsStabilizable Sys.A.complexify Sys.B.complexify</code>",
+ "1000123":
+ "<code>LinearSystems.LQSystem.{u_3, u_4} (ι : Type u_3) (κ : Type u_4) [Fintype ι] [Fintype κ] : Type (max u_3 u_4)</code><span class=\"sep\"></span><code class=\"docstring\">A finite-horizon linear-quadratic problem: dynamics `x⁺ = A x + B u`,\nstage cost `x'Qs x + u'Ru u` with `Qs ≥ 0` and `Ru &gt; 0`. </code>",
+ "1000122": "<code>LinearSystems.LQSystem (Fin d) (Fin k)</code>",
+ "1000121":
+ "<code>LinearSystems.LQSystem.eq_cc {d k : ℕ} (Sys : LinearSystems.LQSystem (Fin d) (Fin k))\n  (hstab : LinearSystems.IsStabilizable Sys.A.complexify Sys.B.complexify) :\n  ∃ K,\n    LinearSystems.IsSchurStable (Sys.A + Sys.B * K) ∧\n      ∃ S,\n        ∃ (hS : S.PosSemidef),\n          S - (Sys.A + Sys.B * K).transpose * S * (Sys.A + Sys.B * K) = Sys.Qs + K.transpose * Sys.Ru * K ∧\n            (∀ (S' : Matrix (Fin d) (Fin d) ℝ),\n                S' - (Sys.A + Sys.B * K).transpose * S' * (Sys.A + Sys.B * K) = Sys.Qs + K.transpose * Sys.Ru * K →\n                  S' = S) ∧\n              (∀ (x₀ : Fin d → ℝ),\n                  ∑' (j : ℕ),\n                      1 / 2 *\n                        (Sys.Qs.quadForm (((Sys.A + Sys.B * K) ^ j).mulVec x₀) +\n                          Sys.Ru.quadForm (K.mulVec (((Sys.A + Sys.B * K) ^ j).mulVec x₀))) =\n                    1 / 2 * S.quadForm x₀) ∧\n                ∀ (x₀ : Fin d → ℝ) (T : ℕ),\n                  1 / 2 * Sys.cost x₀ (fun j =&gt; K.mulVec (((Sys.A + Sys.B * K) ^ j).mulVec x₀)) T ≤\n                      1 / 2 * S.quadForm x₀ ∧\n                    1 / 2 * S.quadForm x₀ ≤ 1 / 2 * Matrix.eigMax ⋯ * x₀ ⬝ᵥ x₀</code><span class=\"sep\"></span><code class=\"docstring\">**`eq:cc`**: for `(A, B)` stabilizable there is a stabilizing\nfeedback `u = Kx` whose infinite-horizon cost, with the paper's\n`ℓ_R = ½(‖x‖²_Q̃ + ‖u‖²_R̃)`, is `V_{R,∞} = ½x₀'Sx₀ ≤ c_c‖x₀‖²` (every\nhorizon-`T` partial cost is at most `½x₀'Sx₀`) with `c_c = ½λ̄(S)`,\nwhere `S ≥ 0` is the unique solution of the Lyapunov equation\n`S − (A+BK)'S(A+BK) = Q̃ + K'R̃K`. </code>",
+ "1000120":
+ "<code>LinearSystems.ClassKFun : Type</code><span class=\"sep\"></span><code class=\"docstring\">A class-K function: continuous on `[0, ∞)`, strictly increasing\nthere, and zero at zero. (Values off `[0, ∞)` are junk.) </code>",
+ "1000119":
+ "<code>∀ (M : ℝ), ∃ r, 0 ≤ r ∧ M ≤ self.toFun r</code><span class=\"sep\"></span><code class=\"docstring\">Unbounded: every level `M` is reached at some `r ≥ 0`. </code>",
+ "1000118":
+ "<code>ContinuousOn.{u_1, u_2} {X : Type u_1} {Y : Type u_2} [TopologicalSpace X] [TopologicalSpace Y] (f : X → Y)\n  (s : Set X) : Prop</code><span class=\"sep\"></span><code class=\"docstring\">A function between topological spaces is continuous on a subset `s`\nwhen it's continuous at every point of `s` within `s`. </code>",
+ "1000117":
+ "<code>Set.Ici.{u_1} {α : Type u_1} [Preorder α] (b : α) : Set α</code><span class=\"sep\"></span><code class=\"docstring\">`Ici a` is the left-closed right-infinite interval $[a, ∞)$. </code>",
+ "1000116":
+ "<code>StrictMonoOn.{u, v} {α : Type u} {β : Type v} [Preorder α] [Preorder β] (f : α → β) (s : Set α) : Prop</code><span class=\"sep\"></span><code class=\"docstring\">A function `f` is strictly monotone on `s` if, for all `a, b ∈ s`, `a &lt; b` implies\n`f a &lt; f b`. </code>",
+ "1000115":
+ "<code>LinearSystems.ClassKFun.toFun (self : LinearSystems.ClassKFun) : ℝ → ℝ</code><span class=\"sep\"></span><code class=\"docstring\">The underlying real function. </code>",
+ "1000114": "<code>Matrix ι κ ℂ</code>",
+ "1000113":
+ "<code>LinearSystems.IsStabilizable.{u_1, u_2} {ι : Type u_1} {κ : Type u_2} [Fintype ι] (A : Matrix ι ι ℂ)\n  (B : Matrix ι κ ℂ) : Prop</code><span class=\"sep\"></span><code class=\"docstring\">**Stabilizability**: the dual of detectability. `(A, B)` is stabilizable\nwhen `(Aᵀ, Bᵀ)` is detectable, i.e. every left eigenvector of `A` attached to\nan eigenvalue with `1 ≤ ‖μ‖` is excited by the input map `B`. </code>",
+ "1000112":
+ "<code>Norm.norm.{u_8} {E : Type u_8} [self : Norm E] : E → ℝ</code><span class=\"sep\"></span><code class=\"docstring\">the `ℝ`-valued norm function. </code>",
+ "1000111": "<code>LinearSystems.IsSchurStable A</code>",
+ "1000110":
+ "<code>LinearSystems.IsSchurStable.exists_norm_pow_le.{u_1} {ι : Type u_1} [Fintype ι] [DecidableEq ι] {A : Matrix ι ι ℝ}\n  (hA : LinearSystems.IsSchurStable A) : ∃ c ρ, 0 &lt; c ∧ 0 &lt; ρ ∧ ρ &lt; 1 ∧ ∀ (k : ℕ), ‖A ^ k‖ ≤ c * ρ ^ k</code><span class=\"sep\"></span><code class=\"docstring\">**Schur stability implies geometric decay of powers.** If every eigenvalue\nof `A` lies strictly inside the unit disc, then `‖A ^ k‖ ≤ c * ρ ^ k` for some\n`c &gt; 0` and `ρ ∈ (0, 1)`, in the `L∞` operator norm. Delegates to the complex\nGelfand argument (`exists_norm_pow_le_of_spectrum_lt_one`) applied to\n`complexify A`, transferring the operator norm via `linfty_opNorm_complexify`. </code>",
+ "1000109": "<code>Matrix ι ι ℝ</code>",
+ "1000108":
+ "<code>DecidableEq.{u} (α : Sort u) : Sort (max 1 u)</code><span class=\"sep\"></span><code class=\"docstring\">Propositional equality is `Decidable` for all elements of a type.\n\nIn other words, an instance of `DecidableEq α` is a means of deciding the proposition `a = b` is\nfor all `a b : α`.\n</code>",
+ "1000107":
+ "<code>LinearSystems.IsSchurStable.{u_1} {ι : Type u_1} [Fintype ι] [DecidableEq ι] (A : Matrix ι ι ℝ) : Prop</code><span class=\"sep\"></span><code class=\"docstring\">A real square matrix is **Schur stable** if every eigenvalue of its\ncomplexification lies strictly inside the unit disc of `ℂ`. </code>",
+ "1000106": "<code>Matrix κ ι ℂ</code>",
+ "1000105": "<code>Matrix ι ι ℂ</code>",
+ "1000104":
+ "<code>Fintype.{u_4} (α : Type u_4) : Type u_4</code><span class=\"sep\"></span><code class=\"docstring\">`Fintype α` means that `α` is finite, i.e. there are only\nfinitely many distinct elements of type `α`. The evidence of this\nis a finset `elems` (a list up to permutation without duplicates),\ntogether with a proof that everything of type `α` is in the list. </code>",
+ "1000103": "<code>Type u_2</code>",
+ "1000102":
+ "<code class=\"docstring\">A type universe. `Type ≡ Type 0`, `Type u ≡ Sort (u + 1)`. </code>",
+ "1000101": "<code>Type u_1</code>",
+ "1000100":
+ "<code>LinearSystems.IsDetectable.{u_1, u_2} {ι : Type u_1} {κ : Type u_2} [Fintype ι] (A : Matrix ι ι ℂ) (C : Matrix κ ι ℂ) :\n  Prop</code><span class=\"sep\"></span><code class=\"docstring\">**Detectability**: every\neigenvector of `A` whose eigenvalue satisfies `1 ≤ ‖μ‖` is detected by `C`.\nEquivalently, all unobservable modes are strictly stable. </code>",
+ "1000099":
+ "<code>List.prod.{u_1} {α : Type u_1} [Mul α] [One α] : List α → α</code><span class=\"sep\"></span><code class=\"docstring\">Computes the product of the elements of a list.\n\nExamples:\n* `[a, b, c].prod = a * (b * (c * 1))`\n* `[1, 2, 5].prod = 10`\n</code>",
+ "1000098":
+ "<code>LinearSystems.CayleyHamilton.eigList {n : ℕ} (B : Matrix (Fin n) (Fin n) ℂ) : List ℂ</code><span class=\"sep\"></span><code class=\"docstring\">The eigenvalues of `B`, listed with multiplicity. </code>",
+ "1000097":
+ "<code>Polynomial.C.{u} {R : Type u} [Semiring R] : R →+* Polynomial R</code><span class=\"sep\"></span><code class=\"docstring\">`C a` is the constant polynomial `a`.\n`C` is provided as a ring homomorphism.\n</code>",
+ "1000096":
+ "<code>Polynomial.X.{u} {R : Type u} [Semiring R] : Polynomial R</code><span class=\"sep\"></span><code class=\"docstring\">`X` is the polynomial variable (aka indeterminate). </code>",
+ "1000095": "<code>ℂ</code>",
+ "1000094":
+ "<code>List.map.{u_1, u_2} {α : Type u_1} {β : Type u_2} (f : α → β) (l : List α) : List β</code><span class=\"sep\"></span><code class=\"docstring\">Applies a function to each element of the list, returning the resulting list of values.\n\n`O(|l|)`.\n\nExamples:\n* `[a, b, c].map f = [f a, f b, f c]`\n* `[].map Nat.succ = []`\n* `[\"one\", \"two\", \"three\"].map (·.length) = [3, 3, 5]`\n* `[\"one\", \"two\", \"three\"].map (·.reverse) = [\"eno\", \"owt\", \"eerht\"]`\n</code>",
+ "1000093":
+ "<code>Polynomial.aeval.{u, z} {R : Type u} {A : Type z} [CommSemiring R] [Semiring A] [Algebra R A] (x : A) :\n  Polynomial R →ₐ[R] A</code><span class=\"sep\"></span><code class=\"docstring\">Given a valuation `x` of the variable in an `R`-algebra `A`, `aeval R A x` is\nthe unique `R`-algebra homomorphism from `R[X]` to `A` sending `X` to `x`.\n\nThis is a stronger variant of the linear map `Polynomial.leval`. </code>",
+ "1000092":
+ "<code>Complex : Type</code><span class=\"sep\"></span><code class=\"docstring\">Complex numbers consist of two `Real`s: a real part `re` and an imaginary part `im`. </code>",
+ "1000091": "<code>Matrix (Fin n) (Fin n) ℂ</code>",
+ "1000090":
+ "<code>LinearSystems.CayleyHamilton.cayley_hamilton {n : ℕ} (B : Matrix (Fin n) (Fin n) ℂ) :\n  (Polynomial.aeval B)\n      (List.map (fun μ =&gt; Polynomial.X - Polynomial.C μ) (LinearSystems.CayleyHamilton.eigList B)).prod =\n    0</code><span class=\"sep\"></span><code class=\"docstring\">**Cayley–Hamilton** in product form: with the eigenvalues `λ_1, …, λ_n` of\n`B` listed with multiplicity and `χ(s) = Π_i (s − λ_i)`, `χ(B) = 0`\n(Mathlib's `Matrix.aeval_self_charpoly`). </code>",
+ "1000089":
+ "<code>Estimation.GeneralSystem.tendsto_value {n m p : ℕ} (S : Estimation.GeneralSystem n m p) (hC2 : S.PriorKerDisjointUUC)\n  (a : Fin n → ℝ) : Filter.Tendsto (fun T =&gt; S.value a T) Filter.atTop (nhds (S.valueLim a))</code><span class=\"sep\"></span><code class=\"docstring\">Under C2 the values converge to `valueLim` from below. </code>",
+ "1000088":
+ "<code>LinearSystems.LQSystem.traj.{u_1, u_2} {ι : Type u_1} {κ : Type u_2} [Fintype ι] [Fintype κ]\n  (S : LinearSystems.LQSystem ι κ) (x₀ : ι → ℝ) (u : ℕ → κ → ℝ) : ℕ → ι → ℝ</code><span class=\"sep\"></span><code class=\"docstring\">The controlled trajectory of `x⁺ = A x + B u` from `x₀`. </code>",
+ "1000087":
+ "<code>Estimation.GeneralSystem.errLQ {n m p : ℕ} (S : Estimation.GeneralSystem n m p) : LinearSystems.LQSystem (Fin n) (Fin m)</code><span class=\"sep\"></span><code class=\"docstring\">The LQ problem of the error system: dynamics `e⁺ = A e − G ω`, state\nweight `CᵀR⁻¹C` and input weight `Q⁻¹`. The prior does not enter. </code>",
+ "1000086":
+ "<code>Estimation.GeneralSystem.tendsto_optTerm_sub_limTraj {n m p : ℕ} (S : Estimation.GeneralSystem n m p)\n  (hC1 : S.IsDetectable) (hC2 : S.PriorKerDisjointUUC) (a : Fin n → ℝ) :\n  Filter.Tendsto (fun T =&gt; S.optTerm a T - S.errLQ.traj (S.optInitLim a) (S.optCtrlLim a) T) Filter.atTop (nhds 0)</code><span class=\"sep\"></span><code class=\"docstring\">**`it:xTT`**: under C1 ∧ C2 the horizon-`T` terminal error tracks\nthe endpoint of the limit rollout. </code>",
+ "1000085":
+ "<code>Estimation.GeneralSystem.optInitLim {n m p : ℕ} (S : Estimation.GeneralSystem n m p) (a : Fin n → ℝ) : Fin n → ℝ</code><span class=\"sep\"></span><code class=\"docstring\">The limiting optimal initial error. </code>",
+ "1000084":
+ "<code>Estimation.GeneralSystem.tendsto_optInit {n m p : ℕ} (S : Estimation.GeneralSystem n m p) (hC2 : S.PriorKerDisjointUUC)\n  (a : Fin n → ℝ) : Filter.Tendsto (fun T =&gt; S.optInit a T) Filter.atTop (nhds (S.optInitLim a))</code><span class=\"sep\"></span><code class=\"docstring\">**`it:zlim` (initial error)**: the optimal initial errors converge,\nunder C2 alone — direct proof by the truncation gap and the energy\ncorollary. </code>",
+ "1000083":
+ "<code>Estimation.GeneralSystem.optCtrlLim {n m p : ℕ} (S : Estimation.GeneralSystem n m p) (a : Fin n → ℝ) (k : ℕ) : Fin m → ℝ</code><span class=\"sep\"></span><code class=\"docstring\">The limiting optimal noise sequence. </code>",
+ "1000082":
+ "<code>Estimation.GeneralSystem.tendsto_optCtrl {n m p : ℕ} (S : Estimation.GeneralSystem n m p) (hC2 : S.PriorKerDisjointUUC)\n  (a : Fin n → ℝ) (k : ℕ) : Filter.Tendsto (fun T =&gt; S.optNoise a T k) Filter.atTop (nhds (S.optCtrlLim a k))</code><span class=\"sep\"></span><code class=\"docstring\">**`it:zlim` (noise)**: the optimal noises converge stagewise, under\nC2 alone — direct proof (same Cauchy-from-gap template as\n`tendsto_optInit`; the only difference is extracting the single stage\n`k &lt; N` from the noise-energy sum instead of the initial-error dot\nproduct). </code>",
+ "1000081":
+ "<code>Estimation.GeneralSystem.stageCost {n m p : ℕ} (S : Estimation.GeneralSystem n m p) (e₀ : Fin n → ℝ) (ω : ℕ → Fin m → ℝ)\n  (k : ℕ) : ℝ</code><span class=\"sep\"></span><code class=\"docstring\">One stage cost `½(‖ω(k)‖²_{Q⁻¹} + ‖C e(k)‖²_{R⁻¹})` of the error system. </code>",
+ "1000080":
+ "<code>Estimation.GeneralSystem.tendsto_lastStage {n m p : ℕ} (S : Estimation.GeneralSystem n m p)\n  (hC2 : S.PriorKerDisjointUUC) (a : Fin n → ℝ) :\n  Filter.Tendsto (fun T =&gt; S.stageCost (S.optInit a (T + 1)) (S.optNoise a (T + 1)) T) Filter.atTop (nhds 0)</code><span class=\"sep\"></span><code class=\"docstring\">**`eq:ellT`** under C2: the final optimal stage cost\n`ℓ(ŵ(T|T+1), v̂(T|T+1))` tends to zero. </code>",
+ "1000079":
+ "<code>Iff (a b : Prop) : Prop</code><span class=\"sep\"></span><code class=\"docstring\">If and only if, or logical bi-implication. `a ↔ b` means that `a` implies `b` and vice versa.\nBy `propext`, this implies that `a` and `b` are equal and hence any expression involving `a`\nis equivalent to the corresponding expression with `b` instead.\n\n\nConventions for notations in identifiers:\n\n * The recommended spelling of `↔` in identifiers is `iff`.\n\n * The recommended spelling of `&lt;-&gt;` in identifiers is `iff` (prefer `↔` over `&lt;-&gt;`).</code>",
+ "1000078":
+ "<code>Estimation.GeneralSystem.prop_tvkf_PT {n m p : ℕ} (S : Estimation.GeneralSystem n m p) :\n  S.IsGASPT ↔ S.IsDetectable ∧ S.PriorKerDisjointUUC</code><span class=\"sep\"></span><code class=\"docstring\">**`prop:tvkf`** (`def:GAS` on the estimator of `ℙ_T`): the time-varying\nlinear optimal estimator is asymptotically stable if and only if C1 and C2\nhold. </code>",
+ "1000077":
+ "<code>HSub.hSub.{u, v, w} {α : Type u} {β : Type v} {γ : outParam (Type w)} [self : HSub α β γ] : α → β → γ</code><span class=\"sep\"></span><code class=\"docstring\">`a - b` computes the difference of `a` and `b`.\nThe meaning of this notation is type-dependent.\n* For natural numbers, this operator saturates at 0: `a - b = 0` when `a ≤ b`. \n\nConventions for notations in identifiers:\n\n * The recommended spelling of `-` in identifiers is `sub` (when used as a binary operator).</code>",
+ "1000076":
+ "<code>Estimation.GeneralSystem.valueLim {n m p : ℕ} (S : Estimation.GeneralSystem n m p) (a : Fin n → ℝ) : ℝ</code><span class=\"sep\"></span><code class=\"docstring\">The limiting value `V∞⁰(a) = sup_T V⁰_T(a)` (the junk value `0` of\n`iSup` when the values are unbounded). </code>",
+ "1000075":
+ "<code>Estimation.GeneralSystem.chiInfCost {n m p : ℕ} (S : Estimation.GeneralSystem n m p) (x₀ xbar χ₀ : Fin n → ℝ)\n  (ω : ℕ → Fin m → ℝ) : ℝ</code><span class=\"sep\"></span><code class=\"docstring\">The `ℙ_T` infinite-horizon cost `V_∞` (`paper.tex:1122`):\n`½‖χ(0) − x̄₀‖²_{Σ₀†} + ½Σ(‖ω(j)‖²_{Q⁻¹} + ‖ν(j)‖²_{R⁻¹})`. </code>",
+ "1000074":
+ "<code>Estimation.GeneralSystem.chiOptCtrlLim {n m p : ℕ} (S : Estimation.GeneralSystem n m p) (x₀ xbar : Fin n → ℝ) (k : ℕ) :\n  Fin m → ℝ</code><span class=\"sep\"></span><code class=\"docstring\">The limiting noise sequence `ŵ(·|∞)`. </code>",
+ "1000073":
+ "<code>Estimation.GeneralSystem.chiStage {n m p : ℕ} (S : Estimation.GeneralSystem n m p) (x₀ χ₀ : Fin n → ℝ)\n  (ω : ℕ → Fin m → ℝ) (k : ℕ) : ℝ</code><span class=\"sep\"></span><code class=\"docstring\">The `k`th stage of `V_∞` in the paper's variables,\n`ℓ(ω(k), ν(k)) = ½(‖ω(k)‖²_{Q⁻¹} + ‖ν(k)‖²_{R⁻¹})`. </code>",
+ "1000072":
+ "<code>Summable.{u_1, u_2} {α : Type u_1} {β : Type u_2} [AddCommMonoid α] [TopologicalSpace α] (f : β → α)\n  (L : SummationFilter β := SummationFilter.unconditional β) : Prop</code><span class=\"sep\"></span><code class=\"docstring\">`Summable f` means that `f` has some (infinite) sum with respect to `L`. Use `tsum` to get the\nvalue. </code>",
+ "1000071":
+ "<code>Estimation.GeneralSystem.chiOptLim {n m p : ℕ} (S : Estimation.GeneralSystem n m p) (x₀ xbar : Fin n → ℝ) : Fin n → ℝ</code><span class=\"sep\"></span><code class=\"docstring\">The limiting initial estimate `x̂(0|∞)`. </code>",
+ "1000070":
+ "<code>Estimation.GeneralSystem.ChiFeasible {n m p : ℕ} (S : Estimation.GeneralSystem n m p) (xbar χ₀ : Fin n → ℝ) : Prop</code><span class=\"sep\"></span><code class=\"docstring\">The support constraint `χ(0) − x̄₀ ∈ range Σ₀`. </code>",
+ "1000069":
+ "<code>Estimation.GeneralSystem.prop_infhor_Vlim {n m p : ℕ} (S : Estimation.GeneralSystem n m p) (hC2 : S.PriorKerDisjointUUC)\n  (x₀ xbar : Fin n → ℝ) :\n  (S.ChiFeasible xbar (S.chiOptLim x₀ xbar) ∧\n      Summable (S.chiStage x₀ (S.chiOptLim x₀ xbar) (S.chiOptCtrlLim x₀ xbar))) ∧\n    (∀ (χ₀ : Fin n → ℝ) (ω : ℕ → Fin m → ℝ),\n        S.ChiFeasible xbar χ₀ →\n          Summable (S.chiStage x₀ χ₀ ω) →\n            S.chiInfCost x₀ xbar (S.chiOptLim x₀ xbar) (S.chiOptCtrlLim x₀ xbar) ≤ S.chiInfCost x₀ xbar χ₀ ω ∧\n              (S.chiInfCost x₀ xbar χ₀ ω = S.chiInfCost x₀ xbar (S.chiOptLim x₀ xbar) (S.chiOptCtrlLim x₀ xbar) →\n                χ₀ = S.chiOptLim x₀ xbar ∧ ω = S.chiOptCtrlLim x₀ xbar)) ∧\n      S.chiInfCost x₀ xbar (S.chiOptLim x₀ xbar) (S.chiOptCtrlLim x₀ xbar) = S.valueLim (x₀ - xbar)</code><span class=\"sep\"></span><code class=\"docstring\">**`prop:infhor`, `it:Vlim`** (C2 alone): `V_∞` has the unique minimizer\n`(x̂(0|∞), ŵ_∞)` subject to its constraints, and\n`min V_∞ = V_∞(x̂(0|∞), ŵ_∞) = V⁰_∞`.\n\nThe constraints are the dynamics, built into `chiResid`, and the prior\nconstraint `U₂'(χ(0) − x̄₀) = 0` (`ChiFeasible`).  `V_∞` is a series of\nnonnegative stages; where it diverges the paper's `V_∞` is `+∞`, so the\ncandidates are the pairs whose stages are summable.  The proof is the\npaper's: the limit pair attains `V⁰_∞` (`gInfCost_optLim`); the truncation\nargument gives `V_∞ ≥ V⁰_∞` on the feasible set (`valueLim_le_infCost`); and\nstrict convexity in `(α₁, ω_∞)` gives uniqueness (`eq_optLim_of_infCost_eq`). </code>",
+ "1000068":
+ "<code>Estimation.GeneralSystem.optTerm {n m p : ℕ} (S : Estimation.GeneralSystem n m p) (a : Fin n → ℝ) (T : ℕ) : Fin n → ℝ</code><span class=\"sep\"></span><code class=\"docstring\">The optimal terminal error `x(T) − x̂(T|T)`: the trajectory of the\noptimal pair. </code>",
+ "1000067":
+ "<code>Estimation.GeneralSystem.optTerm_eq_kfErrTrans_mulVec {n m p : ℕ} (S : Estimation.GeneralSystem n m p) (a : Fin n → ℝ)\n  (T : ℕ) : S.optTerm a T = (S.kfErrTrans T).mulVec a</code><span class=\"sep\"></span><code class=\"docstring\">**The full-information estimator is the Kalman filter**: the\nhorizon-`T` optimal terminal error of the full-information problem is\nthe time-varying Kalman filter error `M(T)a`. </code>",
+ "1000066":
+ "<code>LinearSystems.KinfFun.quadratic (c : ℝ) (hc : 0 &lt; c) : LinearSystems.KinfFun</code><span class=\"sep\"></span><code class=\"docstring\">The quadratic class-K∞ function `r ↦ c·r²` (`c &gt; 0`). </code>",
+ "1000065":
+ "<code>Estimation.GeneralSystem.modQfun {n m p : ℕ} (S : Estimation.GeneralSystem n m p) (P : Matrix (Fin n) (Fin n) ℝ) (ρ : ℝ)\n  (a : Fin n → ℝ) (j k : ℕ) : ℝ</code><span class=\"sep\"></span><code class=\"docstring\">**The paper's Q-function, named**: `Q(j|k) = Z(j|k) + V_io(x̂(j|k) − x(j))`\nwith `Z(j|k) = V⁰_∞ − V⁰(j|k)` and the IOSS-Lyapunov energy `V_io = ½x̃'Px̃`\nrescaled by `ρ` (the proof of `prop:tvkfQuns`), for a given matrix `P` and\nscale `ρ`. `modQfun_isModQ` chooses `P` (the IOSS matrix of C1) and `ρ`\n(the paper's two rescalings) and proves the three `def:modQ` bounds;\n`modQfun_conv` proves, for every `P` and `ρ`, that the horizon limits\n`Q(j|∞)` exist — the sentence the paper's proof of `prop:tvkf` carries. </code>",
+ "1000064": "<code>0 &lt; cd</code>",
+ "1000063": "<code>0 &lt; cl</code>",
+ "1000062":
+ "<code>LT.lt.{u} {α : Type u} [self : LT α] : α → α → Prop</code><span class=\"sep\"></span><code class=\"docstring\">The less-than relation: `x &lt; y` \n\nConventions for notations in identifiers:\n\n * The recommended spelling of `&lt;` in identifiers is `lt`.</code>",
+ "1000061": "<code>0 &lt; c₀</code>",
+ "1000060": "<code>Matrix (Fin n) (Fin n) ℝ</code>",
+ "1000059":
+ "<code>Estimation.GeneralSystem.modQfun_isModQ {n m p : ℕ} (S : Estimation.GeneralSystem n m p) (hC1 : S.IsDetectable)\n  (hC2 : S.PriorKerDisjointUUC) :\n  ∃ P ρ c₀ cl cd,\n    ∃ (hc₀ : 0 &lt; c₀) (hcl : 0 &lt; cl) (hcd : 0 &lt; cd),\n      S.IsModQ (S.modQfun P ρ) (LinearSystems.KinfFun.quadratic c₀ hc₀) (LinearSystems.KinfFun.quadratic cl hcl)\n        (LinearSystems.KinfFun.quadratic cd hcd)</code><span class=\"sep\"></span><code class=\"docstring\">**`prop:tvkfQuns`** (general coordinates): under C1 ∧ C2 the optimal\nestimator admits a modified Q-function (`def:modQ`, `IsModQ`) with\nquadratic `K∞`-functions. The Lean exhibits the paper's Q-function\n`modQfun P ρ` for the IOSS matrix `P` of C1 and the paper's rescaling\n`ρ = ρ₂ρ₁`, with `μ₀(r) = c₀r²`, `μ₁(r) = c_l r²`, `μ₃(r) = c_d r²`\n(`modQfun_bounds`). The existential corollary is the private\n`exists_modQ_tvkfQuns` (paper-statement fidelity; the proof path uses\nthis witness-exposing form directly). </code>",
+ "1000058":
+ "<code>Matrix.{u, u', v} (m : Type u) (n : Type u') (α : Type v) : Type (max u u' v)</code><span class=\"sep\"></span><code class=\"docstring\">`Matrix m n R` is the type of matrices with entries in `R`, whose rows are indexed by `m`\nand whose columns are indexed by `n`. </code>",
+ "1000057":
+ "<code>Estimation.GeneralSystem.kfErrTrans {n m p : ℕ} (S : Estimation.GeneralSystem n m p) : ℕ → Matrix (Fin n) (Fin n) ℝ</code><span class=\"sep\"></span><code class=\"docstring\">The filter-error transition products `M(k)`:\n\n`M(k) = (A − L(k−1)C)···(A − L(0)C)`. </code>",
+ "1000056":
+ "<code>Set.Nonempty.{u} {α : Type u} (s : Set α) : Prop</code><span class=\"sep\"></span><code class=\"docstring\">The property `s.Nonempty` expresses the fact that the set `s` is not empty. It should be used\nin theorem assumptions instead of `∃ x, x ∈ s` or `s ≠ ∅` as it gives access to a nice API thanks\nto the dot notation. </code>",
+ "1000055":
+ "<code>Matrix.quadForm.{u_1} {ι : Type u_1} [Fintype ι] (M : Matrix ι ι ℝ) (x : ι → ℝ) : ℝ</code><span class=\"sep\"></span><code class=\"docstring\">The quadratic form of a real matrix: `quadForm M x = x ⬝ᵥ (M *ᵥ x)`. </code>",
+ "1000054":
+ "<code>Estimation.GeneralSystem.arrivalValue {n m p : ℕ} (S : Estimation.GeneralSystem n m p) (a : Fin n → ℝ) : ℕ → ℝ</code><span class=\"sep\"></span><code class=\"docstring\">The accumulated innovation cost `½ Σ_{k&lt;T} ‖C·center(k)‖²_{S(k)⁻¹}`. </code>",
+ "1000053":
+ "<code>Matrix.mulVec.{v, u_2, u_3} {m : Type u_2} {n : Type u_3} {α : Type v} [NonUnitalNonAssocSemiring α] [Fintype n]\n  (M : Matrix m n α) (v : n → α) : m → α</code><span class=\"sep\"></span><code class=\"docstring\">`M *ᵥ v` (notation for `mulVec M v`) is the matrix-vector product of matrix `M` and vector `v`,\nwhere `v` is seen as a column vector.\n\nThe notation has precedence 73, which comes immediately before ` ⬝ᵥ ` for `dotProduct`,\nso that `A *ᵥ v ⬝ᵥ B *ᵥ w` is parsed as `(A *ᵥ v) ⬝ᵥ (B *ᵥ w)`.\n</code>",
+ "1000052":
+ "<code>Estimation.GeneralSystem.dre {n m p : ℕ} (S : Estimation.GeneralSystem n m p) : ℕ → Matrix (Fin n) (Fin n) ℝ</code><span class=\"sep\"></span><code class=\"docstring\">The iterates of the Riccati difference equation from `Σ₀`: the filter Riccati iterates\nat the system's data, seeded at the prior covariance. </code>",
+ "1000051":
+ "<code>Estimation.GeneralSystem.arrivalCenter {n m p : ℕ} (S : Estimation.GeneralSystem n m p) (a : Fin n → ℝ) : ℕ → Fin n → ℝ</code><span class=\"sep\"></span><code class=\"docstring\">The arrival center: the Kalman-filter error iterate. </code>",
+ "1000050":
+ "<code>HAdd.hAdd.{u, v, w} {α : Type u} {β : Type v} {γ : outParam (Type w)} [self : HAdd α β γ] : α → β → γ</code><span class=\"sep\"></span><code class=\"docstring\">`a + b` computes the sum of `a` and `b`.\nThe meaning of this notation is type-dependent. \n\nConventions for notations in identifiers:\n\n * The recommended spelling of `+` in identifiers is `add`.</code>",
+ "1000049":
+ "<code>Estimation.GeneralSystem.arrivalCosts {n m p : ℕ} (S : Estimation.GeneralSystem n m p) (a : Fin n → ℝ) (T : ℕ)\n  (ξ : Fin n → ℝ) : Set ℝ</code><span class=\"sep\"></span><code class=\"docstring\">Costs of feasible decisions steering the error to `ξ` at `T`. </code>",
+ "1000048":
+ "<code>IsLeast.{u_1} {α : Type u_1} [LE α] (s : Set α) (a : α) : Prop</code><span class=\"sep\"></span><code class=\"docstring\">`a` is a least element of a set `s`; for a partial order, it is unique if exists. </code>",
+ "1000047":
+ "<code>Estimation.GeneralSystem.isLeast_arrivalCosts {n m p : ℕ} (S : Estimation.GeneralSystem n m p) (a : Fin n → ℝ) (T : ℕ) :\n  (∀ (z : Fin n → ℝ),\n      IsLeast (S.arrivalCosts a T (S.arrivalCenter a T + (S.dre T).mulVec z))\n        (S.arrivalValue a T + 1 / 2 * (S.dre T).quadForm z)) ∧\n    ∀ (ξ : Fin n → ℝ), (S.arrivalCosts a T ξ).Nonempty → ∃ z, ξ = S.arrivalCenter a T + (S.dre T).mulVec z</code><span class=\"sep\"></span><code class=\"docstring\">**The arrival-cost recursion**: at every horizon, the terminally constrained\nfull-information problem is feasible exactly on the affine set\n`arrivalCenter + im(dre T)`, and on it the least cost is the accumulated\ninnovation cost plus the covariance-weighted displacement — the\nsupport-constrained arrival recursion whose center update is the\nKalman filter. </code>",
+ "1000046":
+ "<code>nhds.{u_3} {X : Type u_3} [TopologicalSpace X] (x : X) : Filter X</code><span class=\"sep\"></span><code class=\"docstring\">A set is called a neighborhood of `x` if it contains an open set around `x`. The set of all\nneighborhoods of `x` forms a filter, the neighborhood filter at `x`, is here defined as the\ninfimum over the principal filters of all open sets containing `x`. </code>",
+ "1000045":
+ "<code>Filter.atTop.{u_3} {α : Type u_3} [Preorder α] : Filter α</code><span class=\"sep\"></span><code class=\"docstring\">`atTop` is the filter representing the limit `→ ∞` on an ordered set.\nIt is generated by the collection of up-sets `{b | a ≤ b}`.\n(The preorder need not have a top element for this to be well defined,\nand indeed is trivial when a top element `x` exists, i.e., it coincides with `pure x`.) </code>",
+ "1000044":
+ "<code>Filter.Tendsto.{u_1, u_2} {α : Type u_1} {β : Type u_2} (f : α → β) (l₁ : Filter α) (l₂ : Filter β) : Prop</code><span class=\"sep\"></span><code class=\"docstring\">`Filter.Tendsto` is the generic \"limit of a function\" predicate.\n`Tendsto f l₁ l₂` asserts that for every `l₂` neighborhood `a`,\nthe `f`-preimage of `a` is an `l₁` neighborhood. </code>",
+ "1000043":
+ "<code>∀ (a : Fin n → ℝ) (j : ℕ), ∃ L, Filter.Tendsto (fun k =&gt; Q a j k) Filter.atTop (nhds L)</code>",
+ "1000042": "<code>S.IsModQ Q μ₀ μ₁ μ₃</code>",
+ "1000041": "<code>S.IsDetectable</code>",
+ "1000040":
+ "<code>Estimation.GeneralSystem.isGAS_of_modQ_kinf {n m p : ℕ} (S : Estimation.GeneralSystem n m p) (hC1 : S.IsDetectable)\n  (hC2 : S.PriorKerDisjointUUC) (Q : (Fin n → ℝ) → ℕ → ℕ → ℝ) (μ₀ μ₁ μ₃ : LinearSystems.KinfFun)\n  (hQ : S.IsModQ Q μ₀ μ₁ μ₃)\n  (hconv : ∀ (a : Fin n → ℝ) (j : ℕ), ∃ L, Filter.Tendsto (fun k =&gt; Q a j k) Filter.atTop (nhds L)) : S.IsGAS</code><span class=\"sep\"></span><code class=\"docstring\">**`prop:modQgas`** (`def:modQ` literal, general `K∞` functions;\n`def:GAS` conclusion) — **the paper's KL proof, on `M(k)`**: the\nconvergence core (`tendsto_optTerm_of_modQ`) gives `x̂(j|j) → x(j)`,\nread on the filter error `ê(k) = M(k)ê(0)` through `lem:semiPT`; the\nstandard-basis columns give `M(k) → 0`; the uniform bound `M̄` and\n`α(k) = sup_{j≥k}‖M(j)‖₂` give `‖ê(k)‖₂ ≤ α(k)‖ê(0)‖₂ = β(‖ê(0)‖₂, k)`\n— every norm the paper's Euclidean one.\nThe horizon limits `Q(j|∞)` (`hconv`) are the proposition's hypothesis;\nunder its standing hypotheses C1 ∧ C2 the rollout limits `x̂(j|k) → x̂(j|∞)`\n(`it:zlim`) and the diagonal transfer `x̂(T|T) − x̂(T|∞) → 0` (`it:xTT`)\nare `prop:infhor`, invoked inside the proof as the paper's proof does;\n`eq:QunsInitUB` is part of the `def:modQ` package and is used only by the\nclassical argument (`classicalGAS_of_modQ`). </code>",
+ "1000039":
+ "<code>HPow.hPow.{u, v, w} {α : Type u} {β : Type v} {γ : outParam (Type w)} [self : HPow α β γ] : α → β → γ</code><span class=\"sep\"></span><code class=\"docstring\">`a ^ b` computes `a` to the power of `b`.\nThe meaning of this notation is type-dependent. \n\nConventions for notations in identifiers:\n\n * The recommended spelling of `^` in identifiers is `pow`.</code>",
+ "1000038":
+ "<code>Matrix.norm₂.{u_1} {ι : Type u_1} [Fintype ι] (x : ι → ℝ) : ℝ</code><span class=\"sep\"></span><code class=\"docstring\">The Euclidean norm `‖x‖₂ = √(x ⬝ᵥ x)` of a real vector. </code>",
+ "1000037":
+ "<code>HMul.hMul.{u, v, w} {α : Type u} {β : Type v} {γ : outParam (Type w)} [self : HMul α β γ] : α → β → γ</code><span class=\"sep\"></span><code class=\"docstring\">`a * b` computes the product of `a` and `b`.\nThe meaning of this notation is type-dependent. \n\nConventions for notations in identifiers:\n\n * The recommended spelling of `*` in identifiers is `mul`.</code>",
+ "1000036": "<code>ℝ</code>",
+ "1000035": "<code>S.PriorKerDisjointUUC</code>",
+ "1000034":
+ "<code>Estimation.GeneralSystem.exists_value_bound_C2 {n m p : ℕ} (S : Estimation.GeneralSystem n m p)\n  (hC2 : S.PriorKerDisjointUUC) : ∃ c, 0 ≤ c ∧ ∀ (a : Fin n → ℝ) (T : ℕ), S.value a T ≤ c * Matrix.norm₂ a ^ 2</code><span class=\"sep\"></span><code class=\"docstring\">The C2-only uniform value bound, general coordinates\n(`lem:unibounded`), by the paper's route on the paper's canonical form:\nthe antistable coordinates are fully feasible under C2 (the `U₂/E₂`\nindependence argument), the candidate kills them, and a stabilizing\nfeedback on the paper's `(A₁, G₁, C₁)` bounds the remaining rollout\n(read off the orthonormal staircase, no decoupling congruence).\nThe bound is proved with the paper's constants exactly:\n`c_d = c_c‖[I  (U₁₂')†U₂₂']‖₂²`, `c_e = ‖[(U₁₂')†U₂₂' ; I]‖₂²/(2λ̲(Σ̃₀))`,\n`c_v = c_d + c_e`, exported as such with `c_v ≥ 0` — the paper's `c_v`\ncan vanish (`Σ₀ = 0` and a zero-cost stabilizable block), and since the\nthe lemma states `c_v ≥ 0`. </code>",
+ "1000033":
+ "<code>LE.le.{u} {α : Type u} [self : LE α] : α → α → Prop</code><span class=\"sep\"></span><code class=\"docstring\">The less-equal relation: `x ≤ y` \n\nConventions for notations in identifiers:\n\n * The recommended spelling of `≤` in identifiers is `le`.</code>",
+ "1000032": "<code>(Fin n → ℝ) × (ℕ → Fin m → ℝ)</code>",
+ "1000031":
+ "<code>Estimation.GeneralSystem.exists_isMinOn_cost {n m p : ℕ} (S : Estimation.GeneralSystem n m p) (a : Fin n → ℝ) (T : ℕ) :\n  ∃ q, S.Feasible a q.1 ∧ ∀ (e₀ : Fin n → ℝ) (ω : ℕ → Fin m → ℝ), S.Feasible a e₀ → S.cost a q.1 q.2 T ≤ S.cost a e₀ ω T</code><span class=\"sep\"></span><code class=\"docstring\">**Existence of the joint minimum**: the cost is continuous and\nradially unbounded in the `(α₁, ω̄_T)` coordinates, so Weierstrass\napplies. </code>",
+ "1000030":
+ "<code>Estimation.GeneralSystem.optNoise {n m p : ℕ} (S : Estimation.GeneralSystem n m p) (a : Fin n → ℝ) (T : ℕ) :\n  ℕ → Fin m → ℝ</code><span class=\"sep\"></span><code class=\"docstring\">The optimal noise `ŵ(·|T)`, normalized to `0` beyond the\nhorizon. </code>",
+ "1000029":
+ "<code>And (a b : Prop) : Prop</code><span class=\"sep\"></span><code class=\"docstring\">`And a b`, or `a ∧ b`, is the conjunction of propositions. It can be\nconstructed and destructed like a pair: if `ha : a` and `hb : b` then\n`⟨ha, hb⟩ : a ∧ b`, and if `h : a ∧ b` then `h.left : a` and `h.right : b`.\n\n\nConventions for notations in identifiers:\n\n * The recommended spelling of `∧` in identifiers is `and`.</code>",
+ "1000028":
+ "<code>Estimation.GeneralSystem.optInit {n m p : ℕ} (S : Estimation.GeneralSystem n m p) (a : Fin n → ℝ) (T : ℕ) : Fin n → ℝ</code><span class=\"sep\"></span><code class=\"docstring\">The optimal initial error `x(0) − x̂(0|T)`. </code>",
+ "1000027":
+ "<code>Estimation.GeneralSystem.value {n m p : ℕ} (S : Estimation.GeneralSystem n m p) (a : Fin n → ℝ) (T : ℕ) : ℝ</code><span class=\"sep\"></span><code class=\"docstring\">**The value `V⁰_T`**: the minimum of the problem. </code>",
+ "1000026":
+ "<code>Eq.{u_1} {α : Sort u_1} : α → α → Prop</code><span class=\"sep\"></span><code class=\"docstring\">The equality relation. It has one introduction rule, `Eq.refl`.\nWe use `a = b` as notation for `Eq a b`.\nA fundamental property of equality is that it is an equivalence relation.\n```\nvariable (α : Type) (a b c d : α)\nvariable (hab : a = b) (hcb : c = b) (hcd : c = d)\n\nexample : a = d :=\n  Eq.trans (Eq.trans hab (Eq.symm hcb)) hcd\n```\nEquality is much more than an equivalence relation, however. It has the important property that every assertion\nrespects the equivalence, in the sense that we can substitute equal expressions without changing the truth value.\nThat is, given `h1 : a = b` and `h2 : p a`, we can construct a proof for `p b` using substitution: `Eq.subst h1 h2`.\nExample:\n```\nexample (α : Type) (a b : α) (p : α → Prop)\n        (h1 : a = b) (h2 : p a) : p b :=\n  Eq.subst h1 h2\n\nexample (α : Type) (a b : α) (p : α → Prop)\n    (h1 : a = b) (h2 : p a) : p b :=\n  h1 ▸ h2\n```\nThe triangle in the second presentation is a macro built on top of `Eq.subst` and `Eq.symm`, and you can enter it by typing `\\t`.\nFor more information: [Equality](https://lean-lang.org/theorem_proving_in_lean4/quantifiers_and_equality.html#equality)\n\n\nConventions for notations in identifiers:\n\n * The recommended spelling of `=` in identifiers is `eq`.</code>",
+ "1000025": "<code>S.cost a e₀ ω T = S.value a T</code>",
+ "1000024": "<code>S.Feasible a e₀</code>",
+ "1000023":
+ "<code>Estimation.GeneralSystem.eq_opt_of_cost_eq_value {n m p : ℕ} (S : Estimation.GeneralSystem n m p) {a e₀ : Fin n → ℝ}\n  {ω : ℕ → Fin m → ℝ} {T : ℕ} (hfeas : S.Feasible a e₀) (hmin : S.cost a e₀ ω T = S.value a T) :\n  e₀ = S.optInit a T ∧ ∀ k &lt; T, ω k = S.optNoise a T k</code><span class=\"sep\"></span><code class=\"docstring\">A feasible pair attaining the value agrees with the optimizer in\nboth components (noise on the horizon) — its stacked coordinates are the\nunique minimizer `ẑ_T`. </code>",
+ "1000022": "<code>ℕ → Fin m → ℝ</code>",
+ "1000021":
+ "<code>Estimation.GeneralSystem.cost {n m p : ℕ} (S : Estimation.GeneralSystem n m p) (a e₀ : Fin n → ℝ) (ω : ℕ → Fin m → ℝ)\n  (T : ℕ) : ℝ</code><span class=\"sep\"></span><code class=\"docstring\">The horizon-`T` cost of a decision pair: the prior penalty plus\n`½ Σ_{k&lt;T} (‖ω(k)‖²_{Q⁻¹} + ‖C e(k)‖²_{R⁻¹})`; the LQ layer's `cost` carries\nthe stage sums without the `½`. </code>",
+ "1000020":
+ "<code>Estimation.GeneralSystem.PriorKerDisjointUUC {n m p : ℕ} (S : Estimation.GeneralSystem n m p) : Prop</code><span class=\"sep\"></span><code class=\"docstring\">The kernel of the prior `Σ₀` meets the unstable, uncontrollable\nsubspace of `(A, G)` only at the origin. </code>",
+ "1000019":
+ "<code>LinearSystems.KinfFun : Type</code><span class=\"sep\"></span><code class=\"docstring\">A class-K∞ function: class K and unbounded. </code>",
+ "1000018": "<code>LinearSystems.KinfFun</code>",
+ "1000017": "<code>(Fin n → ℝ) → ℕ → ℕ → ℝ</code>",
+ "1000016":
+ "<code>Estimation.GeneralSystem.IsModQ {n m p : ℕ} (S : Estimation.GeneralSystem n m p) (Q : (Fin n → ℝ) → ℕ → ℕ → ℝ)\n  (μ₀ μ₁ μ₃ : LinearSystems.KinfFun) : Prop</code><span class=\"sep\"></span><code class=\"docstring\">**`def:modQ`**: `Q` is a modified Q-function with comparison functions\n`μ₀ μ₁ μ₃ ∈ K∞` if `eq:QunsInitUB` (`Q(0|k) ≤ μ₀(‖x(0) − x̄₀‖)`),\n`eq:QunsLBUB` (`μ₁(‖x(j) − x̂(j|k)‖) ≤ Q(j|k)` for `0 ≤ j ≤ k`) and\n`eq:QunsDecrease` (`Q(j+1|k) ≤ Q(j|k) − μ₃(‖x(j) − x̂(j|k)‖)` for\n`0 ≤ j ≤ k−1`) hold for all `x(0)`, `x̄₀` (`a = x(0) − x̄₀`) and `k`. </code>",
+ "1000015":
+ "<code>Estimation.GeneralSystem.IsGASsigma {n m p : ℕ} (S : Estimation.GeneralSystem n m p) : Prop</code><span class=\"sep\"></span><code class=\"docstring\">The σ-form of GAS: a rate `σ(k) → 0` with\n`‖x(k) − x̂(k)‖₂ ≤ σ(k)‖x(0) − x̄₀‖₂`. </code>",
+ "1000014":
+ "<code>Estimation.GeneralSystem.IsGASkl {n m p : ℕ} (S : Estimation.GeneralSystem n m p) : Prop</code><span class=\"sep\"></span><code class=\"docstring\">The `KL`-form of GAS with an antitone rate: `β(r,k) = α(k)·r` for an\n`L`-function `α`. </code>",
+ "1000013":
+ "<code>Estimation.GeneralSystem.IsGASkf {n m p : ℕ} (S : Estimation.GeneralSystem n m p) : Prop</code><span class=\"sep\"></span><code class=\"docstring\">GAS of the time-varying Kalman filter: the σ-form for the recursive\nfilter error `ê(k) = M(k)ê(0)`. </code>",
+ "1000012":
+ "<code>Estimation.GeneralSystem.IsGASPT {n m p : ℕ} (S : Estimation.GeneralSystem n m p) : Prop</code><span class=\"sep\"></span><code class=\"docstring\">**`def:GAS` for the estimator of `ℙ_T`**: `ℙ_T` has a solution for all\n`x(0)`, `x̄₀`, `T`, and a class-`KL` function `β` bounds\n`‖x(T) − x̂(T|T)‖₂ ≤ β(‖x(0) − x̄₀‖₂, T)` for every solution, with\n`x(T) = A^T x(0)`. </code>",
+ "1000011":
+ "<code>Estimation.GeneralSystem.IsGAS {n m p : ℕ} (S : Estimation.GeneralSystem n m p) : Prop</code><span class=\"sep\"></span><code class=\"docstring\">Global asymptotic stability of the optimal estimator: there is a\nclass-`KL` function `β` with `‖x(k) − x̂(k)‖₂ ≤ β(‖x(0) − x̄₀‖₂, k)`, in the\nEuclidean norm `norm₂`. </code>",
+ "1000010":
+ "<code>Estimation.GeneralSystem.IsDetectable {n m p : ℕ} (S : Estimation.GeneralSystem n m p) : Prop</code><span class=\"sep\"></span><code class=\"docstring\">`(A, C)` is detectable. </code>",
+ "1000009":
+ "<code>Estimation.GeneralSystem.IsClassicalGAS {n m p : ℕ} (S : Estimation.GeneralSystem n m p) : Prop</code><span class=\"sep\"></span><code class=\"docstring\">**`def:classicalGAS`**: (1) for every `ε &gt; 0` there is `δ &gt; 0` with\n`‖x(k) − x̂(k)‖ ≤ ε` for all `k` whenever `‖x(0) − x̄₀‖ ≤ δ`; (2)\n`‖x(k) − x̂(k)‖ → 0` for all `x(0), x̄₀`. </code>",
+ "1000008":
+ "<code class=\"docstring\">The universe of propositions. `Prop ≡ Sort 0`.\n\nEvery proposition is propositionally equal to either `True` or `False`. </code>",
+ "1000007":
+ "<code>Real : Type</code><span class=\"sep\"></span><code class=\"docstring\">The type `ℝ` of real numbers constructed as equivalence classes of Cauchy sequences of rational\nnumbers. </code>",
+ "1000006":
+ "<code>Fin (n : ℕ) : Type</code><span class=\"sep\"></span><code class=\"docstring\">Natural numbers less than some upper bound.\n\nIn particular, a `Fin n` is a natural number `i` with the constraint that `i &lt; n`. It is the\ncanonical type with `n` elements.\n</code>",
+ "1000005": "<code>Fin n → ℝ</code>",
+ "1000004":
+ "<code>Estimation.GeneralSystem (n m p : ℕ) : Type</code><span class=\"sep\"></span><code class=\"docstring\">The general estimation data: dynamics, noise input, output, prior,\nand noise penalties. </code>",
+ "1000003": "<code>Estimation.GeneralSystem n m p</code>",
+ "1000002":
+ "<code>Nat : Type</code><span class=\"sep\"></span><code class=\"docstring\">The natural numbers, starting at zero.\n\nThis type is special-cased by both the kernel and the compiler, and overridden with an efficient\nimplementation. Both use a fast arbitrary-precision arithmetic library (usually\n[GMP](https://gmplib.org/)); at runtime, `Nat` values that are sufficiently small are unboxed.\n</code>",
+ "1000001": "<code>ℕ</code>",
+ "1000000":
+ "<code>Estimation.GeneralSystem.Feasible {n m p : ℕ} (S : Estimation.GeneralSystem n m p) (a e₀ : Fin n → ℝ) : Prop</code><span class=\"sep\"></span><code class=\"docstring\">Feasibility of an initial error: `e(0) − a` is orthogonal to the kernel\nof `Σ₀`, that is, it lies in the range of `Σ₀` (`feasible_iff_range`). </code>",
+ "100":
+ "<code>Matrix.eigMin_dotProduct_le_quadForm.{u_1} {ι : Type u_1} [Fintype ι] [DecidableEq ι] {P : Matrix ι ι ℝ}\n  (hP : P.IsHermitian) (x : ι → ℝ) : Matrix.eigMin hP * x ⬝ᵥ x ≤ P.quadForm x</code><span class=\"sep\"></span><code class=\"docstring\">**Rayleigh lower bound**: `λ̲(P)‖x‖₂² ≤ x'Px` for symmetric `P`, with\n`‖x‖₂² = x ⬝ᵥ x`. </code>",
+ "10":
+ "<code>And (a b : Prop) : Prop</code><span class=\"sep\"></span><code class=\"docstring\">`And a b`, or `a ∧ b`, is the conjunction of propositions. It can be\nconstructed and destructed like a pair: if `ha : a` and `hb : b` then\n`⟨ha, hb⟩ : a ∧ b`, and if `h : a ∧ b` then `h.left : a` and `h.right : b`.\n\n\nConventions for notations in identifiers:\n\n * The recommended spelling of `∧` in identifiers is `and`.</code>",
+ "1": "<code>ℕ</code>",
+ "0":
+ "<code>Estimation.GeneralSystem.IsDetectable {n m p : ℕ} (S : Estimation.GeneralSystem n m p) : Prop</code><span class=\"sep\"></span><code class=\"docstring\">`(A, C)` is detectable. </code>"}
