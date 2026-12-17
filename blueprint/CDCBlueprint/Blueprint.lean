@@ -16,7 +16,7 @@ open Informal
 
 #doc (Manual) "On asymptotic stability of the time-varying Kalman filter for unstabilizable linear systems: an optimization perspective" =>
 
-A companion to the paper by James B. Rawlings, Titus Quah, and Matthias A. Müller (submitted to the 2026 IEEE Conference on Decision and Control), for a
+A companion to the paper by James B. Rawlings, Titus Quah, and Matthias A. Müller (CDC 2026), for a
 reader who wants to see how its results fit together and how each one is
 proved in Lean.
 

@@ -2,7 +2,7 @@
 
 Lean 4 formalization of the results of
 
-> James B. Rawlings, Titus Quah, and Matthias A. Müller, *On asymptotic stability of the time-varying Kalman filter for unstabilizable linear systems: an optimization perspective*, submitted to the 2026 IEEE Conference on Decision and Control.
+> James B. Rawlings, Titus Quah, and Matthias A. Müller, *On asymptotic stability of the time-varying Kalman filter for unstabilizable linear systems: an optimization perspective*, CDC 2026.
 
 For every theorem-level claim in the paper, there is a corresponding theorem in Lean. The Lean statement matches the hypotheses used in the paper, and the proof follows the same argument. Lean then checks the completed proof with its kernel.
 
@@ -32,16 +32,15 @@ the unstable, uncontrollable subspace of (A, G) only at the origin,
 | `eq:rangebound` | fact: Pseudoinverse range bound | `Matrix.PosSemidef.dotProduct_le_eigMax_mul_quadForm_symmPinv` |
 | `eq:cc` | fact: Stabilizing feedback with bounded infinite-horizon cost | `LinearSystems.exists_isSchurStable_add_mul`, `LinearSystems.LQSystem.eq_cc` |
 | `eq:iioss-bounds` | fact: Quadratic IOSS-Lyapunov function from detectability | `LinearSystems.exists_ioss_lyapunov_euclid` |
-| `eq:polysample` | fact: Polynomial sampling lower bound | `Polynomial.polySamplingConst_mul_le_sum_sq_norm_eval` |
-| `eq:gramian` | fact: Gramian growth for spectrum outside the open unit disk | `LinearSystems.gramian_growth_jordan_norm₂` |
-| `jordan-normal-form` | fact: Jordan normal form (invoked by the proof of eq:gramian) | `LinearSystems.JordanNormalForm.jordan_normal_form` |
+| `eq:cayley-hamilton` | fact: Cayley--Hamilton theorem | `LinearSystems.CayleyHamilton.cayley_hamilton` |
+| `eq:gramian` | fact: Gramian growth for spectrum outside the open unit disk | `LinearSystems.gramian_growth_complex` |
 
 
 ## Axioms
 
 `Check.lean` prints the axioms used by the root theorem. The expected output is `[propext, Classical.choice, Quot.sound]`: Lean's three primitive axioms and nothing else.
 
-**The Jordan normal form.** Mathlib does not currently provide a Jordan normal form. The paper uses it in the proof of `eq:gramian`; the formalization states it as the Lean language evaluation suite's accepted statement (a Jordan-chain basis of ℂⁿ for an endomorphism, with block sizes and eigenvalues) and proves it from the [Linear Algebra Done Right formalization](https://github.com/rkirov/linear-algebra-done-right-lean) (Axler, Theorem 8.46), which LeanForControl pins as a git dependency through [a fork](https://github.com/titusswsquah/linear-algebra-done-right-lean/tree/leanforcontrol-v4.33.1) that adds proof-only fixes for Lean v4.33.1. The statement and the bridge proof are in LeanForControl, in `LeanForControl/LinearSystems/Spectral/Jordan.lean`.
+**The Cayley–Hamilton theorem.** The paper's proof of `eq:gramian` uses the Cayley–Hamilton theorem, which the paper cites from Horn and Johnson (2013); the formalization takes it from Mathlib (`Matrix.aeval_self_charpoly`).
 
 ## Palomar
 
@@ -52,33 +51,32 @@ The repository carries an entry for the [Palomar registry](https://palomar-regis
 * `comparator.json` selects the theorem and permits only Lean's three primitive axioms;
 * `formalization.yaml` is the registry metadata.
 
-The entry passes the [comparator](https://github.com/leanprover/comparator) check locally. It cannot be submitted yet: Palomar requires the repository and every package in `lake-manifest.json` to be public on GitHub, and LeanForControl is not yet public. It will be submitted once LeanForControl is published and this repository requires it from its public URL.
+The entry is being brought up to date with the RawLeans library and has not been submitted yet. Until then these files are not part of `lake build`.
 
 ## Where the Lean differs from the paper
 
-The formalization follows the paper's arguments closely, but the two presentations are not literally identical. Some differences are only choices of coordinates or representation. In a few places, the paper cites a result from the literature while the Lean development proves the needed result directly. Finally, the paper uses the Jordan normal form as a standard background result; because Mathlib does not currently provide it, the formalization proves it from a pinned external formalization (see above).
+The formalization follows the paper's arguments closely, but the two presentations are not literally identical. Some differences are only choices of coordinates or representation. In a few places, the paper cites a result from the literature while the Lean development proves the needed result directly.
 
 ## Build
 
 Lean `leanprover/lean4:v4.33.1`, Mathlib `0df444a360` (v4.33.1).
 
-This repository holds the paper's own Lean: its statements, in the paper's notation, and the proofs that follow the paper's arguments. The general results those proofs use (linear systems, the estimation problem, the matrix facts) come from the LeanForControl library, which `lakefile.toml` requires at tag `v0.4.3` (commit `62337db7c5`) from `tquah@jbrhub:/git/tquah/LeanForControl`. LeanForControl is not yet public, so until it is published this repository builds only for people with access to it.
+This repository holds the paper's own Lean: its statements, in the paper's notation, and the proofs that follow the paper's arguments. The general results those proofs use (linear systems, the estimation problem, the matrix facts) come from the group's [RawLeans](https://github.com/rawlings-group/RawLeans) library, which `lakefile.toml` requires at tag `v0.7.1` (commit `20f63c90b3`).
 
 ```sh
 lake exe cache get               # Mathlib's prebuilt artifacts
-lake build                       # LeanForControl, the 6 modules here and the Palomar entry; minutes
+lake build                       # RawLeans and the 5 modules here; minutes
 lake env lean Check.lean         # prints the axioms of the root theorem
 ```
 
-`lake build` also compiles LeanForControl and its pinned Linear Algebra Done Right dependency from source (they have no prebuilt cache); this adds a few minutes the first time.
+`lake build` also compiles RawLeans from source (it has no prebuilt cache); this adds a few minutes the first time.
 
 ## Documentation
 
-Once the repository is public, the documentation will be published at
+* **Blueprint:** https://rawlings-group.github.io/tvkf-cdc2026-lean/
+* **Lean API documentation (doc-gen4):** https://sites.engineering.ucsb.edu/~jbraw/software/lean/tvkf-cdc2026-lean/docs/
 
-`https://rawlings-group.github.io/tvkf-cdc2026-lean/`
-
-For local builds:
+Both can also be built locally:
 
 * **Blueprint:** a companion to the paper. Each result appears with the paper's own statement, the Lean declaration that states it, and the paper's proof; the dependency graph shows how the Lean proofs depend on one another. Most readers will want this one.
 * **doc-gen4:** the full Lean API documentation. It is much slower to build because it documents the repository's entire import closure.
@@ -107,15 +105,15 @@ A PDF version is `lake exe vbp build --pdf` (needs `lualatex`).
 
 The API documentation is built by the nested Lake project `docbuild/`, which
 depends on this repository by path and on `doc-gen4`. It renders every
-declaration of the import closure — these 6 modules, LeanForControl **and all of Mathlib** —
+declaration of the import closure — these 5 modules, RawLeans **and all of Mathlib** —
 into static pages: the declaration's type, its docstring, a link to the
 source line, and cross-references, exactly as on
 [mathlib4_docs](https://leanprover-community.github.io/mathlib4_docs/).
 
 ```sh
 cd docbuild
-MATHLIB_NO_CACHE_ON_UPDATE=1 lake update TVKF   # 1. sync the nested manifest with ../ (once)
-lake build TVKF:docs                            # 2. build: ~19,000 jobs the first time, hours
+MATHLIB_NO_CACHE_ON_UPDATE=1 lake update TvkfCdc2026   # 1. sync the nested manifest with ../ (once)
+lake build TvkfCdc2026:docs                            # 2. build: ~19,000 jobs the first time, hours
 python3 -m http.server -d .lake/build/doc 8000
 ```
 
@@ -123,7 +121,7 @@ The first build can take a while because doc-gen4 also generates documentation f
 
 
 - `http://localhost:8000/` — the index over all modules;
-- `http://localhost:8000/TVKF/Headline.html` — one module,
+- `http://localhost:8000/TvkfCdc2026/Headline.html` — one module,
   every declaration in file order;
 - `http://localhost:8000/find/#doc/Estimation.GeneralSystem.prop_tvkf_PT` — one declaration by name.
 

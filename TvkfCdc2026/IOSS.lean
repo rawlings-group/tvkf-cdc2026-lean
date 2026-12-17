@@ -3,7 +3,7 @@ Copyright (c) 2026 James B. Rawlings. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: James B. Rawlings
 -/
-import LeanForControl.LinearSystems.Stability.IOSS
+import RawLeans.LinearSystems.Stability.IOSS
 
 /-!
 # The IOSS-Lyapunov function with the paper's `½`

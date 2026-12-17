@@ -1,7 +1,7 @@
-name = "TVKF"
+name = "TvkfCdc2026"
 version = "0.1.0"
 keywords = ["math"]
-defaultTargets = ["TVKF", "Challenge", "Solution"]
+defaultTargets = ["TvkfCdc2026"]
 
 [leanOptions]
 pp.unicode.fun = true # pretty-prints `fun a ↦ b`
@@ -10,21 +10,9 @@ weak.linter.mathlibStandardSet = true
 maxSynthPendingDepth = 3
 
 [[require]]
-name = "LeanForControl"
-git = "tquah@jbrhub:/git/tquah/LeanForControl"
-rev = "v0.4.3"
+name = "RawLeans"
+git = "https://github.com/rawlings-group/RawLeans"
+rev = "v0.7.1"
 
 [[lean_lib]]
-name = "TVKF"
-
-[[lean_lib]]
-name = "ChallengeDeps"
-roots = ["ChallengeDeps"]
-
-[[lean_lib]]
-name = "Challenge"
-roots = ["Challenge"]
-
-[[lean_lib]]
-name = "Solution"
-roots = ["Solution"]
+name = "TvkfCdc2026"

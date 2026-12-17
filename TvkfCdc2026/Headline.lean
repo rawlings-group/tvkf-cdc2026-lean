@@ -1,8 +1,8 @@
-import LeanForControl.Estimation.ArrivalCost
-import LeanForControl.Estimation.EstimateCoordinates
-import LeanForControl.Estimation.Necessity
-import TVKF.QFunction
-import TVKF.GramianJordan
+import RawLeans.Estimation.ArrivalCost
+import RawLeans.Estimation.EstimateCoordinates
+import RawLeans.Estimation.Necessity
+import RawLeans.LinearSystems.Spectral.CayleyHamilton
+import TvkfCdc2026.QFunction
 
 /-!
 # `prop:tvkf` (Rawlings, Quah, Müller 2026)
@@ -14,7 +14,7 @@ the modified Q-function and `prop:modQgas` turns it into GAS, by the
 paper's KL proof on the filter error `M(k)`. Necessity is the library's
 `C1_of_isGAS` and the pinned-kernel argument
 `priorKerDisjointUUC_of_isGAS_of_gramian_growth`, supplied with the paper's `eq:gramian`
-(`gramian_growth_jordan_norm₂`, the Jordan-form route).
+(RawLeans' `LinearSystems.gramian_growth`, the paper's Cayley–Hamilton route).
 -/
 
 namespace Estimation
@@ -146,10 +146,10 @@ through the direct arguments. -/
 theorem prop_tvkf_optimizer : S.IsGAS ↔ S.IsDetectable ∧ S.PriorKerDisjointUUC := by
   constructor
   · -- necessity: C1 from an unobservable eigenvector; C2 by the pinned-kernel
-    -- argument, with `eq:gramian` proved the paper's way (Jordan form)
+    -- argument, with `eq:gramian` proved the paper's way (Cayley–Hamilton)
     intro h
     have hC1 := S.isDetectable_of_isGAS h
-    exact ⟨hC1, S.priorKerDisjointUUC_of_isGAS_of_gramian_growth gramian_growth_jordan_norm₂ hC1 h⟩
+    exact ⟨hC1, S.priorKerDisjointUUC_of_isGAS_of_gramian_growth gramian_growth hC1 h⟩
   · rintro ⟨hC1, hC2⟩
     -- prop:tvkfQuns supplies the paper's Q-function with quadratic μ's …
     obtain ⟨P, ρ, c₀, cl, cd, hc₀, hcl, hcd, hQ⟩ := S.modQfun_isModQ hC1 hC2

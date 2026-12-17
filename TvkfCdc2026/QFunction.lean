@@ -1,5 +1,5 @@
-import TVKF.Infhor
-import TVKF.IOSS
+import TvkfCdc2026.Infhor
+import TvkfCdc2026.IOSS
 
 /-!
 # The modified Q-function route (`prop:tvkfQuns`, `prop:modQgas`)

@@ -1,24 +1,19 @@
-name: Build and document
+name: Build
 
-# Manual only for now: the build requires LeanForControl, which is on a
-# private server that GitHub cannot reach.  When LeanForControl is published,
-# point the requirement at its public URL (registry `ship_dependency_url`)
-# and restore the trigger on pushes to main.
+# Builds the formalization and prints the axioms of the root theorem.  The
+# blueprint is published on GitHub Pages from the gh-pages branch, and the
+# Lean API documentation on the group's website (see the README).
 on:
-  workflow_dispatch:        # Allow manual triggering of the workflow from the GitHub Actions interface
+  push:
+    branches: [main]
+  workflow_dispatch:
 
-# Cancel previous runs if a new commit is pushed to the same PR or branch
 concurrency:
-  group: ${{ github.ref }}  # Group runs by the ref (branch or PR)
-  cancel-in-progress: true  # Cancel any ongoing runs in the same group
+  group: ${{ github.ref }}
+  cancel-in-progress: true
 
-# Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
 permissions:
-  contents: read          # Read access to repository contents
-  pages: write            # Write access to GitHub Pages
-  id-token: write         # Write access to ID tokens
-  issues: write           # Write access to issues
-  pull-requests: write    # Write access to pull requests
+  contents: read
 
 jobs:
   build_project:
@@ -53,14 +48,3 @@ jobs:
       - name: Axioms of the root theorems
         if: ${{ hashFiles('Check.lean') != '' }}
         run: ~/.elan/bin/lake env lean Check.lean
-      # Pages is unavailable (or public) on a private repository, and the
-      # doc-gen4 build takes hours of metered minutes there; skip until public.
-      # The blueprint is a Verso Blueprint (blueprint/), built locally
-      # as the README describes; it has no CI job yet.  This step builds and
-      # deploys the doc-gen4 pages only.
-      - name: Compile documentation
-        if: ${{ !github.event.repository.private }}
-        uses: leanprover-community/docgen-action@deed0cdc44dd8e5de07a300773eb751d33e32fc8 # 2025-10-26
-        with:
-          blueprint: false
-          homepage: home_page

@@ -10,10 +10,10 @@ require VersoBlueprint from git "https://github.com/leanprover/verso-blueprint"@
 -- dependencies does not win.
 require subverso from git "https://github.com/leanprover/subverso"@"verso-v4.33.0"
 
--- The formalization, by path (it requires LeanForControl by git tag).
+-- The formalization, by path (it requires RawLeans by git tag).
 -- Listed last so that its pins (Mathlib's proofwidgets and plausible) win
 -- where they differ from Verso Blueprint's.
-require TVKF from ".."
+require TvkfCdc2026 from ".."
 
 package CDCBlueprint where
   precompileModules := false

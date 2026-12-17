@@ -2,7 +2,7 @@ import Verso
 import VersoManual
 import VersoBlueprint
 import CDCBlueprint.Macros
-import TVKF.Headline
+import TvkfCdc2026.Headline
 
 open Verso.Genre
 open Verso.Genre.Manual
@@ -65,7 +65,7 @@ $$`\begin{aligned} V_\io(\xhat(0\mid T)) &+ \sum_{k=0}^{T-1}c_1\|\what(k\mid T)\
 
 where $$`c_\ell \eqbyd \max\left\{ \overline{\lambda}(P)\overline{\lambda}(\Sigma_0),\; \frac{c_1}{\ulambda(Q^{-1})},\; \frac{c_2}{\ulambda(R^{-1})} \right\} >0`
 
-On the left of (15), each term is at least as large as the contribution of the unstabilizable block, which evolves autonomously as $`\xhat_2(k+1\mid T)=A_2\xhat_2(k\mid T)` so $`\xhat_2(k\mid T)=A_2^k\xhat_2(0\mid T)`. Every eigenvalue of $`A_2` has modulus at least one, so applying {bpref "eq:gramian"}[(30)] with $`B=A_2` and using (14) gives
+On the left of (15), each term is at least as large as the contribution of the unstabilizable block, which evolves autonomously as $`\xhat_2(k+1\mid T)=A_2\xhat_2(k\mid T)` so $`\xhat_2(k\mid T)=A_2^k\xhat_2(0\mid T)`. Every eigenvalue of $`A_2` has modulus at least one, so applying {bpref "eq:gramian"}[(28)] with $`B=A_2` and using (14) gives
 
 $$`\begin{aligned} \sum_{k=0}^{T-1}\|\xhat(k\mid T)\|^2 &\geq \sum_{k=0}^{T-1} \|A_2^{\,k}\xhat_2(0\mid T)\|^2 \\ &\geq c_B T\|\xhat_2(0\mid T)\|^2 \geq c_B T\|\xi\|^2 \end{aligned} \tag{17}`
 

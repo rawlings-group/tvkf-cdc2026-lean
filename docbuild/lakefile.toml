@@ -9,5 +9,5 @@ name = "doc-gen4"
 rev = "v4.33.1"
 
 [[require]]
-name = "TVKF"
+name = "TvkfCdc2026"
 path = "../"

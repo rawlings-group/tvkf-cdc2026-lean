@@ -1,9 +1,9 @@
-import LeanForControl.Estimation.EstimateCoordinates
-import LeanForControl.Estimation.InfiniteHorizon
-import LeanForControl.Estimation.StaircaseLQ
-import TVKF.IOSS
-import LeanForControl.Matrix.Pseudoinverse
-import TVKF.StabilizingCost
+import RawLeans.Estimation.EstimateCoordinates
+import RawLeans.Estimation.InfiniteHorizon
+import RawLeans.Estimation.StaircaseLQ
+import TvkfCdc2026.IOSS
+import RawLeans.Matrix.Pseudoinverse
+import TvkfCdc2026.StabilizingCost
 
 /-!
 # `lem:unibounded` and `prop:infhor` (Rawlings, Quah, Müller 2026)
@@ -659,9 +659,21 @@ lemma summable_gStage_optLim (hC2 : S.PriorKerDisjointUUC) (a : Fin n → ℝ) :
   have hpartial := S.partial_le_valueLim hC2 a N
   linarith
 
-/-- At the limit pair, the infinite-horizon cost equals `V_∞^0` — the
-error-side version of the `it:Vlim` identity `prop_infhor_Vlim`
-translates through `chiInfCost_eq_gInfCost`. -/
+/-- **`V_∞ ≥ V⁰_∞` on the feasible set**, the paper's truncation argument:
+a feasible pair truncated to `[0 : T − 1]` is feasible for `ℙ_T`, so
+`V_T⁰ ≤ V_T(e(0), ω) ≤ V_∞(e(0), ω)` for every `T`. -/
+theorem valueLim_le_infCost {a e₀ : Fin n → ℝ} (hfeas : S.Feasible a e₀)
+    (ω : ℕ → Fin m → ℝ) (hsum : Summable (S.stageCost e₀ ω)) :
+    S.valueLim a ≤ S.infCost a e₀ ω := by
+  refine ciSup_le fun T => (S.value_le_cost hfeas ω T).trans ?_
+  have hprefix_le : (1 / 2) * S.errLQ.cost e₀ ω T ≤ ∑' k, S.stageCost e₀ ω k := by
+    rw [cost_eq_sum_stageCost]
+    exact hsum.sum_le_tsum _ fun k _ => S.stageCost_nonneg _ _ _
+  unfold cost infCost
+  linarith
+
+/-- At the limit pair, the infinite-horizon cost equals `V_∞^0`: the
+error-side form of the identity in `it:Vlim` (`prop_infhor_Vlim`). -/
 theorem gInfCost_optLim (hC2 : S.PriorKerDisjointUUC) (a : Fin n → ℝ) :
     S.infCost a (S.optInitLim a) (S.optCtrlLim a) = S.valueLim a := by
   have hsummable := S.summable_gStage_optLim hC2 a
@@ -675,21 +687,140 @@ theorem gInfCost_optLim (hC2 : S.PriorKerDisjointUUC) (a : Fin n → ℝ) :
         have hpartial := S.partial_le_valueLim hC2 a N
         linarith)
     linarith
-  · -- `≥`: every horizon-T value is dominated by the limit-pair series.
-    have hvalue_le : ∀ T, S.value a T
-        ≤ S.infCost a (S.optInitLim a) (S.optCtrlLim a) := by
-      intro T
-      have hvalT := S.value_le_cost (S.optInitLim_feasible hC2 a)
-        (S.optCtrlLim a) T
-      refine hvalT.trans ?_
-      unfold cost infCost
-      have hprefix_le :
-          (1 / 2) * S.errLQ.cost (S.optInitLim a) (S.optCtrlLim a) T
-            ≤ ∑' k, S.stageCost (S.optInitLim a) (S.optCtrlLim a) k := by
-        rw [cost_eq_sum_stageCost]
-        exact hsummable.sum_le_tsum _ fun k _ => S.stageCost_nonneg _ _ _
-      linarith
-    exact ciSup_le hvalue_le
+  · -- `≥`: the truncation bound, at the limit pair
+    exact S.valueLim_le_infCost (S.optInitLim_feasible hC2 a) _ hsummable
+
+/-! #### Strict convexity of `V_∞`
+
+`V_∞` is a quadratic in the decision `(e(0), ω)`, so at the midpoint of two
+decisions it falls short of their average by a quarter of the cost of their
+difference. -/
+
+/-- The midpoint identity of a symmetric quadratic form. -/
+private lemma quadForm_midpoint {ι : Type*} [Fintype ι] {M : Matrix ι ι ℝ}
+    (hM : M.IsHermitian) (x y : ι → ℝ) :
+    quadForm M ((1 / 2 : ℝ) • (x + y))
+      = (1 / 2) * quadForm M x + (1 / 2) * quadForm M y - (1 / 4) * quadForm M (x - y) := by
+  have hdiff := hM.quadForm_add x (-y)
+  rw [quadForm_neg, Matrix.mulVec_neg, dotProduct_neg, ← sub_eq_add_neg] at hdiff
+  rw [quadForm_smul_right, hM.quadForm_add x y, hdiff]
+  ring
+
+/-- Error trajectories are affine in the decision: the midpoint decision's
+trajectory is the midpoint of the trajectories. -/
+private lemma traj_midpoint (e e' : Fin n → ℝ) (ω ω' : ℕ → Fin m → ℝ) (k : ℕ) :
+    S.errLQ.traj ((1 / 2 : ℝ) • (e + e')) (fun j => (1 / 2 : ℝ) • (ω j + ω' j)) k
+      = (1 / 2 : ℝ) • (S.errLQ.traj e ω k + S.errLQ.traj e' ω' k) := by
+  rw [← S.errLQ.traj_add e e' ω ω' k]
+  exact S.errLQ.traj_smul _ _ _ k
+
+/-- The difference decision's trajectory is the difference of the trajectories. -/
+private lemma traj_difference (e e' : Fin n → ℝ) (ω ω' : ℕ → Fin m → ℝ) (k : ℕ) :
+    S.errLQ.traj (e - e') (fun j => ω j - ω' j) k
+      = S.errLQ.traj e ω k - S.errLQ.traj e' ω' k := by
+  have hsum := S.errLQ.traj_add e ((-1 : ℝ) • e') ω (fun j => (-1 : ℝ) • ω' j) k
+  rw [S.errLQ.traj_smul] at hsum
+  simpa only [neg_one_smul, ← sub_eq_add_neg] using hsum
+
+/-- The midpoint identity for each stage of `V_∞`. -/
+private lemma stageCost_midpoint (e e' : Fin n → ℝ) (ω ω' : ℕ → Fin m → ℝ) (k : ℕ) :
+    S.stageCost ((1 / 2 : ℝ) • (e + e')) (fun j => (1 / 2 : ℝ) • (ω j + ω' j)) k
+      = (1 / 2) * S.stageCost e ω k + (1 / 2) * S.stageCost e' ω' k
+        - (1 / 4) * S.stageCost (e - e') (fun j => ω j - ω' j) k := by
+  simp only [stageCost]
+  rw [S.traj_midpoint, S.traj_difference, quadForm_midpoint S.errLQ.hQs.1,
+    quadForm_midpoint S.errLQ.hRu.1]
+  ring
+
+/-- The midpoint identity for the prior term of `V_∞`. -/
+private lemma priorPenalty_midpoint (a e e' : Fin n → ℝ) :
+    S.priorPenalty a ((1 / 2 : ℝ) • (e + e'))
+      = (1 / 2) * S.priorPenalty a e + (1 / 2) * S.priorPenalty a e'
+        - (1 / 4) * S.priorPenalty 0 (e - e') := by
+  unfold priorPenalty
+  rw [show (1 / 2 : ℝ) • (e + e') - a = (1 / 2 : ℝ) • ((e - a) + (e' - a)) by module,
+    quadForm_midpoint S.hSig0.symmPinv.1, sub_sub_sub_cancel_right, sub_zero]
+  ring
+
+/-- The midpoint of two feasible initial errors is feasible. -/
+private lemma feasible_midpoint {a e e' : Fin n → ℝ} (h : S.Feasible a e)
+    (h' : S.Feasible a e') : S.Feasible a ((1 / 2 : ℝ) • (e + e')) := by
+  intro u hu
+  rw [show (1 / 2 : ℝ) • (e + e') - a = (1 / 2 : ℝ) • ((e - a) + (e' - a)) by module,
+    dotProduct_smul, dotProduct_add, h u hu, h' u hu]
+  simp
+
+/-- **Uniqueness of the minimizer of `V_∞`**, by the paper's strict
+convexity: `V_∞` is strictly convex in `(e(0), ω)` on the feasible set,
+since `Σ̃₀ > 0` and `Q > 0`.  If a feasible pair of finite cost attains
+`V⁰_∞`, so does the limit pair (`gInfCost_optLim`), and the midpoint
+identity makes their midpoint cost `V⁰_∞` minus a quarter of the cost `D` of
+their difference.  The midpoint is feasible, so `D ≤ 0`; every truncation
+of `D` then vanishes, and the energy bound of `it:zlim` (the constants
+`λ̄(Σ₀)` and `1/λ̲(Q⁻¹)`) forces the difference to be zero. -/
+theorem eq_optLim_of_infCost_eq (hC2 : S.PriorKerDisjointUUC) {a e₀ : Fin n → ℝ}
+    {ω : ℕ → Fin m → ℝ} (hfeas : S.Feasible a e₀) (hsum : Summable (S.stageCost e₀ ω))
+    (hmin : S.infCost a e₀ ω = S.valueLim a) :
+    e₀ = S.optInitLim a ∧ ω = S.optCtrlLim a := by
+  -- the other minimizer: the limit pair
+  have hfeas' := S.optInitLim_feasible hC2 a
+  have hsum' := S.summable_gStage_optLim hC2 a
+  have hmin' := S.gInfCost_optLim hC2 a
+  set e' := S.optInitLim a
+  set ω' := S.optCtrlLim a
+  -- the difference decision and its stage costs `D(k)`, summable
+  have hstage := S.stageCost_midpoint e₀ e' ω ω'
+  have hD_le : ∀ k, S.stageCost (e₀ - e') (fun j => ω j - ω' j) k
+      ≤ 2 * (S.stageCost e₀ ω k + S.stageCost e' ω' k) := fun k => by
+    have := S.stageCost_nonneg ((1 / 2 : ℝ) • (e₀ + e')) (fun j => (1 / 2 : ℝ) • (ω j + ω' j)) k
+    linarith [hstage k]
+  have hsumD : Summable (S.stageCost (e₀ - e') (fun j => ω j - ω' j)) :=
+    Summable.of_nonneg_of_le (fun k => S.stageCost_nonneg _ _ k) hD_le
+      ((hsum.add hsum').mul_left 2)
+  -- the midpoint is feasible, of finite cost `V⁰_∞ − D/4`
+  have hmid_sum : HasSum
+      (fun k => S.stageCost ((1 / 2 : ℝ) • (e₀ + e')) (fun j => (1 / 2 : ℝ) • (ω j + ω' j)) k)
+      ((1 / 2) * ∑' k, S.stageCost e₀ ω k + (1 / 2) * ∑' k, S.stageCost e' ω' k
+        - (1 / 4) * ∑' k, S.stageCost (e₀ - e') (fun j => ω j - ω' j) k) := by
+    simp only [hstage]
+    exact ((hsum.hasSum.mul_left (1 / 2)).add (hsum'.hasSum.mul_left (1 / 2))).sub
+      (hsumD.hasSum.mul_left (1 / 4))
+  have hmid_le := S.valueLim_le_infCost (S.feasible_midpoint hfeas hfeas')
+    (fun j => (1 / 2 : ℝ) • (ω j + ω' j)) hmid_sum.summable
+  unfold infCost at hmid_le hmin hmin'
+  rw [hmid_sum.tsum_eq, S.priorPenalty_midpoint] at hmid_le
+  -- so the difference costs nothing: `D ≤ 0`
+  have hD_tot : S.priorPenalty 0 (e₀ - e')
+      + ∑' k, S.stageCost (e₀ - e') (fun j => ω j - ω' j) k ≤ 0 := by linarith
+  -- every truncation of the difference's cost vanishes
+  have hcost_le : ∀ T, S.cost 0 (e₀ - e') (fun j => ω j - ω' j) T ≤ 0 := fun T => by
+    unfold cost
+    rw [cost_eq_sum_stageCost]
+    have := hsumD.sum_le_tsum (Finset.range T) fun k _ => S.stageCost_nonneg _ _ k
+    linarith
+  -- and the energy bound (`Σ̃₀ > 0`, `Q > 0`) makes the difference zero
+  obtain ⟨cE, hcE, hbE⟩ := S.exists_gap_energy_bound
+  have hdfeas := S.feasible_sub hfeas hfeas'
+  have henergy : ∀ T, (e₀ - e') ⬝ᵥ (e₀ - e')
+      + (∑ k ∈ Finset.range T, (ω k - ω' k) ⬝ᵥ (ω k - ω' k)) ≤ 0 := fun T => by
+    have h := hbE hdfeas (fun j => ω j - ω' j) T
+    have hout : (0 : ℝ) ≤ ∑ k ∈ Finset.range T,
+        (S.C *ᵥ S.errLQ.traj (e₀ - e') (fun j => ω j - ω' j) k)
+          ⬝ᵥ (S.C *ᵥ S.errLQ.traj (e₀ - e') (fun j => ω j - ω' j) k) :=
+      Finset.sum_nonneg fun k _ => dotProduct_self_star_nonneg _
+    nlinarith [hcost_le T]
+  have hinit_nn : (0 : ℝ) ≤ (e₀ - e') ⬝ᵥ (e₀ - e') := dotProduct_self_star_nonneg _
+  refine ⟨sub_eq_zero.mp (dotProduct_self_eq_zero.mp ?_), funext fun k => ?_⟩
+  · have := henergy 0
+    simp only [Finset.range_zero, Finset.sum_empty, add_zero] at this
+    exact le_antisymm this hinit_nn
+  · have h := henergy (k + 1)
+    have hsingle : (ω k - ω' k) ⬝ᵥ (ω k - ω' k)
+        ≤ ∑ j ∈ Finset.range (k + 1), (ω j - ω' j) ⬝ᵥ (ω j - ω' j) :=
+      Finset.single_le_sum (f := fun j => (ω j - ω' j) ⬝ᵥ (ω j - ω' j))
+        (fun j _ => dotProduct_self_star_nonneg _) (Finset.self_mem_range_succ k)
+    have hk_nn : (0 : ℝ) ≤ (ω k - ω' k) ⬝ᵥ (ω k - ω' k) := dotProduct_self_star_nonneg _
+    exact sub_eq_zero.mp (dotProduct_self_eq_zero.mp (by linarith))
 
 /-! ### `it:xTT`: terminal errors track the limit rollout, under C1 ∧ C2 -/
 
@@ -923,12 +1054,32 @@ lemma chiOptTrajLim_eq_chiTraj (x₀ xbar : Fin n → ℝ) (k : ℕ) :
   rw [← herror_traj]
   module
 
+/-- The `k`th stage of `V_∞` in the paper's variables,
+`ℓ(ω(k), ν(k)) = ½(‖ω(k)‖²_{Q⁻¹} + ‖ν(k)‖²_{R⁻¹})`. -/
+noncomputable def chiStage (x₀ χ₀ : Fin n → ℝ) (ω : ℕ → Fin m → ℝ) (k : ℕ) : ℝ :=
+  (1 / 2) * (quadForm S.Qi (ω k) + quadForm S.Ri (S.chiResid x₀ χ₀ ω k))
+
+/-- A stage in the paper's variables is the error-coordinate stage. -/
+lemma chiStage_eq_stageCost (x₀ χ₀ : Fin n → ℝ) (ω : ℕ → Fin m → ℝ) (k : ℕ) :
+    S.chiStage x₀ χ₀ ω k = S.stageCost (x₀ - χ₀) ω k := by
+  unfold chiStage stageCost
+  rw [S.chiResid_eq_mulVec_traj, S.quadForm_errLQ_Qs]
+  -- the R-weight on error-system inputs is `S.Qi` by construction
+  rw [show S.errLQ.Ru = S.Qi from rfl]
+  ring
+
+/-- The prior constraint in the paper's variables is the error-coordinate one. -/
+private lemma chiFeasible_iff_feasible (x₀ xbar χ₀ : Fin n → ℝ) :
+    S.ChiFeasible xbar χ₀ ↔ S.Feasible (x₀ - xbar) (x₀ - χ₀) := by
+  rw [S.feasible_iff_range]
+  unfold ChiFeasible
+  constructor <;> rintro ⟨z, hz⟩ <;> refine ⟨-z, ?_⟩ <;> rw [Matrix.mulVec_neg, ← hz] <;> module
+
 /-- The `ℙ_T` infinite-horizon cost `V_∞` (`paper.tex:1122`):
 `½‖χ(0) − x̄₀‖²_{Σ₀†} + ½Σ(‖ω(j)‖²_{Q⁻¹} + ‖ν(j)‖²_{R⁻¹})`. -/
 noncomputable def chiInfCost (x₀ xbar χ₀ : Fin n → ℝ)
     (ω : ℕ → Fin m → ℝ) : ℝ :=
-  (1 / 2) * quadForm (symmPinv S.hSig0.1) (χ₀ - xbar)
-    + ∑' k, (1 / 2) * (quadForm S.Qi (ω k) + quadForm S.Ri (S.chiResid x₀ χ₀ ω k))
+  (1 / 2) * quadForm (symmPinv S.hSig0.1) (χ₀ - xbar) + ∑' k, S.chiStage x₀ χ₀ ω k
 
 /-- The infinite-horizon `ℙ_∞` cost is the error-coordinate `infCost`.
 Mirrors `chiCost_eq_cost` (finite horizon) with `tsum_congr` in place of
@@ -943,12 +1094,7 @@ theorem chiInfCost_eq_gInfCost (x₀ xbar χ₀ : Fin n → ℝ)
   have hprior_error : χ₀ - xbar = -((x₀ - χ₀) - (x₀ - xbar)) := by module
   rw [hprior_error, quadForm_neg]
   congr 1
-  refine tsum_congr fun k => ?_
-  unfold stageCost
-  rw [S.chiResid_eq_mulVec_traj, S.quadForm_errLQ_Qs]
-  -- the R-weight on error-system inputs is `S.Qi` by construction
-  rw [show S.errLQ.Ru = S.Qi from rfl]
-  ring
+  exact tsum_congr fun k => S.chiStage_eq_stageCost x₀ χ₀ ω k
 
 /-- **`prop:infhor`, `it:zlim`** in the paper's variables (C2 alone): the
 optimal initial estimates and noises converge — the transport of the
@@ -985,16 +1131,53 @@ theorem prop_infhor_xTT (hC1 : S.IsDetectable) (hC2 : S.PriorKerDisjointUUC)
   rw [hdiag_error]
   simpa using herror_diag.neg
 
-/-- **`prop:infhor`, `it:Vlim`** (C2 alone): the infinite-horizon cost
-of the limit pair is the limiting optimal value. -/
+/-- **`prop:infhor`, `it:Vlim`** (C2 alone): `V_∞` has the unique minimizer
+`(x̂(0|∞), ŵ_∞)` subject to its constraints, and
+`min V_∞ = V_∞(x̂(0|∞), ŵ_∞) = V⁰_∞`.
+
+The constraints are the dynamics, built into `chiResid`, and the prior
+constraint `U₂'(χ(0) − x̄₀) = 0` (`ChiFeasible`).  `V_∞` is a series of
+nonnegative stages; where it diverges the paper's `V_∞` is `+∞`, so the
+candidates are the pairs whose stages are summable.  The proof is the
+paper's: the limit pair attains `V⁰_∞` (`gInfCost_optLim`); the truncation
+argument gives `V_∞ ≥ V⁰_∞` on the feasible set (`valueLim_le_infCost`); and
+strict convexity in `(α₁, ω_∞)` gives uniqueness (`eq_optLim_of_infCost_eq`). -/
 theorem prop_infhor_Vlim (hC2 : S.PriorKerDisjointUUC) (x₀ xbar : Fin n → ℝ) :
-    S.chiInfCost x₀ xbar (S.chiOptLim x₀ xbar)
-        (S.chiOptCtrlLim x₀ xbar)
+    (S.ChiFeasible xbar (S.chiOptLim x₀ xbar)
+        ∧ Summable (S.chiStage x₀ (S.chiOptLim x₀ xbar) (S.chiOptCtrlLim x₀ xbar)))
+      ∧ (∀ (χ₀ : Fin n → ℝ) (ω : ℕ → Fin m → ℝ),
+          S.ChiFeasible xbar χ₀ → Summable (S.chiStage x₀ χ₀ ω) →
+          S.chiInfCost x₀ xbar (S.chiOptLim x₀ xbar) (S.chiOptCtrlLim x₀ xbar)
+              ≤ S.chiInfCost x₀ xbar χ₀ ω
+            ∧ (S.chiInfCost x₀ xbar χ₀ ω
+                  = S.chiInfCost x₀ xbar (S.chiOptLim x₀ xbar) (S.chiOptCtrlLim x₀ xbar)
+                → χ₀ = S.chiOptLim x₀ xbar ∧ ω = S.chiOptCtrlLim x₀ xbar))
+      ∧ S.chiInfCost x₀ xbar (S.chiOptLim x₀ xbar) (S.chiOptCtrlLim x₀ xbar)
+          = S.valueLim (x₀ - xbar) := by
+  have hstage : ∀ χ₀ ω, S.chiStage x₀ χ₀ ω = S.stageCost (x₀ - χ₀) ω :=
+    fun χ₀ ω => funext (S.chiStage_eq_stageCost x₀ χ₀ ω)
+  have hctrl : S.chiOptCtrlLim x₀ xbar = S.optCtrlLim (x₀ - xbar) := rfl
+  -- the limit pair attains `V⁰_∞`
+  have hval : S.chiInfCost x₀ xbar (S.chiOptLim x₀ xbar) (S.chiOptCtrlLim x₀ xbar)
       = S.valueLim (x₀ - xbar) := by
-  -- Transport V_∞ from χ-coordinates to infCost, identify χ-limit with
-  -- the error-side limit initial state, and apply the error-side identity.
-  rw [S.chiInfCost_eq_gInfCost, S.chiOptLim_sub]
-  exact S.gInfCost_optLim hC2 (x₀ - xbar)
+    rw [S.chiInfCost_eq_gInfCost, S.chiOptLim_sub]
+    exact S.gInfCost_optLim hC2 (x₀ - xbar)
+  refine ⟨⟨?_, ?_⟩, fun χ₀ ω hfeas hsum => ?_, hval⟩
+  · rw [S.chiFeasible_iff_feasible x₀, S.chiOptLim_sub]
+    exact S.optInitLim_feasible hC2 _
+  · rw [hstage, S.chiOptLim_sub, hctrl]
+    exact S.summable_gStage_optLim hC2 _
+  -- every other feasible pair of finite cost: the truncation bound and uniqueness
+  have hfeas' := (S.chiFeasible_iff_feasible x₀ xbar χ₀).mp hfeas
+  rw [hstage] at hsum
+  have hge := S.valueLim_le_infCost hfeas' ω hsum
+  rw [hval, S.chiInfCost_eq_gInfCost]
+  refine ⟨hge, fun hmin => ?_⟩
+  obtain ⟨hinit, hnoise⟩ := S.eq_optLim_of_infCost_eq hC2 hfeas' hsum hmin
+  refine ⟨?_, hnoise⟩
+  unfold chiOptLim
+  rw [← hinit]
+  abel
 
 end GeneralSystem
 

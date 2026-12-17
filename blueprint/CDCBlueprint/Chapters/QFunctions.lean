@@ -2,7 +2,7 @@ import Verso
 import VersoManual
 import VersoBlueprint
 import CDCBlueprint.Macros
-import TVKF.Headline
+import TvkfCdc2026.Headline
 
 open Verso.Genre
 open Verso.Genre.Manual

@@ -10,7 +10,7 @@ The blueprint's links to the doc-gen4 pages.  Every API-docs link points at
 namespace CDCBlueprint.ApiDocs
 
 /-- Where the doc-gen4 pages are: relative to the blueprint's root, or absolute. -/
-def docsUrl : String := "../docs/"
+def docsUrl : String := "https://sites.engineering.ucsb.edu/~jbraw/software/lean/tvkf-cdc2026-lean/docs/"
 
 /-- The forwarding page.  `api/#doc/<name>` goes to `<docs>/find/#doc/<name>`,
 and `api/` to the docs' front page.  A relative `docsUrl` is resolved against
@@ -18,11 +18,11 @@ the blueprint's root, the parent of `api/`. -/
 def page : String := r##"<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Lean API docs</title>
 <script>
-const docs = new URL("../docs/", new URL("../", location.href));
+const docs = new URL("https://sites.engineering.ucsb.edu/~jbraw/software/lean/tvkf-cdc2026-lean/docs/", new URL("../", location.href));
 const target = location.hash.startsWith("#doc/") ? new URL("find/" + location.hash, docs) : docs;
 location.replace(target.href);
 </script></head>
-<body><noscript><p>The Lean API docs are at <a href="../../docs/">../../docs/</a>.</p></noscript></body></html>
+<body><noscript><p>The Lean API docs are at <a href="https://sites.engineering.ucsb.edu/~jbraw/software/lean/tvkf-cdc2026-lean/docs/">https://sites.engineering.ucsb.edu/~jbraw/software/lean/tvkf-cdc2026-lean/docs/</a>.</p></noscript></body></html>
 "##
 
 open Informal.PreviewManifest in

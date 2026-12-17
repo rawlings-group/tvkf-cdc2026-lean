@@ -1,6 +1,6 @@
-import LeanForControl.LinearSystems.LQ.FeedbackCost
-import LeanForControl.LinearSystems.Stabilization
-import LeanForControl.Matrix.EigenBounds
+import RawLeans.LinearSystems.LQ.FeedbackCost
+import RawLeans.LinearSystems.Stabilization
+import RawLeans.Matrix.EigenBounds
 
 /-!
 # CDC paper: the stabilizing feedback with bounded infinite-horizon cost
